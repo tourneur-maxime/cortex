@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cortex — Esquisses de tous les écrans</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --line: #9ca3af;
+    --soft: #e5e7eb;
+    --softer: #f3f4f6;
+    --paper: #fafaf9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Patrick Hand", cursive;
+    line-height: 1.45;
+  }
+  header.top { padding: 28px 24px 8px; text-align: center; }
+  header.top h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .5px; }
+  header.top p { margin: 0; color: #6b7280; font-size: 15px; }
+  nav.screens {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250,250,249,.95);
+    border-bottom: 2px dashed var(--line);
+    padding: 10px 12px;
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  }
+  nav.screens a {
+    font-size: 12.5px; color: var(--ink); text-decoration: none;
+    border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 3px 10px; background: #fff;
+  }
+  nav.screens a:hover { background: var(--soft); }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 36px 28px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .screen-card { display: flex; gap: 18px; align-items: flex-start; }
+  .phone {
+    flex: 0 0 240px;
+    width: 240px; height: 500px;
+    border: 3px solid var(--ink);
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 4px 5px 0 rgba(31,41,55,.12);
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .phone .notch {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 80px; height: 14px; border-radius: 8px; background: var(--ink);
+  }
+  .phone .statusbar {
+    height: 34px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 14px 2px; font-size: 10px; color: #6b7280;
+    font-family: system-ui, sans-serif;
+  }
+  .phone .body { flex: 1; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; position: relative;}
+  .h-label { font-size: 15px; font-weight: bold; margin: 0; }
+  .h-sub { font-size: 11.5px; color: #6b7280; margin: 0 0 2px; }
+  .wf-title { font-size: 14px; font-weight: bold; text-align: center; margin: 2px 0 0; }
+  .bar { height: 9px; border-radius: 5px; background: var(--soft); }
+  .bar.w60 { width: 60%; } .bar.w80 { width: 80%; } .bar.w40 { width: 40%; } .bar.w100 { width: 100%; }
+  .bar.thin { height: 6px; }
+  .card {
+    border: 2px dashed var(--line); border-radius: 12px;
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    background: var(--softer);
+  }
+  .card.solid { border-style: solid; background: #fff; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row .grow { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .checkbox { width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 5px; flex: none; }
+  .checkbox.done { background: var(--ink); position: relative; }
+  .checkbox.done::after {
+    content: "✓"; position: absolute; inset: 0; color: #fff; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; font-family: system-ui;
+  }
+  .pill {
+    border: 2px solid var(--ink); border-radius: 999px;
+    font-size: 10.5px; padding: 2px 9px; background: #fff; white-space: nowrap;
+  }
+  .pill.filled { background: var(--ink); color: #fff; }
+  .btn {
+    border: 2px solid var(--ink); border-radius: 14px;
+    padding: 8px 10px; text-align: center; font-size: 12.5px; background: #fff;
+  }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .fab {
+    position: absolute; bottom: 12px; right: 12px;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--ink); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-family: system-ui; box-shadow: 2px 3px 0 rgba(31,41,55,.25);
+  }
+  .tabbar { border-top: 2px dashed var(--line); display: flex; justify-content: space-around; padding: 7px 4px 10px; margin-top: auto; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: #6b7280; font-family: system-ui, sans-serif; }
+  .tab .dot { width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 7px; }
+  .tab.active .dot { background: var(--ink); border-color: var(--ink); }
+  .notes { flex: 1; min-width: 0; }
+  .notes h2 { font-size: 17px; margin: 0 0 2px; }
+  .notes .tag {
+    display: inline-block; font-size: 10.5px; font-family: system-ui, sans-serif;
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 1px 8px;
+    color: #6b7280; margin: 0 0 8px; background: #fff;
+  }
+  .notes ul { margin: 0; padding-left: 18px; font-size: 12.5px; }
+  .notes li { margin-bottom: 5px; }
+  .notes li::marker { color: var(--line); }
+  .mic {
+    width: 58px; height: 58px; border-radius: 50%;
+    border: 3px solid var(--ink); margin: 10px auto 2px;
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+  }
+  .wave { display: flex; gap: 3px; align-items: center; justify-content: center; height: 22px; }
+  .wave i { display: block; width: 4px; border-radius: 3px; background: var(--line); }
+  .cols2 { display: flex; gap: 8px; }
+  .cols2 > * { flex: 1; }
+  .ringwrap { position: relative; width: 150px; height: 150px; margin: 2px auto; }
+  .ringwrap .center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+  }
+  .center .t1 { font-size: 22px; font-weight: bold; font-family: system-ui, sans-serif; }
+  .center .t2 { font-size: 10px; color: #6b7280; font-family: system-ui, sans-serif; }
+  .timeline { position: relative; height: 54px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; overflow: hidden; }
+  .timeline .now { position: absolute; top: 0; bottom: 0; left: 42%; width: 2px; background: var(--ink); }
+  .timeline .now::after {
+    content: "maintenant"; position: absolute; top: 2px; left: 4px; font-size: 8.5px; font-family: system-ui, sans-serif;
+  }
+  .timeline .blk { position: absolute; top: 14px; height: 16px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--softer); }
+  .timeline .hour { position: absolute; bottom: 2px; font-size: 8px; color: #6b7280; font-family: system-ui, sans-serif; }
+  .energy { display: flex; gap: 6px; justify-content: center; }
+  .energy .cell { width: 26px; height: 34px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; position: relative; overflow: hidden;}
+  .energy .cell i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--soft); }
+  .gardien {
+    position: absolute; inset: 12px;
+    background: rgba(255,255,255,.96); border: 3px solid var(--ink); border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 16px; text-align: center;
+  }
+  .garden { display: flex; gap: 8px; align-items: flex-end; justify-content: center; height: 64px; padding-bottom: 4px;}
+  .flower { display: flex; flex-direction: column; align-items: center; }
+  .flower .head { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+  .flower .stem { width: 2.5px; height: 26px; background: var(--line); }
+  .searchbox {
+    border: 2px solid var(--ink); border-radius: 12px; padding: 7px 10px;
+    font-size: 11.5px; color: #6b7280; display:flex; align-items:center; gap:6px;
+  }
+  footer { text-align: center; color: #6b7280; font-size: 12.5px; padding: 0 24px 40px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Cortex — esquisses basse fidélité</h1>
+  <p>15 écrans · wireframes griffonnés · chaque écran = un module du concept</p>
+</header>
+
+<nav class="screens">
+  <a href="#s0">Onboarding</a>
+  <a href="#s1">Aujourd'hui</a>
+  <a href="#s2">Capture 3 s</a>
+  <a href="#s3">Inbox</a>
+  <a href="#s4">Tâche / micro-étapes</a>
+  <a href="#s5">Anneau de temps</a>
+  <a href="#s6">Timeline journée</a>
+  <a href="#s7">Mode urgence</a>
+  <a href="#s8">Body doubling IA</a>
+  <a href="#s9">Body doubling humain</a>
+  <a href="#s10">Gardien hyperfocus</a>
+  <a href="#s11">Énergie</a>
+  <a href="#s12">Mémoire (RAG)</a>
+  <a href="#s13">Jardin / récompenses</a>
+  <a href="#s14">Réglages & IA</a>
+</nav>
+
+<div class="gallery">
+
+  <!-- 0. ONBOARDING -->
+  <div class="screen-card" id="s0">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Qu'est-ce qui te coûte le plus ?</p>
+        <div class="card"><div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w80"></div></div></div>
+          <div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w60"></div></div></div>
+          <div class="row"><span class="checkbox done"></span><div class="grow"><div class="bar w100"></div></div></div>
+          <div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w40"></div></div></div>
+        </div>
+        <p class="h-sub" style="text-align:center">Choisis ce qui te parle.<br>Tout est modifiable plus tard.</p>
+        <div class="btn primary">Continuer</div>
+        <div class="btn">Skip, je découvre tout seul</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>0 · Onboarding</h2>
+      <span class="tag">Sans compte · sans cloud · sans formulaire</span>
+      <ul>
+        <li>3 questions max, en cases à cocher : "démarre mal", "perds le fil du temps", "oublie les objets", "tout déborde".</li>
+        <li>Les réponses pré-règlent l'écran Aujourd'hui et l'agressivité des rappels.</li>
+        <li>Aucun compte, aucune permission demandée avant l'usage réel.</li>
+        <li>Skip possible à chaque étape (l'app ne force jamais).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 1. AUJOURD'HUI -->
+  <div class="screen-card" id="s1">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="h-label">Mardi 29 déc.</p>
+        <p class="h-sub">Une seule chose à la fois. Le reste attend sagement.</p>
+        <div class="card solid">
+          <p class="h-sub" style="margin:0">LA chose du moment</p>
+          <div class="row"><span class="grow"><div class="bar w80" style="height:11px;background:#d1d5db"></div></span><span class="pill filled">25 min</span></div>
+          <div class="btn">Je m'y mets →</div>
+        </div>
+        <div class="card"><div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w60"></div></div></div>
+          <div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w80"></div></div></div>
+        </div>
+        <div class="card" style="border-style:dotted"><p class="h-sub" style="margin:0">+ 4 choses cachées</p></div>
+        <div class="tabbar">
+          <div class="tab active"><span class="dot"></span>Aujourd'hui</div>
+          <div class="tab"><span class="dot"></span>Inbox</div>
+          <div class="tab"><span class="dot"></span>Énergie</div>
+          <div class="tab"><span class="dot"></span>Jardin</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>1 · Aujourd'hui (écran unique)</h2>
+      <span class="tag">Cœur de l'app · anti "out of sight, out of mind"</span>
+      <ul>
+        <li>Un seul écran obligatoire : LA chose du moment + 2-3 suivantes, tout le reste est replié et invisible.</li>
+        <li>"+4 choses cachées" : cliquable, mais l'app ne montre jamais 15 tâches d'un coup.</li>
+        <li>Ordre proposé selon l'énergie historique du créneau (IA locale, nocturne).</li>
+        <li>Redémarrage sans coût : à chaque ouverture, zéro culpabilité, le passé n'apparaît pas.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2. CAPTURE -->
+  <div class="screen-card" id="s2">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Vide ta tête</p>
+        <div class="mic">🎤</div>
+        <div class="wave"><i style="height:8px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:9px"></i><i style="height:15px"></i></div>
+        <div class="card"><p class="h-sub" style="margin:0">"acheter du pain… rappeler maman… idée : trier le garage ce week-end…"</p></div>
+        <div class="btn primary">C'est capturé ✓</div>
+        <p class="h-sub" style="text-align:center;margin:0">Le tri ? Pas ton problème.<br>L'IA le fait cette nuit, en charge.</p>
+        <div class="tabbar">
+          <div class="tab active"><span class="dot"></span>Voix</div>
+          <div class="tab"><span class="dot"></span>Clavier</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>2 · Capture zéro friction</h2>
+      <span class="tag">Whisper.cpp hors ligne · accessible depuis l'écran verrouillé</span>
+      <ul>
+        <li>Ouverture en 1 geste : widget, raccourci bouton volume, ou partage depuis n'importe quelle app.</li>
+        <li>On balance tout en vrac, l'app ne demande jamais "quelle liste ? quelle priorité ?".</li>
+        <li>Transcription locale (whisper.cpp), aucun réseau.</li>
+        <li>Le classement IA se fait en batch nocturne quand le téléphone charge.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. INBOX -->
+  <div class="screen-card" id="s3">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Inbox (triée cette nuit)</p>
+        <div class="card solid"><div class="row"><span class="pill filled">Maintenant</span><div class="grow"><div class="bar w80"></div></div></div>
+          <p class="h-sub" style="margin:0">découpé en 3 micro-étapes →</p>
+        </div>
+        <div class="card"><div class="row"><span class="pill">Semaine</span><div class="grow"><div class="bar w60"></div></div></div></div>
+        <div class="card"><div class="row"><span class="pill">Rappel</span><div class="grow"><div class="bar w100"></div></div></div></div>
+        <div class="card" style="border-style:dotted"><div class="row"><span class="pill">Idée</span><div class="grow"><div class="bar w40"></div></div></div></div>
+        <div class="btn">Tout accepter (2 s)</div>
+        <div class="tabbar">
+          <div class="tab"><span class="dot"></span>Auj.</div>
+          <div class="tab active"><span class="dot"></span>Inbox</div>
+          <div class="tab"><span class="dot"></span>Énergie</div>
+          <div class="tab"><span class="dot"></span>Jardin</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>3 · Inbox triée par l'IA</h2>
+      <span class="tag">IA locale niveau 1 · l'utilisateur valide, il ne trie pas</span>
+      <ul>
+        <li>L'IA propose : Maintenant / Cette semaine / Rappel / Idée — chaque carte est acceptée ou corrigée en un tap.</li>
+        <li>"Tout accepter" en un bouton : le tri parfait n'est pas le but, vider l'inbox si.</li>
+        <li>Chaque item "Maintenant" arrive déjà découpé en micro-étapes (écran 4).</li>
+        <li>L'IA explique d'un mot son choix ("rappel : maman attend une réponse").</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4. TACHE / MICRO-ETAPES -->
+  <div class="screen-card" id="s4">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Impôts 2026</p>
+        <p class="h-sub">Le mur, en 4 marches de 5 min :</p>
+        <div class="card solid"><div class="row"><span class="checkbox done"></span><div class="grow"><div class="bar w100"></div></div><span class="pill">5 min</span></div></div>
+        <div class="card solid"><div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w80"></div></div><span class="pill">5 min</span></div></div>
+        <div class="card"><div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w60"></div></div><span class="pill">10 min</span></div></div>
+        <div class="card"><div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w80"></div></div><span class="pill">15 min</span></div></div>
+        <div class="btn primary">Je fais juste l'étape 2</div>
+        <div class="row" style="justify-content:space-between">
+          <span class="pill">✂️ redécouper</span><span class="pill">⏱️ chronométrer</span>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>4 · Tâche → micro-étapes</h2>
+      <span class="tag">IA locale niveau 2 (LLM 1-4B) · "la 1re étape est trivialement facile"</span>
+      <ul>
+        <li>La première étape est toujours sans enjeu ("ouvrir le site, c'est tout") : elle sert uniquement à casser la paralysie.</li>
+        <li>Durées estimées par l'IA à partir des durées réelles de tes tâches passées, pas d'une moyenne générique.</li>
+        <li>"Redécouper" relance l'IA localement sur l'étape qui bloque.</li>
+        <li>Chronométrer alimente le modèle d'estimation personnel (time blindness apprivoisée).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 5. ANNEAU -->
+  <div class="screen-card" id="s5">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="ringwrap">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="#e5e7eb" stroke-width="14"/>
+            <path d="M 75 13 A 62 62 0 1 1 22 47" fill="none" stroke="#9ca3af" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+          <div class="center"><span class="t1">14:12</span><span class="t2">restant · étape 2/4</span></div>
+        </div>
+        <p class="h-sub" style="text-align:center">L'anneau se vide, la couleur change près de la fin.</p>
+        <div class="cols2"><div class="btn">Pause</div><div class="btn primary">Fini ✓</div></div>
+        <div class="card"><p class="h-sub" style="margin:0">ce type de tâche te prend 1,4× le temps prévu — compté dedans</p></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>5 · Anneau de temps (anti time blindness)</h2>
+      <span class="tag">Temps rendu visible, continu, physique</span>
+      <ul>
+        <li>Pas un simple minuteur : un anneau qui se vide, présent même en arrière-plan (notification persistante discrète).</li>
+        <li>Changement de teinte à 80 % : le cerveau TDAH *voit* la fin arriver au lieu de la subir.</li>
+        <li>Le coefficient personnel ("1,4×") est calculé sur l'appareil à partir de l'historique réel.</li>
+        <li>Aucune alarme agressive : la fin est une douceur, pas une sanction.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 6. TIMELINE -->
+  <div class="screen-card" id="s6">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Ta journée, en vrai</p>
+        <div class="timeline">
+          <div class="blk" style="left:6%;width:18%"></div>
+          <div class="blk" style="left:28%;width:14%;border-style:dashed"></div>
+          <div class="blk" style="left:55%;width:22%"></div>
+          <div class="now"></div>
+          <span class="hour" style="left:2%">9h</span><span class="hour" style="left:47%">15h</span><span class="hour" style="right:2%">21h</span>
+        </div>
+        <div class="card"><div class="row"><span class="pill filled">Départ 18:10</span><div class="grow"><div class="bar w60"></div></div></div>
+          <p class="h-sub" style="margin:0">compte à rebours flottant : "il te reste 42 min pour partir"</p>
+        </div>
+        <div class="card"><p class="h-sub" style="margin:0">13h–15h : ton créneau plat habituel → tâches légères proposées</p></div>
+        <p class="h-sub" style="text-align:center;margin:0">Le temps devient une chose qu'on regarde, pas qu'on devine.</p>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>6 · Timeline de journée</h2>
+      <span class="tag">Anti time blindness · planning par énergie</span>
+      <ul>
+        <li>La journée est une bande horizontale : les tâches sont des blocs, on voit la place restante (et le "maintenant" qui avance).</li>
+        <li>Compte à rebours flottant pour les départs : rendez-vous, école, transports.</li>
+        <li>Les créneaux d'énergie historique (17h fort, 13h-15h plat) colorent les propositions de l'écran Aujourd'hui.</li>
+        <li>Vue hebdo accessible d'un swipe, mais jamais imposée.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 7. MODE URGENCE -->
+  <div class="screen-card" id="s7">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title" style="color:#6b7280">Tout déborde ?</p>
+        <div class="btn">🎤 Balance tout au micro (1 min)</div>
+        <p class="h-sub" style="text-align:center">…l'IA trie localement…</p>
+        <div class="card solid"><p class="h-sub" style="margin:0;font-weight:bold">MAINTENANT (1 seule)</p><div class="bar w80"></div></div>
+        <div class="card"><p class="h-sub" style="margin:0;font-weight:bold">Cette semaine</p><div class="row"><div class="grow"><div class="bar thin w100"></div></div></div><div class="row"><div class="grow"><div class="bar thin w80"></div></div></div></div>
+        <div class="card" style="border-style:dotted"><p class="h-sub" style="margin:0;font-weight:bold">Pas ta responsabilité</p><div class="bar thin w60"></div></div>
+        <div class="btn primary">Je fais la petite chose →</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>7 · Mode urgence (brain dump de crise)</h2>
+      <span class="tag">Bouton rouge · utilisable en overload, à une main, sans lire</span>
+      <ul>
+        <li>Un seul bouton, gros, accessible partout (coin de l'écran Aujourd'hui + raccourci système).</li>
+        <li>On gueule tout dans le micro, l'IA locale classe en 3 colonnes.</li>
+        <li>"Pas ta responsabilité" : la colonne qui soulage — l'IA identifie ce qui n'appartient pas à l'utilisateur.</li>
+        <li>Une seule action proposée ensuite : la plus petite. Jamais de liste après une crise.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 8. BODY DOUBLING IA -->
+  <div class="screen-card" id="s8">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Session de travail</p>
+        <div class="card solid" style="align-items:center">
+          <div style="width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px">🫥</div>
+          <p class="h-sub" style="margin:2px 0 0;text-align:center">Léa (IA, sur ton téléphone)<br>travaille à côté de toi</p>
+        </div>
+        <div class="card"><p class="h-sub" style="margin:0">"c'est parti pour 25 min. Moi aussi je me mets au travail."</p></div>
+        <div class="card" style="border-style:dotted"><p class="h-sub" style="margin:0">présence discrète : respiration douce, pas de parole permanente</p></div>
+        <div class="cols2"><div class="btn">Silencieux</div><div class="btn primary">On y va</div></div>
+        <p class="h-sub" style="text-align:center;margin:0">100 % local · rien ne sort du téléphone</p>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>8 · Body doubling IA</h2>
+      <span class="tag">Compagnon local · présentation honnête ("à essayer, pas un traitement")</span>
+      <ul>
+        <li>Une présence qui travaille à côté, pas un tuteur qui surveille : feedbacks de présence rares et calibrés.</li>
+        <li>LLM local + moteur de présence (respiration, sons ambiants) : aucune donnée envoyée, fonctionne hors ligne.</li>
+        <li>Intensité réglable : silencieux / présence douce / bavard. L'app apprend ce qui aide *cet* utilisateur.</li>
+        <li>Écran de réglages rappelle que la preuve scientifique est limitée : transparence assumée.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 9. BODY DOUBLING HUMAIN -->
+  <div class="screen-card" id="s9">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Body doubling entre humains</p>
+        <div class="card"><div class="row"><div style="width:30px;height:30px;border-radius:50%;border:2px solid var(--ink)"></div><div class="grow"><div class="bar w80"></div><div class="bar thin w40"></div></div><span class="pill filled">dispo</span></div></div>
+        <div class="card"><div class="row"><div style="width:30px;height:30px;border-radius:50%;border:2px solid var(--line)"></div><div class="grow"><div class="bar w60"></div><div class="bar thin w40"></div></div><span class="pill">occupé·e</span></div></div>
+        <div class="card"><div class="row"><div style="width:30px;height:30px;border-radius:50%;border:2px solid var(--line)"></div><div class="grow"><div class="bar w100"></div><div class="bar thin w40"></div></div><span class="pill">dispo</span></div></div>
+        <div class="btn primary">Ouvrir ma session (25 min)</div>
+        <p class="h-sub" style="text-align:center;margin:0">P2P chiffré · le serveur ne voit que "dispo" ou pas,<br>jamais le contenu</p>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>9 · Body doubling humain (P2P)</h2>
+      <span class="tag">WebRTC · sans serveur central de contenu · opt-in</span>
+      <ul>
+        <li>La communauté open source = réseau naturel : on publie "je bosse 25 min", les autres rejoignent.</li>
+        <li>Seul le statut de disponibilité transite par le serveur de signalisation ; audio/vidéo/messages en P2P chiffré de bout en bout.</li>
+        <li>Options : caméra off, "présence fantôme" (juste un point qui respire), micro coupé par défaut.</li>
+        <li>Modération communautaire et blocage facile, pensés dès le MVP.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 10. GARDIEN HYPERFOCUS -->
+  <div class="screen-card" id="s10">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="bar w60" style="margin-bottom:4px"></div><div class="bar w100"></div><div class="bar w80"></div>
+        <div class="gardien">
+          <div style="font-size:30px">🌤️</div>
+          <p class="h-label" style="font-size:14px;margin:0">2 h dans le même outil.</p>
+          <p class="h-sub" style="margin:0">Il est 20:40. Tu n'as pas signalé manger.</p>
+          <div class="btn primary" style="width:100%">Je vais manger (l'attente me garde ma place)</div>
+          <div class="btn" style="width:100%">Encore 15 min</div>
+          <div class="btn" style="width:100%;border-style:dashed">Laisse-moi, c'est voulu</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>10 · Gardien d'hyperfocus</h2>
+      <span class="tag">Détection par capteurs d'usage, jamais par contenu · interruptions bienveillantes</span>
+      <ul>
+        <li>Se déclenche sur la durée continue + l'heure + les rappels repas non signalés, jamais en lisant le contenu des apps.</li>
+        <li>"Je te garde ta place" : reprendre exactement où on en était, l'interruption ne coûte rien.</li>
+        <li>3 réponses possibles, dont "c'est voulu" : l'utilisateur garde le contrôle, l'app n'est jamais un parent.</li>
+        <li>Fréquence et ton réglables ; en mode surcharge sensorielle, le gardien passe en texte silencieux.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 11. ENERGIE -->
+  <div class="screen-card" id="s11">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Ton énergie, maintenant</p>
+        <div class="energy">
+          <div class="cell"><i style="height:20%"></i></div>
+          <div class="cell"><i style="height:45%"></i></div>
+          <div class="cell"><i style="height:75%"></i></div>
+          <div class="cell" style="border-width:3px"><i style="height:90%"></i></div>
+          <div class="cell"><i style="height:100%"></i></div>
+        </div>
+        <p class="h-sub" style="text-align:center;margin:0">Un geste. Pas un formulaire.</p>
+        <div class="card"><p class="h-sub" style="margin:0;font-weight:bold">Ce que l'IA a remarqué (localement)</p>
+          <div class="bar thin w100"></div><div class="bar thin w80"></div>
+          <p class="h-sub" style="margin:2px 0 0">"Tes jeudis 15 h sont plats 4 semaines sur 5. Tâches lourdes déplacées à 17 h."</p>
+        </div>
+        <div class="card"><div class="row"><span class="pill">💊</span><div class="grow"><div class="bar w80"></div></div><span class="pill">pris ✓</span></div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>11 · Énergie & spoons</h2>
+      <span class="tag">1 geste · patterns détectés sur l'appareil · rappels traitement simples</span>
+      <ul>
+        <li>Saisie en un tap sur une jauge (5 niveaux), éventuellement depuis une notification, sans ouvrir l'app.</li>
+        <li>L'IA locale croise énergie / sommeil / moment de la journée et déplace les tâches coûteuses vers les créneaux forts.</li>
+        <li>Rappels de traitement : simples et paramétrables, aucun conseil de dosage, jamais (frontière médicale affichée).</li>
+        <li>Vue semaine en barres : comprendre ses patterns sans se juger.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 12. MEMOIRE RAG -->
+  <div class="screen-card" id="s12">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Mémoire externe</p>
+        <div class="searchbox">🔍 le gars qui réparait les vélos…</div>
+        <div class="card solid"><div class="row"><span class="pill">Personne</span><div class="grow"><div class="bar w80"></div></div></div>
+          <p class="h-sub" style="margin:0">"Karim — réparateur vélo, atelier rue des Lilas. Vu le 12 nov."</p>
+        </div>
+        <div class="card"><div class="row"><span class="pill">Objet</span><div class="grow"><div class="bar w60"></div></div></div>
+          <p class="h-sub" style="margin:0">"Clés de la cave : boîte grise, étagère du haut."</p>
+        </div>
+        <div class="card"><div class="row"><span class="pill">Procédure</span><div class="grow"><div class="bar w100"></div></div></div>
+          <p class="h-sub" style="margin:0">"Renouveler l'abonnement : 3 étapes."</p>
+        </div>
+        <div class="fab">+</div>
+        <p class="h-sub" style="text-align:center;margin-top:6px">Recherche sémantique 100 % hors ligne.</p>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>12 · Mémoire externe (RAG local)</h2>
+      <span class="tag">Embeddings quantifiés + index vectoriel embarqué · "out of sight, out of mind" réglé</span>
+      <ul>
+        <li>On capture en langage naturel ("les clés de la cave sont dans la boîte grise"), l'IA étiquette : objet, personne, procédure, note.</li>
+        <li>Recherche sémantique offline : "le nom du gars qui réparait les vélos" trouve Karim.</li>
+        <li>Les procédures personnelles ("comment renouveler X") deviennent des micro-étapes réutilisables.</li>
+        <li>Index chiffré au repos, exportable en clair si l'utilisateur le veut (ses données, sa clé).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 13. JARDIN -->
+  <div class="screen-card" id="s13">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Ton jardin</p>
+        <div class="garden">
+          <div class="flower"><div class="head"></div><div class="stem" style="height:40px"></div></div>
+          <div class="flower"><div class="head"></div><div class="stem" style="height:28px"></div></div>
+          <div class="flower"><div class="head"></div><div class="stem" style="height:48px"></div></div>
+          <div class="flower"><div class="head" style="border-style:dashed"></div><div class="stem" style="height:16px"></div></div>
+        </div>
+        <p class="h-sub" style="text-align:center;margin:0">3 choses finies cette semaine.<br>Une pousse en cours.</p>
+        <div class="card"><p class="h-sub" style="margin:0;font-weight:bold">Ta récompense de ce soir</p>
+          <div class="row"><span class="checkbox"></span><div class="grow"><div class="bar w80"></div></div></div>
+          <p class="h-sub" style="margin:0">"15 min de jeu" — c'est toi qui l'as choisie.</p>
+        </div>
+        <p class="h-sub" style="text-align:center;margin:0">Pas de série cassée. Pas de classement.<br>Chaque matin, le jardin recommence à zéro, fièrement.</p>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>13 · Jardin & récompenses saines</h2>
+      <span class="tag">Dopamine choisie · zéro punition · zéro design addictif</span>
+      <ul>
+        <li>Récompenses définies par l'utilisateur lui-même ("un épisode", "15 min de jeu") et débloquées par des tâches réelles.</li>
+        <li>Métaphore qui pousse sans jamais se faner : l'absence n'efface rien, elle ralentit juste.</li>
+        <li>Le compteur se remet à zéro chaque matin : le passé ne pèse pas (anti-honte).</li>
+        <li>Métrique interne cachée : si l'app détecte qu'on l'ouvre trop souvent, elle propose de se taire.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 14. REGLAGES -->
+  <div class="screen-card" id="s14">
+    <div class="phone"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <p class="wf-title">Réglages</p>
+        <div class="card"><p class="h-sub" style="margin:0;font-weight:bold">IA locale</p>
+          <div class="row"><span class="pill filled">Modèle : Qwen 0.6B · 480 Mo</span></div>
+          <p class="h-sub" style="margin:0">Télécharger en Wi-Fi seulement ✓ · fonctionne hors ligne ✓</p>
+          <p class="h-sub" style="margin:0">Calculs lourds : uniquement en charge, la nuit ✓</p>
+        </div>
+        <div class="card"><p class="h-sub" style="margin:0;font-weight:bold">Confort</p>
+          <div class="row"><span class="pill">Mode surcharge sensorielle</span><span class="pill">Texte seul</span></div>
+          <div class="row"><span class="pill">Grosses typos</span><span class="pill">Tout à la voix</span></div>
+        </div>
+        <div class="card"><p class="h-sub" style="margin:0;font-weight:bold">Données</p>
+          <p class="h-sub" style="margin:0">Tout est sur ce téléphone. Sync E2E optionnelle entre tes appareils. Export en un tap. Aucune donnée vers le cloud — jamais.</p>
+        </div>
+        <div class="btn">Voir le code source (open source)</div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>14 · Réglages & IA</h2>
+      <span class="tag">Transparence totale · dégradation gracieuse en 3 niveaux</span>
+      <ul>
+        <li>Section IA lisible par un non-technicien : quel modèle, combien d'espace, quand il calcule, ce qui sort (rien).</li>
+        <li>Sans IA téléchargée, l'app reste 100 % fonctionnelle (heuristiques) : l'IA est un bonus, jamais une dépendance.</li>
+        <li>Confort : modes surcharge sensorielle, texte seul, navigation vocale, tailles généreuses.</li>
+        <li>Lien direct vers le dépôt open source : la transparence fait partie du produit.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Wireframes basse fidélité — concept Cortex, app open source TDAH, IA 100 % locale.<br>
+  À transformer ensuite en maquettes moyen-fidélité ou prototype cliquable.
+</footer>
+
+</body>
+</html>
