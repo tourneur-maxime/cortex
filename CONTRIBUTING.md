@@ -13,7 +13,7 @@ Merci de ton intérêt ! Cortex est un projet **open source et co-conçu** : les
 ### Setup
 
 ```bash
-git clone https://github.com/VOTRE_ORG/cortex.git
+git clone https://github.com/tourneur-maxime/cortex.git
 cd cortex/app && npm install
 npx expo start          # développer
 npm run lint && npm run typecheck && npm test   # vérifier
