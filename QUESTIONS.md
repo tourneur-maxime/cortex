@@ -12,3 +12,47 @@ Cas concret, vérifié sur un clone : quelqu'un suit le README. L'installation r
 Dans les deux cas, `CONTRIBUTING.md` cite `npm test`, qui n'existe pas encore.
 
 Défaut : on installe depuis la racine, le README sera corrigé dans une PR docs après accord.
+
+## 4
+
+Que devient une tâche née d'une capture quand on la supprime ?
+
+Cas concret : tu dictes « appeler le dentiste », l'app en fait une tâche, puis tu supprimes la tâche. Le document (section 4.3, `captures.task_id`) garde un lien de la capture vers la tâche sans dire quoi en faire. Fait vérifié par un test : la base refuse alors la suppression, tant que la capture pointe vers la tâche.
+
+- Garder le schéma tel quel : le code de suppression détache d'abord la capture, dans la même transaction. Tu supprimes la tâche, le texte dicté reste. Un oubli dans le code donne un refus, jamais une perte.
+- Mettre `ON DELETE SET NULL` : même résultat pour toi, garanti par la base. SQLite ne sait pas changer ce lien sur une table existante : il faut corriger la migration 001 avant le premier APK distribué, ou reconstruire la table `captures` dans une migration suivante.
+
+Défaut : le document tel quel, le détachement est écrit avec la suppression de tâche. Je propose `ON DELETE SET NULL` si tu veux que la base le garantisse.
+
+## 5
+
+Faut-il pouvoir revenir en arrière après une mise à jour de l'app ?
+
+Cas concret : une mise à jour ajoute une table à ta base, puis tu réinstalles l'ancienne version. Le document (section 4.8) demande un « test aller-retour » par migration, mais aussi des migrations « additives uniquement », donc sans chemin de retour.
+
+- Aller simple : l'ancienne app refuse d'ouvrir une base plus récente, sans rien y écrire. Tes données t'attendent jusqu'à la remise à jour.
+- Aller-retour : chaque migration a son inverse. L'ancienne app pourrait rouvrir la base, mais l'inverse efface ce que la nouvelle version avait enregistré en plus.
+
+Défaut : aller simple. Les tests couvrent la montée v0 → v1, la relance sans effet et le refus d'une base plus récente.
+
+## 6
+
+Supprimer une tâche doit-il supprimer ses étapes ? À trancher avant B3, ne bloque pas A2.
+
+Cas concret : « Ranger le bureau » a trois étapes, dont une faite. Tu supprimes la tâche. Le critère de B3 dit « supprimer ne casse pas les steps », le document (section 4.2) prévoit `ON DELETE CASCADE`.
+
+- Supprimer aussi les étapes : la tâche et ses étapes disparaissent ensemble, avec les durées mesurées. Aucune étape orpheline. Pour garder l'historique, il y a « abandonner » (`dropped`), qui n'est pas une suppression.
+- Garder les étapes : l'historique des durées reste, mais ces étapes n'ont plus de tâche où s'afficher, et le schéma est à changer.
+
+Défaut : les étapes partent avec la tâche, comme dans le document. Le critère de B3 se lit « aucune étape orpheline ».
+
+## 7
+
+La base doit-elle refuser elle-même une ligne sans identifiant ?
+
+Cas concret : un fichier d'export abîmé est réimporté, et une tâche y a perdu son `id`. Le document écrit `id TEXT PRIMARY KEY`. Fait vérifié par un test : SQLite accepte alors un identifiant vide (`NULL`), contrairement aux autres bases. Tu verrais une tâche que l'app ne peut ni modifier ni supprimer.
+
+- Garder le document tel quel : le code donne toujours un identifiant, et l'import devra le contrôler.
+- Ajouter `NOT NULL` aux 7 clés : la base refuse la ligne. C'est un mot par table tant qu'aucun APK n'est distribué. Après, il faut reconstruire les tables, et reconstruire `tasks` avec les clés étrangères actives efface les étapes (vérifié).
+
+Défaut : le document tel quel. Je propose d'ajouter `NOT NULL` avant le premier APK.
