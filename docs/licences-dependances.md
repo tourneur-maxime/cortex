@@ -9,6 +9,7 @@ Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD o
 | `expo-status-bar` | 58.0.6 | MIT | `app` | Barre d'état du système |
 | `react` | 19.3.0 | MIT | `app` | Composants d'interface |
 | `react-native` | 0.88.2 | MIT | `app` | Rendu natif iOS et Android |
+| `zustand` | 5.1.1 | MIT | `app` | État des écrans (stores) |
 | `@types/jest` | 30.0.0 | MIT | `app` (dev) | Types TypeScript de Jest |
 | `@types/node` | 24.19.5 | MIT | `app` (dev) | Types de `node:sqlite`, moteur des tests de la base |
 | `@types/react` | 19.3.4 | MIT | `app` (dev) | Types TypeScript de React |
