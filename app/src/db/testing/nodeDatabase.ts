@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-import type { Database } from '../database';
+import type { Database, SqlValue } from '../database';
 
 export interface NodeDatabase extends Database {
   close(): void;
@@ -13,10 +13,10 @@ export function openNodeDatabase(path = ':memory:'): NodeDatabase {
   const connection = new DatabaseSync(path, { enableForeignKeyConstraints: false });
   return {
     exec: async (sql) => connection.exec(sql),
-    getAll: async <Row>(sql: string) =>
+    getAll: async <Row>(sql: string, params: SqlValue[] = []) =>
       connection
         .prepare(sql)
-        .all()
+        .all(...params)
         .map((row) => ({ ...row }) as Row),
     close: () => connection.close(),
   };

@@ -1,8 +1,9 @@
 import { openDatabaseAsync } from 'expo-sqlite';
 
-import type { Database } from './database';
+import type { Database, SqlValue } from './database';
 import { prepareDatabase } from './migrate';
 import { migrations } from './migrations';
+import { createStorage } from './storage';
 
 let opening: Promise<Database> | undefined;
 
@@ -18,11 +19,14 @@ export function openDatabase(): Promise<Database> {
   return opening;
 }
 
+/** Le seul chemin des stores vers la base : une file unique pour la connexion partagée. */
+export const storage = createStorage(openDatabase);
+
 async function openAndPrepare(): Promise<Database> {
   const connection = await openDatabaseAsync('cortex.db');
   const db: Database = {
     exec: (sql) => connection.execAsync(sql),
-    getAll: <Row>(sql: string) => connection.getAllAsync<Row>(sql),
+    getAll: <Row>(sql: string, params: SqlValue[] = []) => connection.getAllAsync<Row>(sql, params),
   };
   try {
     await prepareDatabase(db, migrations);
