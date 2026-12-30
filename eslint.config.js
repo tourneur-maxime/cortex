@@ -8,7 +8,7 @@ module.exports = defineConfig([
   prettierConfig,
   {
     // Une seule porte vers la base, et elle migre avant de rendre la connexion.
-    files: ['app/**/*.{js,jsx,ts,tsx}'],
+    files: ['**/*.{js,jsx,ts,tsx}'],
     ignores: ['app/src/db/open.ts'],
     rules: {
       'no-restricted-syntax': [

@@ -127,6 +127,21 @@ test('base verrouillée par une autre connexion : refus immédiat, la relance ab
   expect(await state(db)).toEqual({ version: 1, tables: TABLES });
 });
 
+test('une autre connexion migre pendant l’ouverture : refus sans dégât, la relance aboutit', async () => {
+  const db = open();
+  const other = open();
+  const overtaken: Database = {
+    exec: async (sql) => {
+      if (sql === 'BEGIN IMMEDIATE') await prepareDatabase(other, migrations);
+      await db.exec(sql);
+    },
+    getAll: (sql) => db.getAll(sql),
+  };
+  await expect(prepareDatabase(overtaken, migrations)).rejects.toThrow('already exists');
+  await prepareDatabase(db, migrations);
+  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+});
+
 test('fichier illisible : refusé et laissé intact', async () => {
   const content = 'Ceci n’est pas une base SQLite. '.repeat(200);
   writeFileSync(file, content);
