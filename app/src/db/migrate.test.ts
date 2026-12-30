@@ -125,21 +125,28 @@ test('base verrouillée par une autre connexion : refus immédiat, la relance ab
   await other.exec('ROLLBACK');
   await prepareDatabase(db, migrations);
   expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+
+  // Une base déjà à jour ne prend aucun verrou : elle s'ouvre même pendant une écriture.
+  await other.exec('BEGIN IMMEDIATE');
+  await prepareDatabase(open(), migrations);
 });
 
-test('une autre connexion migre pendant l’ouverture : refus sans dégât, la relance aboutit', async () => {
+test('une autre connexion migre entre la lecture de version et le verrou : appliquée une fois', async () => {
+  const raiseCost = 'UPDATE rewards SET cost_tasks = cost_tasks + 1;';
   const db = open();
   const other = open();
+  await prepareDatabase(other, migrations);
+  await other.exec("INSERT INTO rewards (id, label, week_key) VALUES ('r1', 'Jeu', '2027-W01')");
   const overtaken: Database = {
     exec: async (sql) => {
-      if (sql === 'BEGIN IMMEDIATE') await prepareDatabase(other, migrations);
+      if (sql === 'BEGIN IMMEDIATE') await prepareDatabase(other, [...migrations, raiseCost]);
       await db.exec(sql);
     },
     getAll: (sql) => db.getAll(sql),
   };
-  await expect(prepareDatabase(overtaken, migrations)).rejects.toThrow('already exists');
-  await prepareDatabase(db, migrations);
-  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+  await prepareDatabase(overtaken, [...migrations, raiseCost]);
+  expect(await db.getAll('SELECT cost_tasks FROM rewards')).toEqual([{ cost_tasks: 4 }]);
+  expect(await state(db)).toEqual({ version: 2, tables: TABLES });
 });
 
 test('fichier illisible : refusé et laissé intact', async () => {
@@ -152,13 +159,15 @@ test('fichier illisible : refusé et laissé intact', async () => {
 test('base plus récente que l’app : refusée, fichier inchangé à l’octet près', async () => {
   const newer = open();
   await prepareDatabase(newer, [...migrations, ADD_TAGS]);
-  await newer.exec("INSERT INTO tags VALUES ('a'); PRAGMA wal_checkpoint(TRUNCATE);");
+  // Hors WAL : un passage en WAL avant le contrôle de version modifierait le fichier.
+  await newer.exec("INSERT INTO tags VALUES ('a'); PRAGMA journal_mode = DELETE;");
   const before = readFileSync(file);
 
   const db = open();
   await expect(prepareDatabase(db, migrations)).rejects.toThrow(DatabaseTooRecentError);
 
   expect(readFileSync(file).equals(before)).toBe(true);
+  expect(await db.getAll('PRAGMA journal_mode')).toEqual([{ journal_mode: 'delete' }]);
   expect(await db.getAll('SELECT id FROM tags')).toEqual([{ id: 'a' }]);
 });
 
