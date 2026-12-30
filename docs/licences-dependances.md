@@ -19,7 +19,7 @@ Les icônes de `app/assets/` viennent du template `expo-template-blank-typescrip
 
 ## Télémétrie des outils
 
-L'app n'embarque aucune télémétrie. Expo CLI, l'outil de développement, envoie par défaut des données d'usage anonymes. Pour la couper, ajoute à ton profil de shell :
+Le code de Cortex n'ajoute aucune télémétrie. Expo CLI, l'outil de développement, envoie par défaut des données d'usage anonymes. Pour la couper, ajoute à ton profil de shell :
 
 ```bash
 export EXPO_NO_TELEMETRY=1

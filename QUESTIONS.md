@@ -13,7 +13,7 @@ Défaut : dépôt local seulement, rien n'est publié.
 
 D'où un contributeur installe-t-il le projet ? Le README et `CONTRIBUTING.md` disent `cd cortex/app && npm install`. Le ticket A1 lance tout depuis la racine (`npm ci && npm run lint && npm run typecheck`).
 
-Cas concret, vérifié sur un clone : quelqu'un suit le README. L'installation réussit, l'app et le typage fonctionnent. Mais ESLint et Prettier ne sont pas installés : `npm run lint` n'existe pas dans `app/`, et échoue à la racine (`eslint: command not found`). Il ne peut pas vérifier sa PR avant de l'envoyer.
+Cas concret, vérifié sur un clone : quelqu'un suit le README. L'installation réussit, Expo CLI et le typage répondent. Mais ESLint et Prettier ne sont pas installés : `npm run lint` n'existe pas dans `app/`, et échoue à la racine (`eslint: command not found`). Il ne peut pas vérifier sa PR avant de l'envoyer.
 
 - Installer depuis la racine : une seule installation donne l'app et toutes les vérifications, comme en CI. Le README et `CONTRIBUTING.md` sont à corriger (`cd cortex && npm ci`, puis `cd app && npx expo start`).
 - Garder l'installation depuis `app/` : les documents restent tels quels, mais il faut déclarer les outils et les scripts aussi dans `app/`. Le paquet `design-tokens` reste alors hors des vérifications lancées depuis `app/`.
