@@ -21,7 +21,9 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
 - 2026-12-30 : A1 (PR 1) et liens du dépôt (PR 2) fusionnés, `main` à `d5e29d0`.
-- 2026-12-30 : A2a en PR (PR 4), branche `feat/A2a-db-migrations`. Cinq questions avec défaut appliqué (`QUESTIONS.md` 4 à 8). A2b ensuite.
+- 2026-12-30 : A2a en PR 4, branche `feat/A2a-db-migrations` : vérifiée, CI verte, en attente de fusion. Cinq questions avec défaut appliqué (`QUESTIONS.md` 4 à 8).
+- 2026-12-30 : A2b en PR empilée sur la PR 4, branche `feat/A2b-stores` : fusionner la PR 4 d'abord, puis passer la base de A2b à `main`. Aucun écran ne lit encore les stores.
+- Suite : A3, design tokens et composants.
 - 2026-12-30 : PR 3 ouverte (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
