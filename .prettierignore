@@ -1,0 +1,11 @@
+# Les documents gardent leur mise en forme
+*.md
+docs/
+
+# Fichiers générés
+package-lock.json
+dist/
+build/
+.expo/
+app/android/
+app/ios/

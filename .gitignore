@@ -5,3 +5,22 @@ build
 .DS_Store
 *.log
 .env*
+
+# Expo et Metro
+expo-env.d.ts
+.metro-health-check*
+*.tsbuildinfo
+
+# Projets natifs générés par expo prebuild
+/app/android
+/app/ios
+.kotlin
+
+# Clés de signature
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
