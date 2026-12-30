@@ -189,6 +189,29 @@ test.each(ALLOWED)('%s.%s : valeurs acceptées et refusées', async (table, colu
   expect(await db.getAll(`SELECT id FROM ${table}`)).toHaveLength(ok.length);
 });
 
+test('les CHECK du schéma sont exactement ceux du document, valeur par valeur', async () => {
+  const tables = await db.getAll<{ name: string; sql: string }>(
+    "SELECT name, sql FROM sqlite_master WHERE type = 'table'",
+  );
+  const found: Record<string, string[]> = {};
+  for (const { name, sql } of tables) {
+    const checks = [...sql.matchAll(/CHECK \((\w+) (?:IN \(([^)]*)\)|BETWEEN (\d+) AND (\d+))\)/g)];
+    // Un CHECK d'une autre forme échapperait à la lecture : le compte doit tomber juste.
+    expect(checks).toHaveLength(sql.split('CHECK').length - 1);
+    for (const [, column, list, min, max] of checks) {
+      found[`${name}.${column}`] = list?.split(', ') ?? [`${min}`, `${max}`];
+    }
+  }
+  expect(found).toEqual(
+    Object.fromEntries(
+      ALLOWED.map(([table, column, ok]) => [
+        `${table}.${column}`,
+        ok.filter((value) => value !== 'NULL'),
+      ]),
+    ),
+  );
+});
+
 test('les valeurs par défaut s’appliquent', async () => {
   for (const table of ['tasks', 'steps', 'captures', 'rewards']) await insert(table);
   expect(await db.getAll('SELECT bucket, status FROM tasks')).toEqual([
