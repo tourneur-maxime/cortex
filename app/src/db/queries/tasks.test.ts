@@ -1,14 +1,6 @@
 import { openMigrated } from '../testing/appDatabase';
 import type { NodeDatabase } from '../testing/nodeDatabase';
-import {
-  type Bucket,
-  BUCKETS,
-  getTask,
-  insertTask,
-  listTasks,
-  setTaskStatus,
-  TASK_STATUSES,
-} from './tasks';
+import { BUCKETS, getTask, insertTask, listTasks, setTaskStatus, TASK_STATUSES } from './tasks';
 
 const NOW = '2027-01-04T08:00:00.000Z';
 
@@ -52,25 +44,25 @@ test('les types sont ceux du schéma : mêmes colonnes, mêmes valeurs permises'
 });
 
 test('listTasks filtre par emplacement, par statut, ou les deux, dans l’ordre de création', async () => {
-  // Identifiants et dates à rebours : seul l'ordre d'insertion peut donner ce résultat.
-  const rows: [id: string, bucket: Bucket, done: boolean][] = [
-    ['z', 'now', false],
-    ['y', 'now', true],
-    ['x', 'week', false],
-    ['w', 'now', false],
-  ];
-  for (const [index, [id, bucket, done]] of rows.entries()) {
-    await insertTask(db, { title: id, bucket }, id, `2027-01-0${9 - index}T08:00:00.000Z`);
-    if (done) await setTaskStatus(db, id, 'done', NOW);
+  // Chaque emplacement avec chaque statut, deux fois. Identifiants et dates à rebours : seul
+  // l'ordre d'insertion peut donner ce résultat.
+  const pairs = BUCKETS.flatMap((bucket) => TASK_STATUSES.map((status) => ({ bucket, status })));
+  const rows = [...pairs, ...pairs].map((pair, index) => ({ ...pair, id: `t${99 - index}` }));
+  for (const [index, { id, bucket, status }] of rows.entries()) {
+    const createdAt = new Date(Date.UTC(2027, 0, 4, 8, 59 - index)).toISOString();
+    await insertTask(db, { title: id, bucket }, id, createdAt);
+    await setTaskStatus(db, id, status, NOW);
   }
-  const ids = async (filter?: Parameters<typeof listTasks>[1]) =>
-    (await listTasks(db, filter)).map((task) => task.id);
-
-  expect(await ids()).toEqual(['z', 'y', 'x', 'w']);
-  expect(await ids({ bucket: 'now' })).toEqual(['z', 'y', 'w']);
-  expect(await ids({ status: 'open' })).toEqual(['z', 'x', 'w']);
-  expect(await ids({ bucket: 'now', status: 'open' })).toEqual(['z', 'w']);
-  expect(await ids({ bucket: 'idea' })).toEqual([]);
+  for (const bucket of [undefined, ...BUCKETS]) {
+    for (const status of [undefined, ...TASK_STATUSES]) {
+      const expected = rows.filter(
+        (row) => (bucket ?? row.bucket) === row.bucket && (status ?? row.status) === row.status,
+      );
+      const found = await listTasks(db, { bucket, status });
+      expect(found.map((task) => task.id)).toEqual(expected.map((row) => row.id));
+    }
+  }
+  expect(await listTasks(db)).toHaveLength(30);
 });
 
 test('getTask rend la tâche demandée, ou `missing`', async () => {
