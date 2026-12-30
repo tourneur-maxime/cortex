@@ -4,7 +4,7 @@
 
 **Cortex** externalise les fonctions exécutives que le TDAH rend coûteuses : démarrer, estimer le temps, se souvenir, prioriser, ne pas s'oublier. Une intelligence artificielle qui tourne **entièrement sur ton téléphone**, une capture en 3 secondes, un temps rendu visible, et jamais une once de culpabilité.
 
-[![CI](https://github.com/VOTRE_ORG/cortex/actions/workflows/ci.yml/badge.svg)]() [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)]() [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-lightgrey)]()
+[![CI](https://github.com/tourneur-maxime/cortex/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tourneur-maxime/cortex/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-lightgrey)
 
 ---
 
@@ -44,7 +44,7 @@ L'IA locale est optionnelle : sans elle, l'app reste 100 % fonctionnelle (règle
 ## 🛠️ Développement
 
 ```bash
-git clone https://github.com/VOTRE_ORG/cortex.git
+git clone https://github.com/tourneur-maxime/cortex.git
 cd cortex/app
 npm install
 npx expo start
@@ -56,7 +56,7 @@ npx expo start
 
 ## 🗺️ Roadmap
 
-La roadmap détaillée et les jalons sont publics : voir [docs/planification.md](). Priorités 2027 : MVP sans IA (février) → v1.0 publique avec IA opt-in (avril) → v1.5 temps/énergie/mémoire (juillet) → v2.0 crise/présence (octobre) → v3.0 personnalisation/sync (décembre).
+La roadmap détaillée et les jalons sont publics : voir [docs/planification.md](docs/planification.md). Priorités 2027 : MVP sans IA (février) → v1.0 publique avec IA opt-in (avril) → v1.5 temps/énergie/mémoire (juillet) → v2.0 crise/présence (octobre) → v3.0 personnalisation/sync (décembre).
 
 ## 🤝 Contribuer
 
