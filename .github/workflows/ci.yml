@@ -14,7 +14,7 @@ env:
 
 jobs:
   lint:
-    name: Lint, typage et format
+    name: Lint, typage, tests et format
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,4 +28,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run format:check
