@@ -16,6 +16,7 @@ import {
 import type { AppStorage } from '../db/storage';
 
 export type { Bucket, NewTask, Task, TaskChanges, TaskStatus } from '../db/queries/tasks';
+export { StorageError, type StorageReason } from '../db/storage';
 
 /** Chaque action écrit la base puis l'état. Un refus rejette avec `StorageError`, l'état reste. */
 export interface TasksState {

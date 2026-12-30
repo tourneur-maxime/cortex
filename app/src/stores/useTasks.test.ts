@@ -189,6 +189,35 @@ test('disque plein : l’état reste, la lecture marche encore, l’écriture re
   expect(store.getState().tasks).toEqual(await inDatabase());
 });
 
+test('base verrouillée ou identifiant impossible à créer : refusé, puis la suite passe', async () => {
+  const newId = jest.fn(() => 'id-1');
+  const store = createTasksStore({
+    storage: createStorage(async () => db),
+    now: () => new Date(minute(0)),
+    newId,
+  });
+  await store.getState().load();
+  const before = store.getState();
+
+  await witness.exec('BEGIN IMMEDIATE');
+  await expect(before.create({ title: 'X' })).rejects.toMatchObject({
+    reason: 'refused',
+    cause: { message: 'database is locked' },
+  });
+  await witness.exec('ROLLBACK');
+
+  const cause = new Error('générateur absent');
+  newId.mockImplementationOnce(() => {
+    throw cause;
+  });
+  await expect(before.create({ title: 'X' })).rejects.toMatchObject({ reason: 'refused', cause });
+  expect(store.getState()).toBe(before);
+  expect(await inDatabase()).toEqual([]);
+
+  await before.create({ title: 'Appeler' });
+  expect(store.getState().tasks).toEqual(await inDatabase());
+});
+
 test('une tâche absente : `missing` pour modifier, sans effet pour supprimer', async () => {
   const store = await loadedStore();
   await store.getState().create({ title: 'Appeler' });
