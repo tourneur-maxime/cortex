@@ -93,6 +93,50 @@ test('une écriture refusée laisse l’état inchangé et l’erreur remonte', 
   expect(await db.getAll('SELECT value FROM settings')).toEqual([{ value: '1' }]);
 });
 
+test('relire remplace tout l’état par la base ; une relecture refusée garde le précédent', async () => {
+  let refuse = false;
+  const store = await loadedStore({
+    exec: (sql) => db.exec(sql),
+    getAll: async (sql, params) => {
+      if (refuse) throw new Error('disk I/O error');
+      return db.getAll(sql, params);
+    },
+  });
+  await store.getState().save('modifiee', 1);
+  await store.getState().save('supprimee', 1);
+  await db.exec(`
+    INSERT INTO settings VALUES ('ajoutee', '1');
+    UPDATE settings SET value = '2' WHERE key = 'modifiee';
+    DELETE FROM settings WHERE key = 'supprimee';
+  `);
+
+  const seen: unknown[] = [];
+  store.subscribe((state) => seen.push(state.values));
+  await store.getState().load();
+  // Un seul changement : l'état ne passe pas par un état vide.
+  expect(seen).toEqual([{ ajoutee: 1, modifiee: 2 }]);
+
+  const before = store.getState();
+  await db.exec('DELETE FROM settings');
+  refuse = true;
+  await expect(before.load()).rejects.toMatchObject({ reason: 'refused' });
+  expect(store.getState()).toBe(before);
+  expect(seen).toHaveLength(1);
+});
+
+test('l’état vient de la ligne écrite en base, pas de la valeur envoyée', async () => {
+  const store = await loadedStore({
+    exec: (sql) => db.exec(sql),
+    getAll: (sql, params) =>
+      db.getAll(
+        sql,
+        params?.map((value) => (value === '"envoyé"' ? '"écrit"' : value)),
+      ),
+  });
+  await store.getState().save('reglage', 'envoyé');
+  expect(store.getState().values).toEqual({ reglage: 'écrit' });
+});
+
 test('écrire avant le chargement n’affiche pas un état partiel', async () => {
   await db.exec("INSERT INTO settings VALUES ('tone_level', '1')");
   const store = createSettingsStore(createStorage(async () => db));

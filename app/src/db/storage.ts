@@ -40,7 +40,12 @@ export function createStorage(open: () => Promise<Database>): AppStorage {
         const db = await attempt('unavailable', open);
         // Les lectures aussi : si un ROLLBACK a manqué, BEGIN refuse au lieu de lire du non validé.
         const result = await attempt('refused', () => withTransaction(db, () => query(db)));
-        apply(result);
+        try {
+          apply(result);
+        } catch (error) {
+          // L'écriture est validée : rejeter ici pousserait l'appelant à la refaire.
+          console.error('Mise à jour de l’état interrompue après COMMIT', error);
+        }
         return result;
       });
       // Un refus est rendu à son appelant et ne bloque pas les opérations suivantes.

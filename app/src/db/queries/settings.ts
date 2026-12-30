@@ -20,7 +20,7 @@ export async function readSettings(db: Database): Promise<Settings> {
   return Object.fromEntries(entries);
 }
 
-/** Rend la valeur telle qu'elle sera relue. */
+/** Rend la valeur lue dans la ligne écrite. */
 export async function writeSetting(
   db: Database,
   key: string,
@@ -28,10 +28,11 @@ export async function writeSetting(
 ): Promise<JsonValue> {
   const encoded = JSON.stringify(value) as string | undefined;
   if (encoded === undefined) throw new TypeError(`Réglage ${key} : valeur sans équivalent JSON.`);
-  await db.getAll(
+  const [row] = await db.getAll<{ value: string }>(
     `INSERT INTO settings (key, value) VALUES (?, ?)
-     ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+     ON CONFLICT (key) DO UPDATE SET value = excluded.value RETURNING value`,
     [key, encoded],
   );
-  return JSON.parse(encoded) as JsonValue;
+  if (row === undefined) throw new Error(`Réglage ${key} : aucune ligne écrite.`);
+  return JSON.parse(row.value) as JsonValue;
 }

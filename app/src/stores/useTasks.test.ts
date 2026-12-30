@@ -134,6 +134,22 @@ test('modifier avec une tâche entière et ancienne ne touche ni identité, ni s
   expect(await inDatabase()).toEqual(store.getState().tasks);
 });
 
+test('changer de statut ne touche que status, done_at et updated_at, tous champs remplis', async () => {
+  const store = await loadedStore();
+  let expected = await store.getState().create(FULL);
+  const steps = [
+    ['done', minute(1)],
+    ['dropped', null],
+    ['open', null],
+  ] as const;
+  for (const [index, [status, done_at]] of steps.entries()) {
+    expected = { ...expected, status, done_at, updated_at: minute(index + 1) };
+    await store.getState().setStatus('id-1', status);
+    expect(await inDatabase()).toEqual([expected]);
+    expect(store.getState().tasks).toEqual([expected]);
+  }
+});
+
 test('done_at suit le statut : posé par « done », gardé si répété, effacé sinon', async () => {
   const store = await loadedStore();
   await store.getState().create({ title: 'Appeler' });
@@ -171,6 +187,43 @@ test('une écriture refusée laisse l’état et la base inchangés, et l’erre
     expect(store.getState()).toBe(before);
     expect(await inDatabase()).toEqual([task]);
   }
+});
+
+test('identifiant en double : refusé, la tâche d’origine reste intacte', async () => {
+  const store = createTasksStore({
+    storage: createStorage(async () => db),
+    now: () => new Date(minute(0)),
+    newId: () => 'id-1',
+  });
+  await store.getState().load();
+  const original = await store.getState().create(FULL);
+  await expect(store.getState().create({ title: 'Autre' })).rejects.toMatchObject({
+    reason: 'refused',
+    cause: { message: expect.stringContaining('UNIQUE constraint failed') },
+  });
+  expect(store.getState().tasks).toEqual([original]);
+  expect(await inDatabase()).toEqual([original]);
+});
+
+test('un abonné qui lève une exception ne fait pas passer une écriture validée pour refusée', async () => {
+  const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  const store = await loadedStore();
+  const cause = new Error('abonné');
+  const unsubscribe = store.subscribe(() => {
+    throw cause;
+  });
+  const [first, second] = await Promise.all([
+    store.getState().create({ title: 'Une' }),
+    store.getState().create({ title: 'Deux' }),
+  ]);
+  unsubscribe();
+  expect(store.getState().tasks).toEqual([first, second]);
+  expect(await inDatabase()).toEqual([first, second]);
+  expect(logged.mock.calls).toEqual([
+    [expect.any(String), cause],
+    [expect.any(String), cause],
+  ]);
+  logged.mockRestore();
 });
 
 test('disque plein : l’état reste, la lecture marche encore, l’écriture reprend ensuite', async () => {
