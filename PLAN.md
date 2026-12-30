@@ -18,7 +18,8 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
-- A1 en cours.
+- 2026-12-30 : A1 implémenté sur la branche `feat/A1-init-monorepo`, vert en local. CI non exécutée faute de dépôt distant (voir `QUESTIONS.md` 2). En attente de revue du propriétaire.
+- L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
 - Dépôt local seulement, sans remote : la CI n'a pas encore tourné.
 
 ## Environnement
