@@ -9,7 +9,7 @@ Cas concret, vérifié sur un clone : quelqu'un suit le README. L'installation r
 - Installer depuis la racine : une seule installation donne l'app et toutes les vérifications, comme en CI. Le README et `CONTRIBUTING.md` sont à corriger (`cd cortex && npm ci`, puis `cd app && npx expo start`).
 - Garder l'installation depuis `app/` : les documents restent tels quels, mais il faut déclarer les outils et les scripts aussi dans `app/`. Le paquet `design-tokens` reste alors hors des vérifications lancées depuis `app/`.
 
-Dans les deux cas, `CONTRIBUTING.md` cite `npm test`, qui n'existe pas encore.
+`npm test`, cité par `CONTRIBUTING.md`, existe à la racine et dans `app/` depuis A2a.
 
 Défaut : on installe depuis la racine, le README sera corrigé dans une PR docs après accord.
 
@@ -56,3 +56,16 @@ Cas concret : un fichier d'export abîmé est réimporté, et une tâche y a per
 - Ajouter `NOT NULL` aux 7 clés : la base refuse la ligne. C'est un mot par table tant qu'aucun APK n'est distribué. Après, il faut reconstruire les tables, et reconstruire `tasks` avec les clés étrangères actives efface les étapes (vérifié).
 
 Défaut : le document tel quel. Je propose d'ajouter `NOT NULL` avant le premier APK.
+
+## 8
+
+La sauvegarde du téléphone peut-elle emporter les données de Cortex ?
+
+Cas concret : tu perds ton téléphone, ou tu en changes, et tu réinstalles Cortex. Faits établis : par défaut, Android copie la base de l'app dans le Google Drive de l'utilisateur (jusqu'à 25 Mo). La copie est chiffrée de bout en bout seulement à partir d'Android 9 et avec un verrouillage d'écran. Cela contredit « aucune donnée ne quitte le téléphone » (`AGENTS.md`, 1).
+
+- Couper la sauvegarde : rien ne part chez Google. Téléphone perdu : seul un export JSON fait avant (B6) permet de retrouver tes données, puis la synchronisation chiffrée (V3). Avant B6, elles sont perdues. Sur certaines marques, le transfert direct d'un ancien téléphone Android vers le nouveau peut rester actif, sans passer par Google.
+- Garder la sauvegarde : tes données reviennent avec la réinstallation, mais une copie est chez Google, et la promesse du README est à nuancer.
+
+Sur iOS, la base est dans le dossier `Documents`, donc probablement dans la sauvegarde iCloud. Ce n'est pas vérifié.
+
+Défaut : sauvegarde Android coupée (`allowBackup: false`). Le cas iOS se traite au premier build iOS.

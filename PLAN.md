@@ -21,9 +21,10 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
 - 2026-12-30 : A1 (PR 1) et liens du dépôt (PR 2) fusionnés, `main` à `d5e29d0`.
-- 2026-12-30 : A2a en PR (PR 4), branche `feat/A2a-db-migrations`. Quatre questions avec défaut appliqué (`QUESTIONS.md` 4 à 7). A2b ensuite.
+- 2026-12-30 : A2a en PR (PR 4), branche `feat/A2a-db-migrations`. Cinq questions avec défaut appliqué (`QUESTIONS.md` 4 à 8). A2b ensuite.
 - 2026-12-30 : PR 3 ouverte (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
+- Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
 - 2026-12-30 : dépôt GitHub fourni par le propriétaire (« Voici le repo: https://github.com/tourneur-maxime/cortex ») ; la question 2 est close.
 
