@@ -19,8 +19,8 @@ uses-permission: name='${ID}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
 application-label:'Cortex'`,
   manifest: `      E: application (line=20)
         A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false`,
-  certs: `Signer #1 certificate SHA-256 digest: ${DIGEST}
-Signer #1 public key SHA-256 digest: ${'b'.repeat(64)}`,
+  certs: `V2 Signer: certificate SHA-256 digest: ${DIGEST}
+V2 Signer: public key SHA-256 digest: ${'b'.repeat(64)}`,
   expected,
 };
 const problems = (change) => checkApk({ ...good, ...change });

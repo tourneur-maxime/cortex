@@ -7,21 +7,16 @@ const MARK = '// Ajouté par app/plugins/with-release-signing.js';
 const SIGNING = `
 ${MARK}
 if (System.getenv('CORTEX_KEYSTORE_FILE')) {
-    android {
-        signingConfigs {
-            cortex {
-                storeFile file(System.getenv('CORTEX_KEYSTORE_FILE'))
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-            }
-        }
-        buildTypes {
-            release {
-                signingConfig signingConfigs.cortex
-            }
+    println 'Signature de release : keystore de CORTEX_KEYSTORE_FILE'
+    android.signingConfigs {
+        cortex {
+            storeFile file(System.getenv('CORTEX_KEYSTORE_FILE'))
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS')
+            keyPassword System.getenv('ANDROID_KEY_PASSWORD')
         }
     }
+    android.buildTypes.release.signingConfig android.signingConfigs.cortex
 }
 `;
 
