@@ -23,6 +23,12 @@ function arcPath(fraction: number, center: number, radius: number): string {
   return `M ${center} ${center - radius} A ${radius} ${radius} 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y}`;
 }
 
+/** Entier annoncé : 0 pour un anneau vide seulement, 100 pour un anneau plein seulement. */
+function percent(fraction: number): number {
+  if (fraction <= 0 || fraction >= 1) return fraction * 100;
+  return Math.min(99, Math.max(1, Math.round(fraction * 100)));
+}
+
 /** Anneau de progression fixe. L'animation et la teinte de fin viendront avec le minuteur (B4). */
 export function Anneau({ progress, label, title, caption }: Props) {
   const fraction = Number.isNaN(progress) ? 0 : Math.min(1, Math.max(0, progress));
@@ -35,7 +41,7 @@ export function Anneau({ progress, label, title, caption }: Props) {
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       // Entier : React Native n'en lit pas d'autre côté natif.
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
+      accessibilityValue={{ min: 0, max: 100, now: percent(fraction) }}
       style={styles.ring}
     >
       <Svg width={size} height={size} style={styles.drawing}>

@@ -48,9 +48,14 @@ test('lu comme un seul élément : une barre de progression nommée, avec sa val
 
 test.each([
   [0, 0],
-  [0.004, 0],
+  [0.0001, 1],
+  [0.004, 1],
   [0.333, 33],
+  [0.336, 34],
   [0.5, 50],
+  [0.985, 99],
+  [0.995, 99],
+  [0.99999, 99],
   [1, 100],
   [1.5, 100],
   [Infinity, 100],
@@ -69,11 +74,19 @@ test.each([
 
 // Valeurs de l'esquisse, écrites en dur : cercle de 150, centre (75, 75), rayon 62.
 test.each([
+  [0.001, '0', [75.39, 13]],
   [0.125, '0', [118.84, 31.16]],
   [0.25, '0', [137, 75]],
+  [0.4, '0', [111.44, 125.16]],
+  [0.49, '0', [78.89, 136.88]],
   [0.5, '0', [75, 137]],
+  [0.51, '1', [71.11, 136.88]],
+  [0.6, '1', [38.56, 125.16]],
   [0.75, '1', [13, 75]],
   [0.9, '1', [38.56, 24.84]],
+  [0.99, '1', [71.11, 13.12]],
+  [0.995, '1', [73.05, 13.03]],
+  [0.9998, '1', [74.92, 13]],
 ])('progression %s : l’arc part du haut et tourne à droite', async (progress, large, to) => {
   await show(progress);
 
@@ -81,19 +94,6 @@ test.each([
   expect(seen).toMatchObject({ from: [75, 13], radii: [62, 62], tilt: '0', large, clockwise: '1' });
   expect(seen.to[0]).toBeCloseTo(to[0]!, 2);
   expect(seen.to[1]).toBeCloseTo(to[1]!, 2);
-});
-
-test('tout près du début et de la fin, l’arc garde deux bouts distincts', async () => {
-  for (const [progress, large] of [
-    [0.001, '0'],
-    [0.9998, '1'],
-  ] as const) {
-    await show(progress);
-    const { from, to, large: seen } = arc();
-    expect(seen).toBe(large);
-    expect(Math.hypot(to[0]! - from[0]!, to[1]! - from[1]!)).toBeGreaterThan(0.01);
-    await screen.unmount();
-  }
 });
 
 test.each([
@@ -172,6 +172,8 @@ test('l’anneau tient dans sa boîte, et le texte au plus grand tient dans l’
   for (const text of ['12:00', 'restantes']) {
     expect(screen.getByText(text)).toHaveStyle({ maxWidth: ring.centerWidth });
     expect(screen.getByText(text)).toHaveProp('numberOfLines', 1);
+    // Le texte suit le réglage du téléphone, jusqu'au plafond.
+    expect(screen.getByText(text).props.allowFontScaling).not.toBe(false);
     expect(screen.getByText(text)).toHaveProp('maxFontSizeMultiplier', ring.maxFontScale);
   }
 });
@@ -179,14 +181,20 @@ test('l’anneau tient dans sa boîte, et le texte au plus grand tient dans l’
 test('gros texte, petit texte dessous, centrés sur le dessin', async () => {
   await show(0.4);
 
-  expect(screen.root).toHaveStyle({ alignItems: 'center', justifyContent: 'center' });
+  // Styles exacts : l'anneau reste centré dans l'écran, sans rien qui le décale ou l'efface.
+  expect(StyleSheet.flatten(screen.root!.props.style)).toEqual({
+    width: 150,
+    height: 150,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  });
   expect(StyleSheet.flatten(all('RNSVGSvgView')[0]!.props.style).position).toBe('absolute');
   expect(all('Text').map((node) => node.children.join(''))).toEqual(['12:00', 'restantes']);
-  expect(screen.getByText('12:00')).toHaveStyle({ ...typography.title, color: pairs.page.text });
-  expect(screen.getByText('restantes')).toHaveStyle({
-    ...typography.small,
-    color: pairs.page.text,
-  });
+  const center = { maxWidth: ring.centerWidth, color: pairs.page.text };
+  const styleOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style);
+  expect(styleOf('12:00')).toEqual({ ...typography.title, ...center });
+  expect(styleOf('restantes')).toEqual({ ...typography.small, ...center });
 });
 
 test('sans petit texte : le gros reste seul', async () => {
