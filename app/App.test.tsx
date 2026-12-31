@@ -23,3 +23,21 @@ test.each([
   expect(screen.queryAllByRole('header')).toHaveLength(headings);
   expect(openDatabase).toHaveBeenCalledTimes(1);
 });
+
+test('base refusée : l’accueil s’affiche, le refus est journalisé, aucun rejet non géré', async () => {
+  const refusal = new Error('base plus récente');
+  const unhandled = jest.fn();
+  process.on('unhandledRejection', unhandled);
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.mocked(openDatabase).mockRejectedValueOnce(refusal);
+
+  await render(<App />);
+  // Node signale un rejet non géré une fois les microtâches vidées, avant le setImmediate suivant.
+  await new Promise((resolve) => setImmediate(resolve));
+
+  expect(screen.getByText('Bienvenue dans Cortex.')).toBeOnTheScreen();
+  expect(log.mock.calls).toEqual([['Ouverture de la base refusée', refusal]]);
+  expect(unhandled).not.toHaveBeenCalled();
+  process.off('unhandledRejection', unhandled);
+  log.mockRestore();
+});
