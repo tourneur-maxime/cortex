@@ -137,7 +137,7 @@ Faits relevés le 2026-12-31 :
 
 - `npm ci` signale 29 paquets : 7 de gravité élevée, 22 modérée, aucun critique. `npm audit`, lancé juste après, en compte 28 ou 29, selon qu'il retient `jest-expo` ou non. Hors les 7 ci-dessous, tous viennent des outils de développement (Jest surtout). Relevé dans un clone neuf, avant et après A4 : la navigation n'en ajoute aucun.
 - `npm audit --omit=dev` en garde 7 : 2 élevés (`domutils`, `css-select`) et 5 modérés (`css-what`, `minimatch`, `@expo/fingerprint`, `expo`, `react-native-svg`).
-- Dans l'export Android, seul `expo` est présent, et `react-native-svg` y reviendra avec B4. Ils sont signalés à cause des cinq autres, dont aucun fichier n'est dans l'export. La partie native n'est pas vérifiée : aucun build n'existe.
+- Dans l'export Android, seul `expo` est présent, et `react-native-svg` y reviendra avec B4. Ils sont signalés à cause des cinq autres, dont aucun fichier n'est dans l'export. La partie native n'est pas vérifiée : un APK d'essai existe depuis A5, mais personne n'y a cherché ces paquets.
 - Pour les 7, npm ne propose que de revenir à d'anciennes versions : Expo 52 et `react-native-svg` 10. Pour Jest, la 30.2.
 
 Les options :
