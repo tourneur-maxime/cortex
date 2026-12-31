@@ -5,8 +5,8 @@ export const colors = {
   paper: '#fafaf9',
   softer: '#f3f4f6',
   soft: '#e5e7eb',
-  /** Bord décoratif seulement : trop clair (2,5:1) pour un texte ou un trait qui informe. */
-  line: '#9ca3af',
+  /** Traits seulement, jamais du texte : au moins 3:1 sur chaque fond clair. */
+  line: '#6b7280',
   muted: '#4b5563',
   ink: '#1f2937',
 } as const;

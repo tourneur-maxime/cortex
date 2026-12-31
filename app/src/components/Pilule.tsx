@@ -18,23 +18,25 @@ export function Pilule({ label, filled = false, onPress }: Props) {
     </View>
   );
 
-  if (!onPress) return pill(rest);
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.target}>
-      {({ pressed }) => pill(pressed ? active : rest)}
-    </Pressable>
+    <View style={styles.row}>
+      {onPress ? (
+        <Pressable accessibilityRole="button" onPress={onPress} style={styles.target}>
+          {({ pressed }) => pill(pressed ? active : rest)}
+        </Pressable>
+      ) : (
+        pill(rest)
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  target: {
-    ...touchTarget,
-    alignSelf: 'flex-start',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  // Garde la largeur du texte dans une colonne, sans imposer l'alignement vertical dans une rangée.
+  row: { flexDirection: 'row' },
+  target: { ...touchTarget, flexShrink: 1, alignItems: 'center', justifyContent: 'center' },
   pill: {
-    alignSelf: 'flex-start',
+    flexShrink: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderWidth,
