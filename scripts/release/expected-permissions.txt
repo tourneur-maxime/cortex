@@ -1,0 +1,3 @@
+# Permissions attendues dans l'APK, une par ligne, raison dans docs/release.md.
+# Le build échoue au moindre écart, en plus ou en moins.
+io.github.tourneurmaxime.cortex.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

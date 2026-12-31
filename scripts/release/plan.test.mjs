@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { test } from 'node:test';
+import { expectedVersionCode, planRelease } from './plan.mjs';
+
+const ALL = { ANDROID_A: true, ANDROID_B: true, ANDROID_C: true, ANDROID_D: true };
+const NONE = { ANDROID_A: false, ANDROID_B: false, ANDROID_C: false, ANDROID_D: false };
+const PARTIAL = { ...ALL, ANDROID_B: false };
+const plan = (tag, secrets, version = '1.2.3', versionCode = 1002003) =>
+  planRelease({ tag, version, versionCode, secrets });
+
+test('un tag de version avec les quatre secrets signe avec la vraie clé', () => {
+  assert.deepEqual(plan('v1.2.3', ALL), {
+    signing: 'release',
+    file: 'cortex-v1.2.3.apk',
+    label: 'Version v1.2.3',
+  });
+});
+
+test('un tag de version sans secrets est refusé, et le message les nomme', () => {
+  assert.throws(() => plan('v1.2.3', NONE), {
+    message:
+      'Un tag de version exige les quatre secrets de signature. Il manque : ANDROID_A, ANDROID_B, ANDROID_C, ANDROID_D. Voir docs/release.md.',
+  });
+});
+
+test('un secret manquant est refusé pour les deux sortes de tag', () => {
+  assert.throws(() => plan('v1.2.3', PARTIAL), /Il manque : ANDROID_B\./);
+  assert.throws(() => plan('v1.2.3-test.1', PARTIAL), /quatre secrets, ou aucun.*: ANDROID_B\./);
+});
+
+test("un tag d'essai sans secrets passe en clé de debug, et le nom le dit", () => {
+  for (const tag of ['v1.2.3-test', 'v1.2.3-test.1', 'v1.2.3-test.12']) {
+    const { signing, file, label } = plan(tag, NONE);
+    assert.equal(signing, 'debug');
+    assert.equal(file, `cortex-${tag}-ESSAI-cle-de-debug-non-distribuable.apk`);
+    assert.equal(label, `ESSAI ${tag}, clé de debug, non distribuable`);
+  }
+});
+
+test("un tag d'essai avec les secrets signe avec la vraie clé", () => {
+  assert.equal(plan('v1.2.3-test.1', ALL).signing, 'release');
+});
+
+test('toute autre forme de tag est refusée, avec ou sans secrets', () => {
+  const tags = ['v1.2', '1.2.3', 'v1.2.3-rc1', 'v1.2.3-testing', 'v1.2.3-rc-test.1', 'v01.2.3'];
+  for (const tag of [...tags, 'v1.2.3-test.1\nsigning=release', 'v1.2.3-test.$(id)', 'v', '']) {
+    for (const secrets of [ALL, NONE]) assert.throws(() => plan(tag, secrets), /Formes admises/);
+  }
+});
+
+test("le tag doit annoncer la version d'app.json, essai compris", () => {
+  assert.throws(() => plan('v1.2.4', ALL), /annonce 1\.2\.4, app\/app\.json contient 1\.2\.3/);
+  assert.throws(() => plan('v1.2.4-test.1', NONE), /annonce 1\.2\.4/);
+});
+
+test('versionCode suit la version et ne recule jamais', () => {
+  const versions = ['0.0.0', '0.0.2', '0.1.0', '0.999.999', '1.0.0', '1.0.1', '2.0.0'];
+  const codes = versions.map(expectedVersionCode);
+  assert.deepEqual(codes, [1, 2, 1000, 999999, 1000000, 1000001, 2000000]);
+  assert.throws(() => plan('v1.2.3', ALL, '1.2.3', 7), /vaut 7, attendu 1002003/);
+});
+
+test('en ligne de commande, un tag de version sans secrets sort en erreur', () => {
+  const env = { PATH: process.env.PATH, GITHUB_REF_NAME: 'v0.0.0', HAS_KEY_ALIAS: 'false' };
+  const run = spawnSync(process.execPath, ['scripts/release/plan.mjs'], { env, encoding: 'utf8' });
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /^::error title=Règle des tags::.*ANDROID_KEYSTORE_BASE64/m);
+});
