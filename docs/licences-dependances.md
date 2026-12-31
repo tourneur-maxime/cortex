@@ -5,10 +5,15 @@ Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD o
 | Dépendance | Version | Licence | Déclarée dans | Usage |
 | --- | --- | --- | --- | --- |
 | `expo` | 58.1.5 | MIT | `app` | Framework et outils de l'app |
+| `expo-sqlite` | 58.0.20 | MIT | `app` | Base de données locale |
 | `expo-status-bar` | 58.0.6 | MIT | `app` | Barre d'état du système |
 | `react` | 19.3.0 | MIT | `app` | Composants d'interface |
 | `react-native` | 0.88.2 | MIT | `app` | Rendu natif iOS et Android |
+| `@types/jest` | 30.0.0 | MIT | `app` (dev) | Types TypeScript de Jest |
+| `@types/node` | 24.19.5 | MIT | `app` (dev) | Types de `node:sqlite`, moteur des tests de la base |
 | `@types/react` | 19.3.4 | MIT | `app` (dev) | Types TypeScript de React |
+| `jest` | 30.5.2 | MIT | `app` (dev) | Lanceur de tests |
+| `jest-expo` | 58.0.18 | MIT | `app` (dev) | Réglages de Jest pour Expo |
 | `typescript` | 6.0.3 | Apache-2.0 | racine, `app`, `design-tokens` (dev) | Typage |
 | `eslint` | 9.39.5 | MIT | racine (dev) | Lint |
 | `eslint-config-expo` | 58.0.4 | MIT | racine (dev) | Règles ESLint d'Expo |

@@ -7,7 +7,9 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
 ## Ordre de travail
 
 1. A1 : monorepo Expo + TypeScript strict + CI lint
-2. A2 : schéma SQLite
+2. A2 : schéma SQLite, en deux PR pour tenir la limite de 400 lignes (`AGENTS.md`, 3.2)
+   - A2a : base, migrations, tests, `npm test` en CI
+   - A2b : requêtes, stores `useTasks` et `useSettings`, tests CRUD
 3. A3 : design tokens + composants
 4. A4 : navigation
 5. A5 : build APK sur tag
@@ -18,7 +20,11 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
-- 2026-12-30 : A1 implémenté sur la branche `feat/A1-init-monorepo`, vert en local, CI à exécuter sur la PR. En attente de revue du propriétaire.
+- 2026-12-30 : A1 (PR 1) et liens du dépôt (PR 2) fusionnés, `main` à `d5e29d0`.
+- 2026-12-30 : A2a en PR (PR 4), branche `feat/A2a-db-migrations`. Cinq questions avec défaut appliqué (`QUESTIONS.md` 4 à 8). A2b ensuite.
+- 2026-12-30 : PR 3 ouverte (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
+- La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
+- Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
 - 2026-12-30 : dépôt GitHub fourni par le propriétaire (« Voici le repo: https://github.com/tourneur-maxime/cortex ») ; la question 2 est close.
 
@@ -34,3 +40,5 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 
 - Levé (onglets) : A4 et `docs/architecture.md` (section 3) prévoient Aujourd'hui / Inbox / Réglages, puis Énergie et Jardin en V1.5+ ; les esquisses montrent l'état V1.5+.
 - A4 et A5 sont en P0 dans le backlog mais absents de la Phase 0 du planning.
+- Architecture 4.8 demande un fichier `.sql` par migration. A2a utilise un fichier `.ts` qui ne contient que le SQL (`001_initial_schema.ts`) : Metro n'embarque pas les `.sql` sans transformateur ajouté.
+- Architecture 3 cite `db/schema.sql`. Il n'existe pas : la migration 001 est le schéma, une copie pourrait en diverger.
