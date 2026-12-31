@@ -10,6 +10,13 @@ jest.mock('expo-sqlite', () => ({
   openDatabaseAsync: (name: string) => mockOpenDatabaseAsync(name),
 }));
 
+// La limite de lecture de la position ne court pas : une machine lente ne change rien.
+beforeEach(() => {
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+});
+
+afterEach(() => jest.useRealTimers());
+
 // L'app telle qu'elle est branchée : seul expo-sqlite est remplacé, par le moteur SQLite de Node.
 // NavigationRestauree.test.tsx rouvre en plus la base à chaque lancement.
 test('App ouvre et migre la base une fois, garde l’onglet et le rouvre', async () => {
@@ -21,7 +28,7 @@ test('App ouvre et migre la base une fois, garde l’onglet et le rouvre', async
   });
 
   const first = await render(<App />);
-  await fireEvent.press(await screen.findByRole('tab', { name: 'Inbox' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Inbox' }));
   await first.unmount();
   expect(await db.getAll('SELECT * FROM settings')).toEqual([
     { key: 'navigation', value: '{"version":1,"tab":"Inbox","taskId":null}' },

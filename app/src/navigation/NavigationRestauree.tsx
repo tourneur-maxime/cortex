@@ -13,9 +13,8 @@ export function NavigationRestauree({ settings }: { settings: { getState: () => 
   const [memory] = useState(() => createPositionMemory(settings));
   const [start, setStart] = useState<{ from: InitialState | undefined }>();
 
-  useEffect(() => {
-    void memory.load().then((from) => setStart({ from }));
-  }, [memory]);
+  // `load` rend son nettoyage : une app démontée pendant la lecture n'attend plus rien.
+  useEffect(() => memory.load((from) => setStart({ from })), [memory]);
 
   // Un fond uni le temps de lire : afficher Aujourd'hui d'abord ferait sauter l'écran ensuite.
   if (!start) return <View style={styles.waiting} />;

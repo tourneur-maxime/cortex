@@ -18,11 +18,14 @@ const dev = globalThis as unknown as { __DEV__: boolean };
 const ACCUEIL = 'Ta journée s’affichera ici, une chose à la fois.';
 
 beforeEach(async () => {
+  // La limite de lecture de la position ne court pas : une machine lente ne change rien.
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
   mockDb = await openMigrated();
   useSettings.setState(useSettings.getInitialState(), true);
 });
 
 afterEach(() => {
+  jest.useRealTimers();
   mockDb.close();
   dev.__DEV__ = true;
   jest.clearAllMocks();

@@ -9,7 +9,11 @@
  * - `load()` ne répond pas : départ sur Aujourd'hui après `LOAD_LIMIT_MS`. Une réponse tardive est
  *   ignorée : elle déplacerait l'écran sous le doigt. Les écritures attendent derrière, dans la file
  *   de `storage` ; rien ne les attend, la navigation continue.
- * - Position illisible, d'une autre version ou d'un onglet retiré : écartée, départ sur Aujourd'hui.
+ * - Dans ces deux cas, la position gardée reste en base tant que l'utilisateur ne change pas d'écran :
+ *   le lancement suivant la rouvre. Une lecture lente ou refusée une fois ne fait pas perdre la place.
+ * - App démontée pendant la lecture : le minuteur est annulé, la réponse est ignorée.
+ * - Position illisible, d'une autre version, d'un onglet retiré ou d'une tâche à l'identifiant vide ou
+ *   trop long : écartée, départ sur Aujourd'hui.
  * - Tâche disparue : `TaskDetail` s'affiche, neutre, et son retour marche.
  * - `save()` rejette : journalisé, la navigation continue. Le changement suivant réessaie.
  * - App fermée pendant l'écriture : la transaction rend l'ancienne position ou la nouvelle.
@@ -21,8 +25,10 @@ import type { JsonValue, SettingsState } from '../stores/useSettings';
 import { type TabName, tabNames } from './routes';
 
 export const POSITION_KEY = 'navigation';
-/** Une lecture locale prend quelques millisecondes : au-delà, la base ne répondra sans doute pas. */
+/** Couvre aussi l'ouverture de la base et ses migrations : à mesurer sur un téléphone (A5). */
 export const LOAD_LIMIT_MS = 1000;
+/** Un identifiant de tâche est un UUID : 36 caractères. Plus long, ce n'en est pas un. */
+export const TASK_ID_MAX = 36;
 /** À augmenter quand la forme ou le sens de la position change. */
 const VERSION = 1;
 
@@ -35,7 +41,9 @@ function read(value: JsonValue | undefined): Position | null {
   const tab = tabNames.find((name) => name === value.tab);
   const { version, taskId } = value;
   if (version !== VERSION || !tab) return null;
-  if (taskId !== null && (typeof taskId !== 'string' || taskId === '')) return null;
+  if (taskId === null) return { version, tab, taskId };
+  if (typeof taskId !== 'string' || taskId.trim() === '' || taskId.length > TASK_ID_MAX)
+    return null;
   return { version, tab, taskId };
 }
 
@@ -62,23 +70,30 @@ export function createPositionMemory(settings: { getState: () => SettingsState }
   };
 
   return {
-    /** Ne rejette jamais et répond toujours, au plus tard après `LOAD_LIMIT_MS`. */
-    async load(): Promise<InitialState | undefined> {
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const limit = new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, LOAD_LIMIT_MS);
-      });
-      const loading = settings
+    /**
+     * Appelle `onReady` une fois, au plus tard après `LOAD_LIMIT_MS`, même si la lecture rejette.
+     * Rend de quoi abandonner : après, `onReady` n'est plus appelé.
+     */
+    load(onReady: (from: InitialState | undefined) => void): () => void {
+      let waiting = true;
+      const stop = () => {
+        waiting = false;
+        clearTimeout(timer);
+      };
+      const finish = () => {
+        if (!waiting) return;
+        stop();
+        const position = read(settings.getState().values[POSITION_KEY]);
+        if (position) last = JSON.stringify(position);
+        onReady(position ? toInitialState(position) : undefined);
+      };
+      const timer = setTimeout(finish, LOAD_LIMIT_MS);
+      settings
         .getState()
         .load()
-        .catch((error: unknown) => console.error('Réglages non lus', error));
-      await Promise.race([loading, limit]);
-      clearTimeout(timer);
-
-      const position = read(settings.getState().values[POSITION_KEY]);
-      if (!position) return undefined;
-      last = JSON.stringify(position);
-      return toInitialState(position);
+        .catch((error: unknown) => console.error('Réglages non lus', error))
+        .then(finish);
+      return stop;
     },
     /** Une écriture par changement de position, aucune quand elle reste la même. */
     save(state: NavigationState | undefined) {
