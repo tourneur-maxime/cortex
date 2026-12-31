@@ -1,6 +1,6 @@
 # Licences des dépendances
 
-Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD ou ISC, et elle a sa ligne ici. Versions et licences relevées dans les `package.json` installés, le 2026-12-30.
+Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD ou ISC, et elle a sa ligne ici. Versions et licences relevées dans les `package.json` installés, le 2026-12-30, le 2026-12-31 pour les outils de test des composants.
 
 | Dépendance | Version | Licence | Déclarée dans | Usage |
 | --- | --- | --- | --- | --- |
@@ -10,11 +10,13 @@ Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD o
 | `react` | 19.3.0 | MIT | `app` | Composants d'interface |
 | `react-native` | 0.88.2 | MIT | `app` | Rendu natif iOS et Android |
 | `zustand` | 5.1.1 | MIT | `app` | État des écrans (stores) |
+| `@testing-library/react-native` | 14.2.0 | MIT | `app` (dev) | Tests des composants |
 | `@types/jest` | 30.0.0 | MIT | `app` (dev) | Types TypeScript de Jest |
 | `@types/node` | 24.19.5 | MIT | `app` (dev) | Types de `node:sqlite`, moteur des tests de la base |
 | `@types/react` | 19.3.4 | MIT | `app` (dev) | Types TypeScript de React |
 | `jest` | 30.5.2 | MIT | `app` (dev) | Lanceur de tests |
 | `jest-expo` | 58.0.18 | MIT | `app` (dev) | Réglages de Jest pour Expo |
+| `test-renderer` | 1.3.0 | MIT | `app` (dev) | Rendu des composants dans les tests |
 | `typescript` | 6.0.3 | Apache-2.0 | racine, `app`, `design-tokens` (dev) | Typage |
 | `eslint` | 9.39.5 | MIT | racine (dev) | Lint |
 | `eslint-config-expo` | 58.0.4 | MIT | racine (dev) | Règles ESLint d'Expo |
