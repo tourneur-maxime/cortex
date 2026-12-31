@@ -39,3 +39,11 @@ export const borderWidth = 2;
 export const touchTarget = { minWidth: 48, minHeight: 48 } as const;
 
 export const checkboxSize = 24;
+
+/** Jauge à 5 niveaux. Remplissage : 3:1 sur la cellule comme contre son bord, au repos et pressée. */
+export const gauge = {
+  fill: colors.line,
+  fillHeights: ['20%', '40%', '60%', '80%', '100%'],
+  cell: { width: 40, height: 52 },
+  selectedBorderWidth: 4,
+} as const;

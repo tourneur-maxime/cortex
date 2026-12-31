@@ -1,4 +1,4 @@
-import { colors, pairs, touchTarget, typography } from '@cortex/design-tokens';
+import { colors, gauge, pairs, touchTarget, typography } from '@cortex/design-tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -30,10 +30,13 @@ function walk(node: Node, outer: string): Seen[] {
   return [seen, ...nodes.flatMap((child) => walk(child, inner))];
 }
 
-/** L'app entière, démo comprise, avec la pilule-bouton remplie ou non. */
+/** L'app entière, démo comprise, au départ ou avec la pilule remplie et un niveau choisi. */
 async function seenInApp(filled: boolean) {
   await render(<App />);
-  if (filled) await fireEvent.press(screen.getByRole('button', { name: 'Pilule à toucher' }));
+  if (filled) {
+    await fireEvent.press(screen.getByRole('button', { name: 'Pilule à toucher' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Niveau 4 sur 5' }));
+  }
   return walk(screen.root!, 'aucun fond');
 }
 
@@ -55,7 +58,30 @@ test.each(['page', 'card', 'cardSolid'] as const)('trait sur %s : contraste ≥ 
   expect(contrast(colors.line, pairs[name].background)).toBeGreaterThanOrEqual(3);
 });
 
-describe.each([false, true])('app affichée, pilule remplie = %s', (filled) => {
+test('jauge pressée : le remplissage garde 3:1 sur la cellule foncée', () => {
+  expect(contrast(gauge.fill, pairs.controlPressed.background)).toBeGreaterThanOrEqual(3);
+});
+
+test('les cinq niveaux tiennent dans un écran de 320, marges de l’app comprises', async () => {
+  await render(<App />);
+
+  const radios = screen.getAllByRole('radio');
+  const row = StyleSheet.flatten(radios[0]!.parent!.props.style);
+  const page = StyleSheet.flatten(screen.root!.props.contentContainerStyle);
+  // Jest ne calcule pas la mise en page : on additionne les largeurs demandées.
+  const widths = radios.map((radio) => {
+    const cell = radio.children[0] as Node;
+    const target = StyleSheet.flatten(radio.props.style);
+    const cellWidth = StyleSheet.flatten(cell.props.style).width;
+    return Math.max(target.minWidth, target.width ?? 0, cellWidth);
+  });
+  const total = widths.reduce((sum, width) => sum + width, 4 * (row.gap ?? 0));
+  expect(widths).toHaveLength(5);
+  expect(page.paddingHorizontal).toBeGreaterThan(0);
+  expect(total).toBeLessThanOrEqual(320 - 2 * page.paddingHorizontal);
+});
+
+describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %s', (filled) => {
   test('chaque texte et son fond réel forment une paire permise', async () => {
     const texts = (await seenInApp(filled)).filter(({ text }) => text);
 
@@ -72,7 +98,7 @@ describe.each([false, true])('app affichée, pilule remplie = %s', (filled) => {
   test('chaque bord atteint 3:1 sur ce qui l’entoure et sur son propre fond', async () => {
     const borders = (await seenInApp(filled)).filter(({ style }) => style.borderWidth);
 
-    expect(borders.length).toBeGreaterThanOrEqual(12);
+    expect(borders.length).toBeGreaterThanOrEqual(17);
     for (const { style, outer, inner } of borders) {
       expect(contrast(style.borderColor, outer)).toBeGreaterThanOrEqual(3);
       // Un contrôle rempli a le bord de la couleur de son fond.
@@ -81,12 +107,25 @@ describe.each([false, true])('app affichée, pilule remplie = %s', (filled) => {
     }
   });
 
+  test('chaque remplissage de la jauge atteint 3:1 sur sa cellule et contre son bord', async () => {
+    const seen = await seenInApp(filled);
+    const cells = seen.flatMap(({ role }, index) => (role === 'radio' ? [index + 1] : []));
+
+    expect(cells).toHaveLength(5);
+    for (const index of cells) {
+      const [cell, fill] = [seen[index]!, seen[index + 1]!];
+      expect(fill.style.height).toMatch(/%$/);
+      expect(contrast(fill.inner, cell.inner)).toBeGreaterThanOrEqual(3);
+      expect(contrast(fill.inner, cell.style.borderColor)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   test('chaque contrôle garde une cible de 48, sans hauteur ni largeur plus petite', async () => {
     const controls = (await seenInApp(filled)).filter(({ role }) =>
-      ['button', 'checkbox'].includes(role ?? ''),
+      ['button', 'checkbox', 'radio'].includes(role ?? ''),
     );
 
-    expect(controls).toHaveLength(7);
+    expect(controls).toHaveLength(12);
     for (const { style } of controls) {
       expect(style).toMatchObject(touchTarget);
       for (const key of ['height', 'maxHeight', 'width', 'maxWidth'])
