@@ -25,7 +25,14 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2026-12-31, avant la PR 12** : PR 1 à 11 fusionnées, `main` à `4959876`, 214 tests. A1, A2 et A3 sont fusionnés. A4a est la PR 12, 243 tests. A4b est la PR à venir, sur `feat/A4-persistance`, 291 tests, à ouvrir après la fusion de la PR 12. Le critère « navigation persiste au redémarrage » est tenu à sa fusion. Reste ensuite de la Phase 0 : A5.
+**Où on en est, le 2026-12-31** : PR 1 à 13 fusionnées, `main` à `36d4f4e`, 291 tests. A1 à A4 sont fusionnés (A4 : PR 12 et 13). A5 est la PR en cours, sur `feat/A5-apk-signe` : c'est le dernier ticket de la Phase 0.
+
+**A5 : ce qui reste au propriétaire.** Personne d'autre ne peut le faire. Le mode d'emploi est dans `docs/release.md`.
+
+1. Installer l'APK d'essai sur son téléphone : c'est le critère « installable ». Personne n'a encore vu l'app tourner.
+2. Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets.
+3. Pousser un tag d'essai neuf, pour prouver la clé. Le chemin « vraie clé » n'a jamais tourné : les secrets n'existent pas encore.
+4. Avant le premier APK **distribué** : trancher `QUESTIONS.md` 4 et 7 (la migration 001 ne se corrige plus ensuite), et traiter `QUESTIONS.md` 12 (`npm audit`), que cette PR ne touche pas.
 
 **A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11, fusionnée.
 
@@ -35,7 +42,6 @@ Ce qui reste, par ticket :
 
 - A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs qu'aucun build n'a encore exercés : `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`. Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages.
 - A5 : mesurer sur un téléphone le temps de lecture au démarrage. L'app attend une seconde au plus avant de s'ouvrir sur Aujourd'hui (`LOAD_LIMIT_MS`, `app/src/navigation/position.ts`), et cette seconde couvre aussi l'ouverture de la base et ses migrations.
-- A5 : paquets signalés par `npm audit` (`QUESTIONS.md` 12).
 - B1, B2, B3, B6 : remplacer le contenu provisoire des quatre écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
@@ -60,6 +66,8 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 - 2026-12-31 : à la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire répond « Oui, installe-le ». CC0-1.0 n'est pas dans la liste d'`AGENTS.md` (3.5). Constaté sur npm : `react-native-svg` 15.16.0 (MIT, version prévue par Expo 58) dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14 (CC0-1.0). Installé dans A3c, noté dans `docs/licences-dependances.md`.
 - 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - 2026-12-31 : PR 11 fusionnée, `main` à `4959876`. Le propriétaire demande d'enchaîner les tickets de la Phase 0 : A4 commence (`QUESTIONS.md` 14 et 15).
+- 2026-12-31 : A4 fusionné (PR 12 et 13), `main` à `36d4f4e`, 291 tests.
+- 2026-12-31 : identifiant Android définitif. Mots du propriétaire : « A5 utilisera io.github.tourneurmaxime.cortex comme identifiant définitif ». Posé dans `app/app.json`. En changer après une distribution donnerait une autre app, sans les données de la première.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
@@ -69,7 +77,7 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 
 - Node v24.14.1, npm 11.11.0.
 - Pas de JDK, pas de SDK Android, pas de Xcode, Mac sans droits admin.
-- Aucun build natif local : le build APK passera par GitHub Actions (A5).
+- Aucun build natif local : le build APK passe par GitHub Actions, sur tag (`docs/release.md`).
 
 ## Écarts entre documents
 
