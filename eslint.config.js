@@ -53,6 +53,15 @@ const svgStaticOnly = {
   message: SVG_NETWORK,
 };
 
+const DEMO_IN_BUNDLE =
+  'La démo entrerait dans le bundle de production : `__DEV__ ? require(...) : null`, comme dans Reglages.tsx.';
+const demoNeverImported = { regex: '(^|/)Demo(\\.\\w+)?$', message: DEMO_IN_BUNDLE };
+// Seule forme que Metro retire en production : un require() dans la branche vraie de `__DEV__ ? … : …`.
+const demoOnlyInDev = {
+  selector: `:matches(ImportExpression[source.value=/(^|\\/)Demo(\\.\\w+)?$/], CallExpression[callee.name="require"][arguments.0.value=/(^|\\/)Demo(\\.\\w+)?$/]:not(ConditionalExpression[test.name="__DEV__"] > .consequent CallExpression))`,
+  message: DEMO_IN_BUNDLE,
+};
+
 const message = 'Pas de style en dur : passe par @cortex/design-tokens.';
 // '#123' seul peut être un numéro de ticket : il n'est refusé que comme valeur d'une couleur.
 const HARD_COLOR = '/^#(?!\\d{3,4}$)([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
@@ -90,18 +99,36 @@ module.exports = defineConfig([
     files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     ignores: ['app/src/db/open.ts'],
     rules: {
-      'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly],
+      'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly, demoOnlyInDev],
     },
   },
   {
     files: ['app/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { ...svgWithoutNetwork, patterns: [...svgWithoutNetwork.patterns, demoNeverImported] },
+      ],
+    },
+  },
+  {
+    // Les tests ne sont pas dans le bundle : la démo a les siens.
+    files: ['app/**/*.test.{ts,tsx}'],
     rules: { 'no-restricted-imports': ['error', svgWithoutNetwork] },
   },
   { files: ['app/src/db/open.ts'], rules: { 'no-restricted-syntax': ['error', svgStaticOnly] } },
   {
     // Ce bloc remplace le premier sur ces fichiers : il reprend donc aussi ses deux règles.
-    files: ['app/App.tsx', 'app/src/{components,screens}/**/*.{ts,tsx}'],
+    files: ['app/App.tsx', 'app/src/{components,navigation,screens}/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly, ...noAdHocStyle] },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        sqliteOnlyInOpen,
+        svgStaticOnly,
+        demoOnlyInDev,
+        ...noAdHocStyle,
+      ],
+    },
   },
 ]);
