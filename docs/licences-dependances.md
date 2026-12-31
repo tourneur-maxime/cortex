@@ -1,6 +1,6 @@
 # Licences des dépendances
 
-Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD ou ISC, et elle a sa ligne ici. Versions et licences relevées dans les `package.json` installés, le 2026-12-30, le 2026-12-31 pour les outils de test des composants.
+Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD ou ISC, et elle a sa ligne ici. Versions et licences relevées dans les `package.json` installés, le 2026-12-30, le 2026-12-31 pour les outils de test des composants et `react-native-svg`.
 
 | Dépendance | Version | Licence | Déclarée dans | Usage |
 | --- | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD o
 | `expo-status-bar` | 58.0.6 | MIT | `app` | Barre d'état du système |
 | `react` | 19.3.0 | MIT | `app` | Composants d'interface |
 | `react-native` | 0.88.2 | MIT | `app` | Rendu natif iOS et Android |
+| `react-native-svg` | 15.16.0 | MIT | `app` | Dessin de l'Anneau (SVG natif) |
 | `zustand` | 5.1.1 | MIT | `app` | État des écrans (stores) |
 | `@testing-library/react-native` | 14.2.0 | MIT | `app` (dev) | Tests des composants |
 | `@types/jest` | 30.0.0 | MIT | `app` (dev) | Types TypeScript de Jest |
@@ -24,6 +25,10 @@ Règle 5 d'`AGENTS.md` : une dépendance directe est sous MIT, Apache-2.0, BSD o
 | `prettier` | 3.10.3 | MIT | racine (dev) | Mise en forme |
 
 Les icônes de `app/assets/` viennent du template `expo-template-blank-typescript` 58.0.41 (MIT, 650 Industries).
+
+## Exception acceptée : `mdn-data` (CC0-1.0)
+
+`react-native-svg` 15.16.0 dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14, sous CC0-1.0. Cette licence n'est pas dans la liste d'`AGENTS.md` (3.5). À la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire a répondu le 2026-12-31 : « Oui, installe-le ». Les autres paquets arrivés avec `react-native-svg` sont sous MIT, BSD ou ISC.
 
 ## Télémétrie des outils
 

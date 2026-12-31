@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 test.each([
-  [true, 5],
+  [true, 6],
   [false, 0],
 ])('__DEV__ = %s : accueil, base ouverte une fois, %i titres de démo', async (flag, headings) => {
   dev.__DEV__ = flag;

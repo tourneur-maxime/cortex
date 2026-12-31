@@ -16,14 +16,21 @@ const message = 'Pas de style en dur : passe par @cortex/design-tokens.';
 const HARD_COLOR = '/^#(?!\\d{3,4}$)([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
 const HARD_SIZE_KEY =
   '/^((min|max)?(width|height)|fontSize|lineHeight|(row|column)?gap|(padding|margin)\\w*|border\\w*(Width|Radius))$/i';
+const SVG_COLOR = '/^(stroke|fill)$/';
+const SVG_SIZE = '/^(strokeWidth|r|width|height)$/';
 // Valeur directe ou branche d'un ternaire : { padding: 8 }, { padding: wide ? 8 : 4 }
 const valueOf = (key) => `:matches(${key}, ${key} > ConditionalExpression)`;
+const attributeOf = (name) =>
+  `:matches(JSXAttribute[name.name=${name}], ${valueOf(`JSXAttribute[name.name=${name}] > JSXExpressionContainer`)})`;
 // Attrape les cas courants, pas tout : ni valeurs calculées ou négatives, ni clés entre guillemets.
 const noAdHocStyle = [
   `:matches(Literal[value=${HARD_COLOR}], TemplateElement[value.raw=${HARD_COLOR}])`,
   `${valueOf('Property[key.name=/color$/i]')} > Literal[raw=/^[^a-z0-9]/]`,
   'JSXAttribute[name.name=/color$/i] > Literal',
   `${valueOf(`Property[key.name=${HARD_SIZE_KEY}]`)} > Literal[raw=/^[0-9.]*[1-9]/]`,
+  // Attributs SVG, avec ou sans accolades : stroke="red", strokeWidth={14}. fill="none" reste permis.
+  `${attributeOf(SVG_COLOR)} > Literal[raw=/^[^a-z0-9]/][value!="none"]`,
+  `${attributeOf(SVG_SIZE)} > Literal[raw=/^.?[0-9.]*[1-9]/]`,
 ].map((selector) => ({ selector, message }));
 
 module.exports = defineConfig([

@@ -2,6 +2,7 @@ import { pairs, spacing, typography } from '@cortex/design-tokens';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Anneau } from '../components/Anneau';
 import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { Case } from '../components/Case';
@@ -48,6 +49,16 @@ export function Demo() {
         Jauge
       </Text>
       <Jauge label="Ton énergie, là, maintenant" value={energy} onChange={setEnergy} />
+
+      <Text accessibilityRole="header" style={styles.title}>
+        Anneau
+      </Text>
+      <Anneau
+        progress={0.4}
+        label="Minuteur d’exemple, 12 minutes restantes"
+        title="12:00"
+        caption="restantes"
+      />
 
       <Text accessibilityRole="header" style={styles.title}>
         BoutonDoux
