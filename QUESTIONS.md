@@ -91,3 +91,35 @@ Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, 
 - Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
 
 Défaut : les valeurs livrées. À regarder sur ton téléphone avec le premier APK (A5).
+
+## 10
+
+Quand le téléphone est réglé sur de très gros caractères, que doit faire le texte au centre de l'anneau ?
+
+Cas concret : tu vois mal de près et tu as réglé ton téléphone sur des caractères deux fois plus gros. Tu ouvres le minuteur. Fait établi par le calcul : au centre de l'anneau, deux lignes de texte ont la place de grandir de 25 %. Au-delà, elles passeraient sur l'arc.
+
+- Arrêter ce texte à 125 % : l'anneau garde sa taille et reste net. Le temps restant est plus petit que le reste de tes textes.
+- Agrandir l'anneau avec le texte : le temps restant suit ton réglage. L'anneau prend plus de place et pousse le reste de l'écran vers le bas.
+
+Défaut : texte arrêté à 125 %. À regarder sur ton téléphone, au plus tard avec le minuteur (B4).
+
+## 11
+
+Peut-on garder dans l'app du code capable de télécharger une image, si Cortex ne s'en sert jamais ?
+
+Cas concret : quelqu'un inspecte l'app pour vérifier la promesse « aucune donnée ne quitte le téléphone ». Il y trouve une fonction qui va chercher une image à une adresse. Un tel appel révélerait à un serveur l'adresse réseau du téléphone. `AGENTS.md` (4.3) interdit tout appel réseau, sauf le téléchargement des modèles.
+
+Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qui dessine l'anneau :
+
+- `src/utils/fetchData.ts` contient le téléchargement (`fetchText`). `src/xml.tsx` s'en sert (`SvgUri`, `SvgFromUri`). `src/elements/Image.tsx` peut aussi charger une adresse, par la partie Android ou iOS.
+- Ce code est dans l'export Android de l'app, retrouvé par son nom.
+- Cortex ne l'appelle pas. Le lint refuse de l'importer dans tout `app/`.
+- React Native contient déjà de quoi faire un appel réseau (`XMLHttpRequest`, retrouvé dans le même export). Retirer celui de la bibliothèque ne rend donc pas l'app incapable d'en faire.
+
+Les options :
+
+- L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. Le code inutilisé reste visible pour qui inspecte l'app.
+- L'exclure de l'app par la configuration de Metro, l'outil qui assemble l'app : rien ne change à l'écran, et l'inspection ne trouve plus ce code. Le travail est à chiffrer et à revoir à chaque montée de version. Il se ferait avec le test no-network (B6).
+- Dessiner l'anneau sans cette bibliothèque : plus de code de ce genre venant d'elle. L'anneau est à refaire autrement, et son animation (B4) aussi.
+
+Défaut : l'accepter, avec la garde du lint.

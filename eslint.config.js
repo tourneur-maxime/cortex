@@ -11,19 +11,68 @@ const sqliteOnlyInOpen = {
   message: 'expo-sqlite ne s’importe que dans app/src/db/open.ts : passe par openDatabase().',
 };
 
+const SVG_NETWORK =
+  'react-native-svg : ce qui charge une adresse est interdit (AGENTS.md 4.3). Importe les formes par leur nom, depuis react-native-svg.';
+// Exports de react-native-svg 15.16.0 qui chargent une adresse, par `fetch` ou par le natif (Image),
+// et ceux qu'il a déplacés vers react-native-svg/css. `import * as` est refusé avec eux.
+const svgWithoutNetwork = {
+  paths: [
+    {
+      name: 'react-native-svg',
+      importNames: [
+        ...[
+          'fetchText',
+          'SvgUri',
+          'SvgFromUri',
+          'SvgCssUri',
+          'SvgWithCssUri',
+          'Image',
+          'RNSVGImage',
+        ],
+        ...[
+          'LocalSvg',
+          'WithLocalSvg',
+          'loadLocalRawResource',
+          'SvgCss',
+          'SvgWithCss',
+          'inlineStyles',
+        ],
+      ],
+      message: SVG_NETWORK,
+    },
+  ],
+  // css, filter-image, src, lib : les sous-chemins contourneraient la liste.
+  patterns: [{ group: ['react-native-svg/*'], message: SVG_NETWORK }],
+};
+// no-restricted-imports ne voit ni import() ni require().
+const svgStaticOnly = {
+  selector:
+    ':matches(ImportExpression, CallExpression[callee.name="require"]) > :matches(Literal[value=/^react-native-svg\\b/], TemplateLiteral[quasis.0.value.raw=/^react-native-svg\\b/])',
+  message: SVG_NETWORK,
+};
+
 const message = 'Pas de style en dur : passe par @cortex/design-tokens.';
 // '#123' seul peut être un numéro de ticket : il n'est refusé que comme valeur d'une couleur.
 const HARD_COLOR = '/^#(?!\\d{3,4}$)([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
 const HARD_SIZE_KEY =
   '/^((min|max)?(width|height)|fontSize|lineHeight|(row|column)?gap|(padding|margin)\\w*|border\\w*(Width|Radius))$/i';
+const SVG_COLOR = 'JSXAttribute[name.name=/^(stroke|fill)$/]';
+const NOT_A_COLOR = '/^(none|currentColor|transparent|url\\([^)]*\\))$/';
+// width, height et r ne sont des tailles SVG que sur ces éléments ; strokeWidth l'est partout.
+const SVG_SIZE = `:matches(JSXAttribute[name.name="strokeWidth"], JSXOpeningElement[name.name=/^(Svg|Circle|Rect|RadialGradient|Mask|Pattern|Use|ForeignObject)$/] > JSXAttribute[name.name=/^(width|height|r)$/])`;
 // Valeur directe ou branche d'un ternaire : { padding: 8 }, { padding: wide ? 8 : 4 }
 const valueOf = (key) => `:matches(${key}, ${key} > ConditionalExpression)`;
+const attributeOf = (attribute) =>
+  `:matches(${attribute}, ${valueOf(`${attribute} > JSXExpressionContainer`)})`;
 // Attrape les cas courants, pas tout : ni valeurs calculées ou négatives, ni clés entre guillemets.
 const noAdHocStyle = [
   `:matches(Literal[value=${HARD_COLOR}], TemplateElement[value.raw=${HARD_COLOR}])`,
   `${valueOf('Property[key.name=/color$/i]')} > Literal[raw=/^[^a-z0-9]/]`,
   'JSXAttribute[name.name=/color$/i] > Literal',
   `${valueOf(`Property[key.name=${HARD_SIZE_KEY}]`)} > Literal[raw=/^[0-9.]*[1-9]/]`,
+  // Attributs SVG, avec ou sans accolades : stroke="red", strokeWidth={14}. Un pourcentage est permis.
+  `${attributeOf(SVG_COLOR)} > Literal[raw=/^[^a-z0-9]/]:not([value=${NOT_A_COLOR}])`,
+  `${attributeOf(SVG_SIZE)} > Literal[raw=/^['"]?[0-9.]*[1-9][^%]*$/]`,
 ].map((selector) => ({ selector, message }));
 
 module.exports = defineConfig([
@@ -37,13 +86,18 @@ module.exports = defineConfig([
     files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     ignores: ['app/src/db/open.ts'],
     rules: {
-      'no-restricted-syntax': ['error', sqliteOnlyInOpen],
+      'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly],
     },
   },
   {
-    // Ce bloc remplace le précédent sur ces fichiers : il reprend donc aussi la règle d'expo-sqlite.
+    files: ['app/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    rules: { 'no-restricted-imports': ['error', svgWithoutNetwork] },
+  },
+  { files: ['app/src/db/open.ts'], rules: { 'no-restricted-syntax': ['error', svgStaticOnly] } },
+  {
+    // Ce bloc remplace le premier sur ces fichiers : il reprend donc aussi ses deux règles.
     files: ['app/App.tsx', 'app/src/{components,screens}/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', sqliteOnlyInOpen, ...noAdHocStyle] },
+    rules: { 'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly, ...noAdHocStyle] },
   },
 ]);

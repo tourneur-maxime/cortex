@@ -47,3 +47,15 @@ export const gauge = {
   cell: { width: 40, height: 52 },
   selectedBorderWidth: 4,
 } as const;
+
+/** Anneau de progression. Arc : 3:1 sur la piste comme sur chaque fond clair ; la piste décore. */
+export const ring = {
+  size: 150,
+  radius: 62,
+  strokeWidth: 14,
+  track: colors.soft,
+  arc: colors.line,
+  /** Largeur du texte central : deux lignes, même agrandies de `maxFontScale`, évitent l'arc. */
+  centerWidth: 88,
+  maxFontScale: 1.25,
+} as const;

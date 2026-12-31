@@ -1,4 +1,4 @@
-import { colors, pairs, touchTarget, typography } from '@cortex/design-tokens';
+import { colors, pairs, ring, touchTarget, typography } from '@cortex/design-tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -18,15 +18,35 @@ function contrast(a: string, b: string): number {
 }
 
 type Node = NonNullable<typeof screen.root>;
-type Seen = { type: string; text: string; role?: string; style: any; outer: string; inner: string };
+type Seen = {
+  type: string;
+  text: string;
+  role?: string;
+  /** Trait d'une forme SVG. */
+  stroke?: string;
+  style: any;
+  outer: string;
+  inner: string;
+};
+
+/** react-native-svg passe ses couleurs au natif en entier ARGB. Refuse un trait translucide. */
+function strokeOf({ stroke, strokeOpacity = 1, opacity = 1 }: Node['props']): string | undefined {
+  if (!stroke) return undefined;
+  expect([stroke.payload >>> 24, strokeOpacity, opacity]).toEqual([255, 1, 1]);
+  return `#${(stroke.payload & 0xffffff).toString(16).padStart(6, '0')}`;
+}
 
 /** Chaque élément affiché, avec son fond (`inner`) et celui qui l'entoure (`outer`). */
 function walk(node: Node, outer: string): Seen[] {
   const style = StyleSheet.flatten(node.props.style) ?? {};
-  const inner = style.backgroundColor ?? outer;
+  // react-native-svg pose un fond `transparent` sur ses dessins : celui d'autour reste visible.
+  const { backgroundColor = 'transparent' } = style;
+  const inner = backgroundColor === 'transparent' ? outer : backgroundColor;
   const nodes = node.children.filter((child): child is Node => typeof child !== 'string');
   const text = node.children.filter((child) => typeof child === 'string').join('');
-  const seen = { type: node.type, text, role: node.props.accessibilityRole, style, outer, inner };
+  const { accessibilityRole: role } = node.props;
+  const stroke = strokeOf(node.props);
+  const seen = { type: node.type, text, role, stroke, style, outer, inner };
   return [seen, ...nodes.flatMap((child) => walk(child, inner))];
 }
 
@@ -56,6 +76,18 @@ test.each(Object.entries(pairs))('paire %s : contraste ≥ 4,5:1', (_name, pair)
 
 test.each(['page', 'card', 'cardSolid'] as const)('trait sur %s : contraste ≥ 3:1', (name) => {
   expect(contrast(colors.line, pairs[name].background)).toBeGreaterThanOrEqual(3);
+});
+
+test.each(['page', 'card', 'cardSolid'] as const)('arc sur %s : contraste ≥ 3:1', (name) => {
+  expect(contrast(ring.arc, pairs[name].background)).toBeGreaterThanOrEqual(3);
+  expect(contrast(ring.arc, ring.track)).toBeGreaterThanOrEqual(3);
+});
+
+test('aucune couleur ne tire vers le rouge', () => {
+  for (const hex of [...Object.values(colors), ring.track, ring.arc]) {
+    const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+    expect(r! - Math.max(g!, b!)).toBeLessThan(32);
+  }
 });
 
 /** Place prise à gauche et à droite par une marge, un retrait et un bord, forme longue ou courte. */
@@ -119,7 +151,13 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
     const texts = (await seenInApp(filled)).filter(({ text }) => text);
 
     expect(texts.map(({ text }) => text)).toEqual(
-      expect.arrayContaining(['Bienvenue dans Cortex.', '✓', 'Au repos pour l’instant']),
+      expect.arrayContaining([
+        'Bienvenue dans Cortex.',
+        '✓',
+        'Au repos pour l’instant',
+        '12:00',
+        'restantes',
+      ]),
     );
     const wrong = texts.filter(
       ({ style, inner }) =>
@@ -151,6 +189,15 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
       expect(contrast(fill.inner, cell.inner)).toBeGreaterThanOrEqual(3);
       expect(contrast(fill.inner, cell.style.borderColor)).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  test('l’arc de l’anneau atteint 3:1 sur sa piste et sur le fond', async () => {
+    const strokes = (await seenInApp(filled)).filter(({ stroke }) => stroke);
+
+    expect(strokes.map(({ type }) => type)).toEqual(['RNSVGCircle', 'RNSVGPath']);
+    const [track, arc] = strokes;
+    expect(contrast(arc!.stroke!, track!.stroke!)).toBeGreaterThanOrEqual(3);
+    expect(contrast(arc!.stroke!, arc!.inner)).toBeGreaterThanOrEqual(3);
   });
 
   test('chaque contrôle garde une cible de 48, sans hauteur ni largeur plus petite', async () => {

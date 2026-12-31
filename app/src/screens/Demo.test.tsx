@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { Demo } from './Demo';
 
@@ -9,6 +9,15 @@ test('les cases de la démo répondent au toucher', async () => {
   expect(box).not.toBeChecked();
   await fireEvent.press(box);
   expect(box).toBeChecked();
+});
+
+test('l’anneau de la démo montre une valeur fixe, et son libellé dit le texte central', async () => {
+  await render(<Demo />);
+
+  const bar = screen.getByRole('progressbar', { name: 'Minuteur d’exemple, 12 minutes restantes' });
+  expect(bar).toHaveAccessibilityValue({ min: 0, max: 100, now: 40 });
+  expect(within(bar).getByText('12:00')).toBeOnTheScreen();
+  expect(within(bar).getByText('restantes')).toBeOnTheScreen();
 });
 
 test('la jauge de la démo démarre vide, puis suit le dernier toucher', async () => {
