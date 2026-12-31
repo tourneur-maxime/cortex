@@ -1,5 +1,27 @@
 # Questions au propriétaire
 
+## 1
+
+Avec quel outil écrit-on l'apparence de l'app ? `docs/architecture.md` (section 2) prévoit NativeWind v4. A3a utilise `StyleSheet`, livré avec React Native, et les tokens.
+
+Cas concret : tu ouvres Cortex, les cartes et les boutons sont les mêmes dans les deux cas. Le choix joue sur le risque de panne à chaque montée de version. Faits relevés le 2026-12-31 : NativeWind 4.2.7 ne se déclare pas compatible avec Expo 58 (son guide cite Expo 57). Il demande Tailwind 3, Reanimated et des réglages de Babel et de Metro. Un défaut ouvert (nativewind, issue 1875) laisse tourner des animations après la fermeture d'un écran, constaté sur Expo 58. La v5 est en pré-version.
+
+- Garder `StyleSheet` : aucune dépendance de plus, rien à régler. Les styles sont un peu plus longs à écrire.
+- Passer à NativeWind : styles plus courts, connus des contributeurs qui viennent du web. Les composants sont à réécrire, les tokens restent.
+
+Défaut : `StyleSheet` et les tokens. Si tu confirmes, la ligne « Styling » de l'architecture est à corriger.
+
+## 2
+
+Les couleurs et les tailles livrées te conviennent-elles ? Les esquisses sont des brouillons : leurs textes font 10 à 12 px, trop petits pour un téléphone.
+
+Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, bouton d'au moins 48 de haut, encre `#1f2937`, fond papier `#fafaf9`. Le gris des esquisses, `#6b7280`, devient `#4b5563` (texte d'un bouton désactivé, par exemple) : l'original se lit mal sur le fond des cartes (4,4:1 pour 4,5:1 attendu).
+
+- Garder ces valeurs : A3b et les écrans suivants partent dessus.
+- Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
+
+Défaut : les valeurs livrées. À regarder sur ton téléphone avec le premier APK (A5).
+
 ## 3
 
 D'où un contributeur installe-t-il le projet ? Le README et `CONTRIBUTING.md` disent `cd cortex/app && npm install`. Le ticket A1 lance tout depuis la racine (`npm ci && npm run lint && npm run typecheck`).

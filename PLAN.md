@@ -10,7 +10,9 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
 2. A2 : schéma SQLite, en deux PR pour tenir la limite de 400 lignes (`AGENTS.md`, 3.2)
    - A2a : base, migrations, tests, `npm test` en CI
    - A2b : requêtes, stores `useTasks` et `useSettings`, tests CRUD
-3. A3 : design tokens + composants
+3. A3 : design tokens + composants, en deux PR pour la même limite
+   - A3a : tokens, Carte, Pilule, Case, BoutonDoux, écran de démo
+   - A3b : Anneau et Jauge (`react-native-svg`), ajoutés à la démo
 4. A4 : navigation
 5. A5 : build APK sur tag
 
@@ -21,10 +23,10 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
 - 2026-12-30 : A1 (PR 1) et liens du dépôt (PR 2) fusionnés, `main` à `d5e29d0`.
-- 2026-12-30 : A2a en PR 4, branche `feat/A2a-db-migrations` : vérifiée, CI verte, en attente de fusion. Cinq questions avec défaut appliqué (`QUESTIONS.md` 4 à 8).
-- 2026-12-30 : A2b en PR empilée sur la PR 4, branche `feat/A2b-stores` : fusionner la PR 4 d'abord, puis passer la base de A2b à `main`. Aucun écran ne lit encore les stores.
-- Suite : A3, design tokens et composants.
-- 2026-12-30 : PR 3 ouverte (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
+- 2026-12-31 : PR 1 à 6 fusionnées, `main` à `4914c22` (la PR 6 a rattrapé A2b). Aucun écran ne lit encore les stores.
+- 2026-12-31 : A3a en PR, branche `feat/A3a-design-tokens`, en attente de fusion. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 1 et 2).
+- Reste de la Phase 0 : A3b, A4, A5.
+- 2026-12-30 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
@@ -44,3 +46,4 @@ Un ticket = une branche = une PR. Jamais de fusion sans le propriétaire (`AGENT
 - A4 et A5 sont en P0 dans le backlog mais absents de la Phase 0 du planning.
 - Architecture 4.8 demande un fichier `.sql` par migration. A2a utilise un fichier `.ts` qui ne contient que le SQL (`001_initial_schema.ts`) : Metro n'embarque pas les `.sql` sans transformateur ajouté.
 - Architecture 3 cite `db/schema.sql`. Il n'existe pas : la migration 001 est le schéma, une copie pourrait en diverger.
+- Architecture 2 prévoit NativeWind v4. A3a utilise `StyleSheet` et les tokens (`QUESTIONS.md` 1).
