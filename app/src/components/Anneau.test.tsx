@@ -130,6 +130,16 @@ test('piste puis arc par-dessus, opaques, évidés, de même épaisseur, bouts r
     expect(node.props.opacity ?? 1).toBe(1);
     expect(node.props.matrix).toBeUndefined();
   }
+  // Liste fermée : `rotation` ou `scale` arriveraient au natif tels quels, hors de `transform`.
+  expect(Object.keys(all('RNSVGSvgView')[0]!.props).sort()).toEqual([
+    'bbHeight',
+    'bbWidth',
+    'children',
+    'focusable',
+    'height',
+    'style',
+    'width',
+  ]);
   for (const { props } of shapes) {
     expect(props.fill).toBeNull();
     expect(props.strokeWidth).toBe(14);
