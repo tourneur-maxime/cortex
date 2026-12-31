@@ -19,13 +19,13 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
 
-Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le propriétaire le 2026-12-31. Ses mots le même jour : « à partir de maintenant tu peux merger toi meme », « Oui, modifie §6.4 », puis « Merge toi meme les PRs sur ce repo ». `docs/planification.md` n'est pas aligné (lignes 43, 50 et 154) : `QUESTIONS.md` 13.
+Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le propriétaire le 2026-12-31. Ses mots le même jour : « à partir de maintenant tu peux merger toi meme », « Oui, modifie §6.4 », puis « Merge toi meme les PRs sur ce repo ». Les PR 8 et 9, fusionnées par l'agent juste avant la PR 7, l'ont été sur sa parole. `docs/planification.md` n'est pas aligné (lignes 43, 50 et 154) : `QUESTIONS.md` 13.
 
 ## État
 
-**Où on en est, le 2026-12-31** : PR 1 à 10 fusionnées, `main` à `d9e7609`, 205 tests. A1, A2 et A3 sont fusionnés. Reste de la Phase 0 : A4, A5.
+**Où on en est, le 2026-12-31, avant la PR 11** : PR 1 à 10 fusionnées, `main` à `d9e7609`, 205 tests. A1, A2 et A3 sont fusionnés. Reste de la Phase 0 : A4, A5.
 
-**A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités dans la branche `fix/A3-revue-completion`, 214 tests.
+**A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11 (`fix/A3-revue-completion`), 214 tests.
 
 Ce qui reste après A3, par ticket :
 
@@ -37,7 +37,7 @@ Ce qui reste après A3, par ticket :
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
 - B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 169). Laissés tels quels : ils deviendront exacts avec B6.
 
-Limites connues de la garde de style du lint (critère « aucun style ad hoc » d'A3). Elle laisse passer, et la revue de PR doit voir :
+Limites connues de la garde de style du lint (critère « aucun style ad hoc » d'A3). Elle laisse passer au moins ceci, que la revue de PR doit voir :
 
 - une couleur en `#` ou par son nom dans `boxShadow` ;
 - une valeur négative ou calculée, un pourcentage, une clé entre guillemets ;
