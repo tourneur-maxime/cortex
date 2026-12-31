@@ -112,7 +112,7 @@ Cas concret : quelqu'un inspecte l'app pour vérifier la promesse « aucune donn
 Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qui dessine l'anneau :
 
 - `src/utils/fetchData.ts` contient le téléchargement (`fetchText`). `src/xml.tsx` s'en sert (`SvgUri`, `SvgFromUri`). `src/elements/Image.tsx` peut aussi charger une adresse, par la partie Android ou iOS.
-- Ce code est dans l'export Android de l'app, retrouvé par son nom.
+- Ce code était dans l'export Android de l'app, retrouvé par son nom. Depuis A4 il n'y est plus : seule la démo dessine l'anneau, et elle est sortie du bundle de production. Il y reviendra avec le minuteur (B4).
 - Cortex ne l'appelle pas. Le lint refuse de l'importer dans tout `app/`.
 - Un dessin SVG fourni en texte peut citer une image distante, que la bibliothèque irait chercher. Le lint refuse maintenant aussi ce qui affiche un tel texte (`SvgXml`, `SvgFromXml`, `SvgAst`, `parse`).
 - React Native contient déjà de quoi faire un appel réseau (`XMLHttpRequest`, retrouvé dans le même export). Retirer celui de la bibliothèque ne rend donc pas l'app incapable d'en faire.
@@ -131,13 +131,13 @@ Défaut : l'accepter, avec la garde du lint.
 
 Quand traite-t-on les paquets que `npm audit` signale ?
 
-Cas concret : tu installes le premier APK sur ton téléphone, ou un contributeur lance `npm ci` et lit « 28 vulnerabilities ». Est-ce que l'app est touchée ?
+Cas concret : tu installes le premier APK sur ton téléphone, ou un contributeur lance `npm ci` et lit « 29 vulnerabilities ». Est-ce que l'app est touchée ?
 
 Faits relevés le 2026-12-31 :
 
-- `npm audit` signale 28 paquets : 6 de gravité élevée, 22 modérée, aucun critique. 21 ne viennent que des outils de développement (Jest surtout).
+- `npm ci` signale 29 paquets : 7 de gravité élevée, 22 modérée, aucun critique. `npm audit`, lancé juste après, en compte 28 ou 29, selon qu'il retient `jest-expo` ou non. Hors les 7 ci-dessous, tous viennent des outils de développement (Jest surtout). Relevé dans un clone neuf, avant et après A4 : la navigation n'en ajoute aucun.
 - `npm audit --omit=dev` en garde 7 : 2 élevés (`domutils`, `css-select`) et 5 modérés (`css-what`, `minimatch`, `@expo/fingerprint`, `expo`, `react-native-svg`).
-- Dans l'export Android, seuls `expo` et `react-native-svg` sont présents. Ils sont signalés à cause des cinq autres, dont aucun fichier n'est dans l'export. La partie native n'est pas vérifiée : aucun build n'existe.
+- Dans l'export Android, seul `expo` est présent, et `react-native-svg` y reviendra avec B4. Ils sont signalés à cause des cinq autres, dont aucun fichier n'est dans l'export. La partie native n'est pas vérifiée : aucun build n'existe.
 - Pour les 7, npm ne propose que de revenir à d'anciennes versions : Expo 52 et `react-native-svg` 10. Pour Jest, la 30.2.
 
 Les options :
@@ -157,3 +157,26 @@ Cas concret : l'agent finit un écran un mardi matin, la CI est verte et la vér
 - Revenir à la revue systématique : rien n'entre dans l'app sans ton accord. L'écran attend ta relecture, et les tickets qui en dépendent aussi. `AGENTS.md` (6.4) est alors à rétablir.
 
 Défaut : `AGENTS.md` (6.4) s'applique, l'agent fusionne. `docs/planification.md` reste tel quel tant que tu n'as pas répondu.
+
+## 14
+
+La navigation arrive-t-elle maintenant, ou à la date du planning ?
+
+Cas concret : tu lances l'app cette semaine. Elle a trois onglets, Aujourd'hui, Inbox et Réglages, mais chacun ne porte qu'un titre et une phrase. `docs/backlog.md` range ce travail (A4) dans la Phase 0. `docs/planification.md` (ligne 69) le place en Phase 1, semaine du 11 janvier. `AGENTS.md` (6.5) interdit de commencer un ticket d'une phase suivante.
+
+- Suivre le backlog : les onglets sont là tout de suite, presque vides jusqu'à B1. Les écrans de la Phase 1 ont déjà leur place.
+- Suivre le planning : l'app garde sa page unique jusqu'au 11 janvier, et A4 attend.
+
+Défaut : suivre le backlog, puisque tu as demandé d'enchaîner les tickets de la Phase 0. La ligne 69 du planning reste telle quelle jusqu'à ta réponse.
+
+## 15
+
+Sur Android, où mène le bouton retour quand tu es sur Inbox ou Réglages ?
+
+Cas concret : tu ouvres Cortex, tu passes par Inbox, puis par Réglages, et tu appuies sur le retour du téléphone. Depuis le détail d'une tâche, la question ne se pose pas : le retour ramène toujours à l'onglet d'où tu viens.
+
+- Revenir à Aujourd'hui, puis quitter : deux appuis au plus pour sortir, toujours le même chemin.
+- Remonter les onglets visités, un par un : Inbox, puis Aujourd'hui, puis la sortie. Le chemin dépend de ce que tu as fait avant.
+- Quitter tout de suite : un seul appui, mais un appui de trop ferme l'app.
+
+Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bouton retour.

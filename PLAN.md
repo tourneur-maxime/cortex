@@ -14,7 +14,9 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
    - A3a : tokens, Carte, Pilule, Case, BoutonDoux, écran de démo
    - A3b : Jauge, ajoutée à la démo, sans dépendance
    - A3c : Anneau (`react-native-svg`), ajouté à la démo
-4. A4 : navigation
+4. A4 : navigation, en deux PR pour tenir la limite de 400 lignes
+   - A4a : onglets, détail d'une tâche, retour, zones sûres, démo sortie du bundle
+   - A4b : la navigation reprend au redémarrage là où elle était
 5. A5 : build APK sur tag
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
@@ -23,16 +25,18 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2026-12-31, avant la PR 11** : PR 1 à 10 fusionnées, `main` à `d9e7609`, 205 tests. A1, A2 et A3 sont fusionnés. Reste de la Phase 0 : A4, A5.
+**Où on en est, le 2026-12-31, avant la PR 12** : PR 1 à 11 fusionnées, `main` à `4959876`, 214 tests. A1, A2 et A3 sont fusionnés. A4a est la PR 12, 239 tests. A4b est écrit, sur la branche locale `feat/A4-persistance`, à ouvrir après la fusion de la PR 12. Tant qu'il n'est pas fusionné, le critère « navigation persiste au redémarrage » n'est pas tenu. Reste ensuite de la Phase 0 : A5.
 
-**A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11 (`fix/A3-revue-completion`), 214 tests.
+**A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11, fusionnée.
 
-Ce qui reste après A3, par ticket :
+Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la barre d'onglets évitent l'encoche et la barre système (prouvé par les tests, pas vu sur un téléphone), et la démo n'est plus dans l'export Android de production (vérifié par recherche de ses textes).
 
-- A4 : gérer les zones sûres (encoche, barre système) quand la navigation installera `react-native-safe-area-context`.
-- A4 : sortir du bundle de production le code de la démo, embarqué sans être affiché.
-- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et `react-native-svg`, un module natif qu'aucun build n'a encore exercé.
+Ce qui reste, par ticket :
+
+- A4b : la reprise au redémarrage.
+- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs qu'aucun build n'a encore exercés : `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`. Le retour matériel et le geste de retour sont à essayer là.
 - A5 : paquets signalés par `npm audit` (`QUESTIONS.md` 12).
+- B1, B2, B3, B6 : remplacer le contenu provisoire des quatre écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
 - B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 169). Laissés tels quels : ils deviendront exacts avec B6.
@@ -55,6 +59,7 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 - 2026-12-31 : A3c (Anneau) fusionné (PR 10), `main` à `d9e7609`, 205 tests. L'anneau est fixe. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 10 et 11).
 - 2026-12-31 : à la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire répond « Oui, installe-le ». CC0-1.0 n'est pas dans la liste d'`AGENTS.md` (3.5). Constaté sur npm : `react-native-svg` 15.16.0 (MIT, version prévue par Expo 58) dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14 (CC0-1.0). Installé dans A3c, noté dans `docs/licences-dependances.md`.
 - 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
+- 2026-12-31 : PR 11 fusionnée, `main` à `4959876`. Le propriétaire demande d'enchaîner les tickets de la Phase 0 : A4 commence (`QUESTIONS.md` 14 et 15).
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
@@ -71,7 +76,7 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 À trancher plus tard (voir `QUESTIONS.md` quand ils bloquent).
 
 - Levé (onglets) : A4 et `docs/architecture.md` (section 3) prévoient Aujourd'hui / Inbox / Réglages, puis Énergie et Jardin en V1.5+ ; les esquisses montrent l'état V1.5+.
-- A4 et A5 sont en P0 dans le backlog mais absents de la Phase 0 du planning.
+- A4 et A5 sont en P0 dans le backlog mais absents de la Phase 0 du planning, qui place les onglets en Phase 1 (`QUESTIONS.md` 14).
 - Architecture 4.8 demande un fichier `.sql` par migration. A2a utilise un fichier `.ts` qui ne contient que le SQL (`001_initial_schema.ts`) : Metro n'embarque pas les `.sql` sans transformateur ajouté.
 - Architecture 3 cite `db/schema.sql`. Il n'existe pas : la migration 001 est le schéma, une copie pourrait en diverger.
 - Architecture 2 prévoit NativeWind v4. Le code utilise `StyleSheet` et les tokens, et le `README.md` le dit (`QUESTIONS.md` 1).
