@@ -11,24 +11,20 @@ const sqliteOnlyInOpen = {
   message: 'expo-sqlite ne s’importe que dans app/src/db/open.ts : passe par openDatabase().',
 };
 
-const message = 'Pas de style en dur dans app/ : passe par @cortex/design-tokens.';
-const HARD_COLOR = '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
+const message = 'Pas de style en dur : passe par @cortex/design-tokens.';
+// '#123' seul peut être un numéro de ticket : il n'est refusé que comme valeur d'une couleur.
+const HARD_COLOR = '/^#(?!\\d{3,4}$)([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
 const HARD_SIZE_KEY =
   '/^((min|max)?(width|height)|fontSize|lineHeight|(row|column)?gap|(padding|margin)\\w*|border\\w*(Width|Radius))$/i';
+// Valeur directe ou branche d'un ternaire : { padding: 8 }, { padding: wide ? 8 : 4 }
+const valueOf = (key) => `:matches(${key}, ${key} > ConditionalExpression)`;
+// Attrape les cas courants, pas tout : ni valeurs calculées ou négatives, ni clés entre guillemets.
 const noAdHocStyle = [
-  // '#fff', 'rgb(...)', où qu'ils soient
-  {
-    selector: `:matches(Literal[value=${HARD_COLOR}], TemplateElement[value.raw=${HARD_COLOR}])`,
-    message,
-  },
-  // couleur nommée : { color: 'white' } ou color="white"
-  {
-    selector: ':matches(Property[key.name=/color$/i], JSXAttribute[name.name=/color$/i]) > Literal',
-    message,
-  },
-  // taille ou espacement : { padding: 8 }
-  { selector: `Property[key.name=${HARD_SIZE_KEY}] > Literal[raw=/^[0-9.]*[1-9]/]`, message },
-];
+  `:matches(Literal[value=${HARD_COLOR}], TemplateElement[value.raw=${HARD_COLOR}])`,
+  `${valueOf('Property[key.name=/color$/i]')} > Literal[raw=/^[^a-z0-9]/]`,
+  'JSXAttribute[name.name=/color$/i] > Literal',
+  `${valueOf(`Property[key.name=${HARD_SIZE_KEY}]`)} > Literal[raw=/^[0-9.]*[1-9]/]`,
+].map((selector) => ({ selector, message }));
 
 module.exports = defineConfig([
   { ignores: ['**/dist/', '**/build/', '**/.expo/', 'app/android/', 'app/ios/'] },
@@ -46,8 +42,8 @@ module.exports = defineConfig([
   },
   {
     // Ce bloc remplace le précédent sur ces fichiers : il reprend donc aussi la règle d'expo-sqlite.
-    files: ['app/**/*.{js,jsx,ts,tsx}'],
-    ignores: ['app/src/db/open.ts', '**/*.test.{ts,tsx}'],
+    files: ['app/App.tsx', 'app/src/{components,screens}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', sqliteOnlyInOpen, ...noAdHocStyle] },
   },
 ]);
