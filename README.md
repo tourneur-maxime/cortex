@@ -28,7 +28,7 @@
 
 ## 🔒 Nos 3 piliers
 
-1. **Local-first absolu** — Tes données ne quittent jamais le téléphone. L'IA tourne sur l'appareil (llama.cpp, whisper.cpp). L'app fonctionne intégralement en mode avion, et un test automatisé en CI le vérifie.
+1. **Local-first absolu** — Tes données ne quittent jamais le téléphone. L'IA tourne sur l'appareil (llama.cpp, whisper.cpp). L'app fonctionne intégralement en mode avion. Un test automatisé en CI est prévu pour le vérifier, il n'est pas encore en place.
 2. **Open source, co-conçu** — Licence MIT, roadmap publique, design fait *avec* des personnes TDAH, pas pour elles.
 3. **Zéro culpabilité** — Pas de séries brisées, pas de classements, pas de rouge agressif. Chaque matin recommence à zéro, fièrement.
 
@@ -50,7 +50,7 @@ npm install
 npx expo start
 ```
 
-- Stack : React Native + Expo, TypeScript strict, SQLite, Zustand, NativeWind.
+- Stack : React Native + Expo, TypeScript strict, SQLite, Zustand, `StyleSheet` et design tokens (choix encore ouvert : [QUESTIONS.md](QUESTIONS.md), question 1).
 - IA : `llama.rn` (llama.cpp) et `whisper.rn` (whisper.cpp), modèles GGUF Q4 téléchargeables opt-in.
 - Voir [docs/architecture.md](docs/architecture.md) et [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -70,4 +70,4 @@ Code sous [MIT](LICENSE). Les modèles d'IA embarqués optionnels gardent leurs 
 
 ### English summary
 
-**Cortex** is an open-source, local-first companion app for ADHD brains: 3-second brain dumps, AI that runs entirely on-device (llama.cpp + whisper.cpp), visible time, micro-steps, and zero guilt mechanics. No accounts, no cloud, works fully offline — a CI test asserts nothing leaves the phone. MIT-licensed, co-designed with ADHD users. Install via F-Droid or signed APKs from GitHub Releases.
+**Cortex** is an open-source, local-first companion app for ADHD brains: 3-second brain dumps, AI that runs entirely on-device (llama.cpp + whisper.cpp), visible time, micro-steps, and zero guilt mechanics. No accounts, no cloud, works fully offline — a CI test to assert that nothing leaves the phone is planned, not in place yet. MIT-licensed, co-designed with ADHD users. Install via F-Droid or signed APKs from GitHub Releases.
