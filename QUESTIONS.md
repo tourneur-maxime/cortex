@@ -2,14 +2,14 @@
 
 ## 1
 
-Avec quel outil écrit-on l'apparence de l'app ? `docs/architecture.md` (section 2) prévoit NativeWind v4. A3a utilise `StyleSheet`, livré avec React Native, et les tokens.
+Avec quel outil écrit-on l'apparence de l'app ? `docs/architecture.md` (section 2) prévoit NativeWind v4, et le `README.md` l'annonçait aussi. A3a utilise `StyleSheet`, livré avec React Native, et les tokens.
 
 Cas concret : tu ouvres Cortex, les cartes et les boutons sont les mêmes dans les deux cas. Le choix joue sur le risque de panne à chaque montée de version. Faits relevés le 2026-12-31 : NativeWind 4.2.7 ne se déclare pas compatible avec Expo 58 (son guide cite Expo 57). Il demande Tailwind 3, Reanimated et des réglages de Babel et de Metro. Un défaut ouvert (nativewind, issue 1875) laisse tourner des animations après la fermeture d'un écran, constaté sur Expo 58. La v5 est en pré-version.
 
 - Garder `StyleSheet` : aucune dépendance de plus, rien à régler. Les styles sont un peu plus longs à écrire.
 - Passer à NativeWind : styles plus courts, connus des contributeurs qui viennent du web. Les composants sont à réécrire, les tokens restent.
 
-Défaut : `StyleSheet` et les tokens. Si tu confirmes, la ligne « Styling » de l'architecture est à corriger.
+Défaut : `StyleSheet` et les tokens. Le `README.md` décrit maintenant ce que le code fait, avec un renvoi ici. Si tu confirmes, reste à corriger la ligne « Styling » de l'architecture, et à retirer ce renvoi. Si tu choisis NativeWind, le `README.md` est à corriger de nouveau.
 
 ## 3
 
@@ -114,7 +114,10 @@ Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qu
 - `src/utils/fetchData.ts` contient le téléchargement (`fetchText`). `src/xml.tsx` s'en sert (`SvgUri`, `SvgFromUri`). `src/elements/Image.tsx` peut aussi charger une adresse, par la partie Android ou iOS.
 - Ce code est dans l'export Android de l'app, retrouvé par son nom.
 - Cortex ne l'appelle pas. Le lint refuse de l'importer dans tout `app/`.
+- Un dessin SVG fourni en texte peut citer une image distante, que la bibliothèque irait chercher. Le lint refuse maintenant aussi ce qui affiche un tel texte (`SvgXml`, `SvgFromXml`, `SvgAst`, `parse`).
 - React Native contient déjà de quoi faire un appel réseau (`XMLHttpRequest`, retrouvé dans le même export). Retirer celui de la bibliothèque ne rend donc pas l'app incapable d'en faire.
+
+Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). La preuve complète est le test no-network, prévu dans B6 et pas encore écrit.
 
 Les options :
 
@@ -123,3 +126,34 @@ Les options :
 - Dessiner l'anneau sans cette bibliothèque : plus de code de ce genre venant d'elle. L'anneau est à refaire autrement, et son animation (B4) aussi.
 
 Défaut : l'accepter, avec la garde du lint.
+
+## 12
+
+Quand traite-t-on les paquets que `npm audit` signale ?
+
+Cas concret : tu installes le premier APK sur ton téléphone, ou un contributeur lance `npm ci` et lit « 28 vulnerabilities ». Est-ce que l'app est touchée ?
+
+Faits relevés le 2026-12-31 :
+
+- `npm audit` signale 28 paquets : 6 de gravité élevée, 22 modérée, aucun critique. 21 ne viennent que des outils de développement (Jest surtout).
+- `npm audit --omit=dev` en garde 7 : 2 élevés (`domutils`, `css-select`) et 5 modérés (`css-what`, `minimatch`, `@expo/fingerprint`, `expo`, `react-native-svg`).
+- Dans l'export Android, seuls `expo` et `react-native-svg` sont présents. Ils sont signalés à cause des cinq autres, dont aucun fichier n'est dans l'export. La partie native n'est pas vérifiée : aucun build n'existe.
+- Pour les 7, npm ne propose que de revenir à d'anciennes versions : Expo 52 et `react-native-svg` 10. Pour Jest, la 30.2.
+
+Les options :
+
+- Les traiter maintenant : le message baisse pour les contributeurs, tu ne vois aucune différence dans l'app. Il faut revenir à d'anciennes versions, ou en forcer qu'Expo 58 n'a pas prévues, avec un risque de panne.
+- Les traiter avant le premier APK distribué : Expo et Jest peuvent publier des correctifs entre-temps. D'ici là, le message reste, et l'app n'est sur aucun téléphone.
+
+Défaut : avant le premier APK distribué, dans le ticket A5.
+
+## 13
+
+L'agent peut-il fusionner sans attendre ta revue ?
+
+Cas concret : l'agent finit un écran un mardi matin, la CI est verte et la vérification indépendante ne trouve rien de bloquant. `AGENTS.md` (6.4) et ta consigne du 2026-12-31 (« Merge toi meme les PRs sur ce repo ») lui permettent de fusionner. `docs/planification.md` dit encore le contraire : « jamais de merge sans toi » (ligne 43), « aucun merge sans ta revue » (ligne 50), et tu relis chaque PR sous 24 h (ligne 154).
+
+- Aligner la planification : l'écran est dans l'app le jour même, tu le découvres à la démo du vendredi. Un défaut que la vérification n'a pas vu y est aussi, et se corrige dans une PR suivante.
+- Revenir à la revue systématique : rien n'entre dans l'app sans ton accord. L'écran attend ta relecture, et les tickets qui en dépendent aussi. `AGENTS.md` (6.4) est alors à rétablir.
+
+Défaut : `AGENTS.md` (6.4) s'applique, l'agent fusionne. `docs/planification.md` reste tel quel tant que tu n'as pas répondu.

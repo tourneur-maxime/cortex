@@ -19,9 +19,32 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
 
-Origine de cette règle : le 2026-12-31, le propriétaire a autorisé l'agent à fusionner (« à partir de maintenant tu peux merger toi meme », puis « Oui, modifie §6.4 »). Les PR 8 et suivantes sont fusionnées par l'agent sur cette parole. `AGENTS.md` (6.4) dit la même chose depuis la PR 7, fusionnée le 2026-12-31 (`main` à `dea9811`). `docs/planification.md` n'est pas encore aligné (ligne 43 : « jamais de merge sans toi » ; ligne 50 : « aucun merge sans ta revue »).
+Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le propriétaire le 2026-12-31. Ses mots le même jour : « à partir de maintenant tu peux merger toi meme », « Oui, modifie §6.4 », puis « Merge toi meme les PRs sur ce repo ». Les PR 8 et 9, fusionnées par l'agent juste avant la PR 7, l'ont été sur sa parole. `docs/planification.md` n'est pas aligné (lignes 43, 50 et 154) : `QUESTIONS.md` 13.
 
 ## État
+
+**Où on en est, le 2026-12-31, avant la PR 11** : PR 1 à 10 fusionnées, `main` à `d9e7609`, 205 tests. A1, A2 et A3 sont fusionnés. Reste de la Phase 0 : A4, A5.
+
+**A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11 (`fix/A3-revue-completion`), 214 tests.
+
+Ce qui reste après A3, par ticket :
+
+- A4 : gérer les zones sûres (encoche, barre système) quand la navigation installera `react-native-safe-area-context`.
+- A4 : sortir du bundle de production le code de la démo, embarqué sans être affiché.
+- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et `react-native-svg`, un module natif qu'aucun build n'a encore exercé.
+- A5 : paquets signalés par `npm audit` (`QUESTIONS.md` 12).
+- B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
+- B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
+- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 169). Laissés tels quels : ils deviendront exacts avec B6.
+- D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
+
+Limites connues de la garde de style du lint (critère « aucun style ad hoc » d'A3). Elle laisse passer au moins ceci, que la revue de PR doit voir :
+
+- une couleur en `#` ou par son nom dans `boxShadow` ;
+- une valeur négative ou calculée, un pourcentage, une clé entre guillemets ;
+- `start`, `end`, `letterSpacing`, `elevation`, `zIndex`, `transform`, et `opacity` posé en attribut SVG.
+
+### Journal
 
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
@@ -29,12 +52,8 @@ Origine de cette règle : le 2026-12-31, le propriétaire a autorisé l'agent à
 - 2026-12-31 : PR 1 à 6 fusionnées, `main` à `4914c22` (la PR 6 a rattrapé A2b). Aucun écran ne lit encore les stores.
 - 2026-12-31 : A3a fusionné (PR 8), `main` à `495d0d5`. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 1 et 9).
 - 2026-12-31 : A3b (Jauge) fusionné (PR 9), `main` à `a52c4bd`, 158 tests. Pas encore vu sur un téléphone.
-- 2026-12-31 : A3c (Anneau) en PR 10, branche `feat/A3c-anneau`. Sa fusion termine le ticket A3. L'anneau est fixe : l'animation et la teinte à 80 % restent à B4. `react-native-svg` est un module natif : aucun build ni téléphone ne l'a encore exercé. Deux questions avec défaut appliqué (`QUESTIONS.md` 10 et 11).
+- 2026-12-31 : A3c (Anneau) fusionné (PR 10), `main` à `d9e7609`, 205 tests. L'anneau est fixe. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 10 et 11).
 - 2026-12-31 : à la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire répond « Oui, installe-le ». CC0-1.0 n'est pas dans la liste d'`AGENTS.md` (3.5). Constaté sur npm : `react-native-svg` 15.16.0 (MIT, version prévue par Expo 58) dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14 (CC0-1.0). Installé dans A3c, noté dans `docs/licences-dependances.md`.
-- Reste de la Phase 0, une fois A3c fusionné : A4, A5.
-- A4 : gérer les zones sûres (encoche, barre système) quand la navigation installera `react-native-safe-area-context`.
-- A4 : sortir du bundle de production le code de la démo, embarqué sans être affiché.
-- B6 : le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`). Cortex ne l'appelle pas et le lint en interdit l'import (`QUESTIONS.md` 11).
 - 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
@@ -55,4 +74,4 @@ Origine de cette règle : le 2026-12-31, le propriétaire a autorisé l'agent à
 - A4 et A5 sont en P0 dans le backlog mais absents de la Phase 0 du planning.
 - Architecture 4.8 demande un fichier `.sql` par migration. A2a utilise un fichier `.ts` qui ne contient que le SQL (`001_initial_schema.ts`) : Metro n'embarque pas les `.sql` sans transformateur ajouté.
 - Architecture 3 cite `db/schema.sql`. Il n'existe pas : la migration 001 est le schéma, une copie pourrait en diverger.
-- Architecture 2 prévoit NativeWind v4. A3a utilise `StyleSheet` et les tokens (`QUESTIONS.md` 1).
+- Architecture 2 prévoit NativeWind v4. Le code utilise `StyleSheet` et les tokens, et le `README.md` le dit (`QUESTIONS.md` 1).

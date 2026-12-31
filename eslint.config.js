@@ -12,9 +12,10 @@ const sqliteOnlyInOpen = {
 };
 
 const SVG_NETWORK =
-  'react-native-svg : ce qui charge une adresse est interdit (AGENTS.md 4.3). Importe les formes par leur nom, depuis react-native-svg.';
+  'react-native-svg : ce qui charge une adresse, ou rend un SVG fourni en texte, est interdit (AGENTS.md 4.3). Importe les formes par leur nom, depuis react-native-svg.';
 // Exports de react-native-svg 15.16.0 qui chargent une adresse, par `fetch` ou par le natif (Image),
-// et ceux qu'il a déplacés vers react-native-svg/css. `import * as` est refusé avec eux.
+// ceux qui rendent un SVG venu d'un texte ou d'un arbre (il peut citer une image distante), et ceux
+// qu'il a déplacés vers react-native-svg/css. `import * as` est refusé avec eux.
 const svgWithoutNetwork = {
   paths: [
     {
@@ -29,6 +30,7 @@ const svgWithoutNetwork = {
           'Image',
           'RNSVGImage',
         ],
+        ...['SvgXml', 'SvgFromXml', 'SvgAst', 'parse'],
         ...[
           'LocalSvg',
           'WithLocalSvg',
@@ -55,7 +57,7 @@ const message = 'Pas de style en dur : passe par @cortex/design-tokens.';
 // '#123' seul peut être un numéro de ticket : il n'est refusé que comme valeur d'une couleur.
 const HARD_COLOR = '/^#(?!\\d{3,4}$)([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
 const HARD_SIZE_KEY =
-  '/^((min|max)?(width|height)|fontSize|lineHeight|(row|column)?gap|(padding|margin)\\w*|border\\w*(Width|Radius))$/i';
+  '/^((min|max)?(width|height)|fontSize|lineHeight|(row|column)?gap|top|left|right|bottom|inset\\w*|flexBasis|opacity|(padding|margin)\\w*|border\\w*(Width|Radius))$/i';
 const SVG_COLOR = 'JSXAttribute[name.name=/^(stroke|fill)$/]';
 const NOT_A_COLOR = '/^(none|currentColor|transparent|url\\([^)]*\\))$/';
 // width, height et r ne sont des tailles SVG que sur ces éléments ; strokeWidth l'est partout.
@@ -70,6 +72,8 @@ const noAdHocStyle = [
   `${valueOf('Property[key.name=/color$/i]')} > Literal[raw=/^[^a-z0-9]/]`,
   'JSXAttribute[name.name=/color$/i] > Literal',
   `${valueOf(`Property[key.name=${HARD_SIZE_KEY}]`)} > Literal[raw=/^[0-9.]*[1-9]/]`,
+  // Une graisse est un mot ou un nombre entre guillemets : fontWeight: '600', fontWeight: 'bold'.
+  `${valueOf('Property[key.name="fontWeight"]')} > Literal`,
   // Attributs SVG, avec ou sans accolades : stroke="red", strokeWidth={14}. Un pourcentage est permis.
   `${attributeOf(SVG_COLOR)} > Literal[raw=/^[^a-z0-9]/]:not([value=${NOT_A_COLOR}])`,
   `${attributeOf(SVG_SIZE)} > Literal[raw=/^['"]?[0-9.]*[1-9][^%]*$/]`,

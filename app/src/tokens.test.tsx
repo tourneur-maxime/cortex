@@ -53,10 +53,14 @@ function walk(node: Node, outer: string): Seen[] {
 /** L'app entière, démo comprise, au départ ou avec la pilule remplie et un niveau choisi. */
 async function seenInApp(filled: boolean) {
   await render(<App />);
+  const pill = screen.getByText('Pilule à toucher').parent;
   if (filled) {
     await fireEvent.press(screen.getByRole('button', { name: 'Pilule à toucher' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Niveau 4 sur 5' }));
   }
+  // Sinon une démo qui ne bascule plus ferait vérifier deux fois le même écran.
+  expect(pill).toHaveStyle({ backgroundColor: pairs[filled ? 'filled' : 'control'].background });
+  expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(filled ? 1 : 0);
   return walk(screen.root!, 'aucun fond');
 }
 
@@ -68,6 +72,17 @@ test('le calcul de contraste suit WCAG', () => {
 test('texte de base à 17, cible tactile à 48', () => {
   expect(typography.body.fontSize).toBe(17);
   expect(touchTarget).toEqual({ minWidth: 48, minHeight: 48 });
+});
+
+test.each([
+  ['accueil', 'Bienvenue dans Cortex.'],
+  ['Case', 'Ouvrir le carnet'],
+  ['BoutonDoux', 'Encore 15 min'],
+])('%s : le texte affiché ne passe pas sous la base de 17', async (_name, text) => {
+  await render(<App />);
+
+  const { fontSize } = StyleSheet.flatten(screen.getByText(text).props.style);
+  expect(fontSize).toBeGreaterThanOrEqual(17);
 });
 
 test.each(Object.entries(pairs))('paire %s : contraste ≥ 4,5:1', (_name, pair) => {

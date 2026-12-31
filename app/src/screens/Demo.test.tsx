@@ -1,3 +1,4 @@
+import { pairs } from '@cortex/design-tokens';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { Demo } from './Demo';
@@ -9,6 +10,23 @@ test('les cases de la démo répondent au toucher', async () => {
   expect(box).not.toBeChecked();
   await fireEvent.press(box);
   expect(box).toBeChecked();
+});
+
+test('la pilule de la démo bascule à chaque toucher : fond et état annoncé', async () => {
+  await render(<Demo />);
+
+  const pill = screen.getByRole('button', { name: 'Pilule à toucher' });
+  const expectSelected = (selected: boolean) => {
+    expect(pill.props.accessibilityState).toEqual({ selected });
+    expect(screen.getByText('Pilule à toucher').parent).toHaveStyle({
+      backgroundColor: (selected ? pairs.filled : pairs.control).background,
+    });
+  };
+  expectSelected(false);
+  for (const selected of [true, false]) {
+    await fireEvent.press(pill);
+    expectSelected(selected);
+  }
 });
 
 test('l’anneau de la démo montre une valeur fixe, et son libellé dit le texte central', async () => {
