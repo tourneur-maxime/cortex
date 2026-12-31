@@ -4,7 +4,10 @@ import { StyleSheet } from 'react-native';
 
 import App from '../App';
 
-jest.mock('./db/open', () => ({ openDatabase: jest.fn(async () => ({})) }));
+jest.mock('./db/open', () => ({
+  openDatabase: async () => ({}),
+  storage: { run: async () => undefined },
+}));
 
 /** Contraste WCAG 2 entre deux couleurs #rrggbb. */
 function contrast(a: string, b: string): number {

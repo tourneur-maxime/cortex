@@ -2,13 +2,28 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from './App';
 import { openDatabase } from './src/db/open';
+import { openMigrated } from './src/db/testing/appDatabase';
+import type { NodeDatabase } from './src/db/testing/nodeDatabase';
+import { useSettings } from './src/stores/useSettings';
 
-jest.mock('./src/db/open', () => ({ openDatabase: jest.fn(async () => ({})) }));
+// La vraie file, sur une base neuve par test. App.restart.test.tsx prend aussi la vraie ouverture.
+let mockDb: NodeDatabase;
+jest.mock('./src/db/open', () => {
+  const openDatabase = jest.fn(async () => mockDb);
+  const { createStorage } = jest.requireActual('./src/db/storage');
+  return { openDatabase, storage: createStorage(() => openDatabase()) };
+});
 
 const dev = globalThis as unknown as { __DEV__: boolean };
 const ACCUEIL = 'Ta journée s’affichera ici, une chose à la fois.';
 
+beforeEach(async () => {
+  mockDb = await openMigrated();
+  useSettings.setState(useSettings.getInitialState(), true);
+});
+
 afterEach(() => {
+  mockDb.close();
   dev.__DEV__ = true;
   jest.clearAllMocks();
 });
@@ -16,35 +31,34 @@ afterEach(() => {
 test.each([
   [true, 7],
   [false, 1],
-])(
-  '__DEV__ = %s : accueil, base ouverte une fois, Réglages a %i titres',
-  async (flag, headings) => {
-    dev.__DEV__ = flag;
-    await render(<App />);
+])('__DEV__ = %s : accueil, Réglages a %i titres', async (flag, headings) => {
+  dev.__DEV__ = flag;
+  await render(<App />);
 
-    expect(screen.getByText(ACCUEIL)).toBeOnTheScreen();
-    expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByText(ACCUEIL)).toBeOnTheScreen();
+  expect(screen.getAllByRole('header')).toHaveLength(1);
 
-    // La démo vit dans Réglages : six titres de plus que celui de l'écran, en développement seulement.
-    await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
-    expect(screen.getAllByRole('header')).toHaveLength(headings);
-    expect(openDatabase).toHaveBeenCalledTimes(1);
-  },
-);
+  // La démo vit dans Réglages : six titres de plus que celui de l'écran, en développement seulement.
+  await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
+  expect(screen.getAllByRole('header')).toHaveLength(headings);
+});
 
 test('base refusée : l’accueil s’affiche, le refus est journalisé, aucun rejet non géré', async () => {
   const refusal = new Error('base plus récente');
   const unhandled = jest.fn();
   process.on('unhandledRejection', unhandled);
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-  jest.mocked(openDatabase).mockRejectedValueOnce(refusal);
+  jest.mocked(openDatabase).mockRejectedValueOnce(refusal).mockRejectedValueOnce(refusal);
 
   await render(<App />);
   // Node signale un rejet non géré une fois les microtâches vidées, avant le setImmediate suivant.
   await new Promise((resolve) => setImmediate(resolve));
 
   expect(screen.getByText(ACCUEIL)).toBeOnTheScreen();
-  expect(log.mock.calls).toEqual([['Ouverture de la base refusée', refusal]]);
+  expect(log.mock.calls).toEqual([
+    ['Ouverture de la base refusée', refusal],
+    ['Réglages non lus', expect.objectContaining({ reason: 'unavailable', cause: refusal })],
+  ]);
   expect(unhandled).not.toHaveBeenCalled();
   process.off('unhandledRejection', unhandled);
   log.mockRestore();

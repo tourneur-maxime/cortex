@@ -1,0 +1,35 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import App from './App';
+import type { SqlValue } from './src/db/database';
+import { openNodeDatabase } from './src/db/testing/nodeDatabase';
+import { useSettings } from './src/stores/useSettings';
+
+const mockOpenDatabaseAsync = jest.fn();
+jest.mock('expo-sqlite', () => ({
+  openDatabaseAsync: (name: string) => mockOpenDatabaseAsync(name),
+}));
+
+// L'app telle qu'elle est branchée : seul expo-sqlite est remplacé, par le moteur SQLite de Node.
+// NavigationRestauree.test.tsx rouvre en plus la base à chaque lancement.
+test('App ouvre et migre la base une fois, garde l’onglet et le rouvre', async () => {
+  const db = openNodeDatabase();
+  mockOpenDatabaseAsync.mockResolvedValue({
+    execAsync: (sql: string) => db.exec(sql),
+    getAllAsync: (sql: string, params: SqlValue[]) => db.getAll(sql, params),
+    closeAsync: async () => db.close(),
+  });
+
+  const first = await render(<App />);
+  await fireEvent.press(await screen.findByRole('tab', { name: 'Inbox' }));
+  await first.unmount();
+  expect(await db.getAll('SELECT * FROM settings')).toEqual([
+    { key: 'navigation', value: '{"version":1,"tab":"Inbox","taskId":null}' },
+  ]);
+
+  useSettings.setState(useSettings.getInitialState(), true);
+  await render(<App />);
+  expect(await screen.findByRole('header', { name: 'Inbox' })).toBeOnTheScreen();
+  expect(mockOpenDatabaseAsync.mock.calls).toEqual([['cortex.db']]);
+  db.close();
+});

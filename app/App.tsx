@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { openDatabase } from './src/db/open';
-import { Navigation } from './src/navigation/Navigation';
+import { NavigationRestauree } from './src/navigation/NavigationRestauree';
+import { useSettings } from './src/stores/useSettings';
 
 export default function App() {
   useEffect(() => {
@@ -13,7 +14,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <Navigation />
+      <NavigationRestauree settings={useSettings} />
       <StatusBar style="auto" />
     </SafeAreaProvider>
   );
