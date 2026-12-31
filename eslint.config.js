@@ -4,6 +4,28 @@ const prettierConfig = require('eslint-config-prettier/flat');
 
 const typescriptConfig = expoConfig.find((config) => config.files?.includes('**/*.ts'));
 
+const sqliteOnlyInOpen = {
+  // import, export ... from, import() et require(), sous-chemins et gabarits compris
+  selector:
+    ':matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, CallExpression[callee.name="require"]) > :matches(Literal[value=/^expo-sqlite\\b/], TemplateLiteral[quasis.0.value.raw=/^expo-sqlite\\b/])',
+  message: 'expo-sqlite ne s’importe que dans app/src/db/open.ts : passe par openDatabase().',
+};
+
+const message = 'Pas de style en dur : passe par @cortex/design-tokens.';
+// '#123' seul peut être un numéro de ticket : il n'est refusé que comme valeur d'une couleur.
+const HARD_COLOR = '/^#(?!\\d{3,4}$)([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|\\b(rgb|hsl)a?\\(/i';
+const HARD_SIZE_KEY =
+  '/^((min|max)?(width|height)|fontSize|lineHeight|(row|column)?gap|(padding|margin)\\w*|border\\w*(Width|Radius))$/i';
+// Valeur directe ou branche d'un ternaire : { padding: 8 }, { padding: wide ? 8 : 4 }
+const valueOf = (key) => `:matches(${key}, ${key} > ConditionalExpression)`;
+// Attrape les cas courants, pas tout : ni valeurs calculées ou négatives, ni clés entre guillemets.
+const noAdHocStyle = [
+  `:matches(Literal[value=${HARD_COLOR}], TemplateElement[value.raw=${HARD_COLOR}])`,
+  `${valueOf('Property[key.name=/color$/i]')} > Literal[raw=/^[^a-z0-9]/]`,
+  'JSXAttribute[name.name=/color$/i] > Literal',
+  `${valueOf(`Property[key.name=${HARD_SIZE_KEY}]`)} > Literal[raw=/^[0-9.]*[1-9]/]`,
+].map((selector) => ({ selector, message }));
+
 module.exports = defineConfig([
   { ignores: ['**/dist/', '**/build/', '**/.expo/', 'app/android/', 'app/ios/'] },
   expoConfig,
@@ -15,16 +37,13 @@ module.exports = defineConfig([
     files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     ignores: ['app/src/db/open.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          // import, export ... from, import() et require(), sous-chemins et gabarits compris
-          selector:
-            ':matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, CallExpression[callee.name="require"]) > :matches(Literal[value=/^expo-sqlite\\b/], TemplateLiteral[quasis.0.value.raw=/^expo-sqlite\\b/])',
-          message:
-            'expo-sqlite ne s’importe que dans app/src/db/open.ts : passe par openDatabase().',
-        },
-      ],
+      'no-restricted-syntax': ['error', sqliteOnlyInOpen],
     },
+  },
+  {
+    // Ce bloc remplace le précédent sur ces fichiers : il reprend donc aussi la règle d'expo-sqlite.
+    files: ['app/App.tsx', 'app/src/{components,screens}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', sqliteOnlyInOpen, ...noAdHocStyle] },
   },
 ]);

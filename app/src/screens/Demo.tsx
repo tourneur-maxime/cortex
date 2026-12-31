@@ -1,0 +1,61 @@
+import { pairs, spacing, typography } from '@cortex/design-tokens';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { BoutonDoux } from '../components/BoutonDoux';
+import { Carte } from '../components/Carte';
+import { Case } from '../components/Case';
+import { Pilule } from '../components/Pilule';
+
+/** Vitrine des composants de base, affichée en développement seulement. */
+export function Demo() {
+  const [checked, setChecked] = useState(false);
+  const [filled, setFilled] = useState(false);
+
+  return (
+    <View style={styles.demo}>
+      <Text accessibilityRole="header" style={styles.title}>
+        Carte
+      </Text>
+      <Carte>
+        <Text style={styles.text}>Une carte simple, en tirets.</Text>
+      </Carte>
+      <Carte variant="solid">
+        <Text style={styles.text}>La chose du moment, mise en avant.</Text>
+      </Carte>
+      <Carte variant="dotted">
+        <Text style={styles.text}>Le reste attend sagement.</Text>
+      </Carte>
+
+      <Text accessibilityRole="header" style={styles.title}>
+        Pilule
+      </Text>
+      <View style={styles.row}>
+        <Pilule label="5 min" />
+        <Pilule label="Maintenant" filled />
+        <Pilule label="Pilule à toucher" filled={filled} onPress={() => setFilled(!filled)} />
+      </View>
+
+      <Text accessibilityRole="header" style={styles.title}>
+        Case
+      </Text>
+      <Case label="Ouvrir le carnet" checked={checked} onChange={setChecked} />
+      <Case label="Remplir la gourde" checked={!checked} onChange={(next) => setChecked(!next)} />
+
+      <Text accessibilityRole="header" style={styles.title}>
+        BoutonDoux
+      </Text>
+      <BoutonDoux label="Je fais juste l’étape 2" variant="primary" onPress={() => {}} />
+      <BoutonDoux label="Encore 15 min" onPress={() => {}} />
+      <BoutonDoux label="Laisse-moi, c’est voulu" variant="secondary" onPress={() => {}} />
+      <BoutonDoux label="Au repos pour l’instant" disabled onPress={() => {}} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  demo: { alignSelf: 'stretch', gap: spacing.md },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  title: { ...typography.title, marginTop: spacing.lg, color: pairs.page.text },
+  text: { ...typography.body, color: pairs.card.text },
+});

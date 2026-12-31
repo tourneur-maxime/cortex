@@ -1,8 +1,10 @@
+import { pairs, spacing, typography } from '@cortex/design-tokens';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { openDatabase } from './src/db/open';
+import { Demo } from './src/screens/Demo';
 
 export default function App() {
   useEffect(() => {
@@ -11,18 +13,22 @@ export default function App() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <Text>Bienvenue dans Cortex.</Text>
+    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+      <Text style={styles.welcome}>Bienvenue dans Cortex.</Text>
+      {__DEV__ && <Demo />}
       <StatusBar style="auto" />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
+  page: { backgroundColor: pairs.page.background },
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xxl,
   },
+  welcome: { ...typography.body, color: pairs.page.text },
 });
