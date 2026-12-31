@@ -4,7 +4,17 @@ import { StyleSheet } from 'react-native';
 
 import App from '../App';
 
-jest.mock('./db/open', () => ({ openDatabase: jest.fn(async () => ({})) }));
+jest.mock('./db/open', () => ({
+  openDatabase: async () => ({}),
+  storage: { run: async () => undefined },
+}));
+
+// La limite de lecture de la position ne court pas : une machine lente ne change rien.
+beforeEach(() => {
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+});
+
+afterEach(() => jest.useRealTimers());
 
 /** Contraste WCAG 2 entre deux couleurs #rrggbb. */
 function contrast(a: string, b: string): number {
