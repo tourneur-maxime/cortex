@@ -25,14 +25,16 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2026-12-31** : PR 1 à 13 fusionnées, `main` à `36d4f4e`, 291 tests. A1 à A4 sont fusionnés (A4 : PR 12 et 13). A5 est la PR en cours, sur `feat/A5-apk-signe` : c'est le dernier ticket de la Phase 0.
+**Où on en est, le 2026-12-31** : PR 1 à 13 fusionnées, `main` à `36d4f4e`, 291 tests. A1 à A4 sont fusionnés (A4 : PR 12 et 13). A5 est la PR 14, pas encore fusionnée : c'est le dernier ticket de la Phase 0. Les tags d'essai `v0.0.0-test.1` et `.2` ont donné chacun un APK en clé de debug ; le prochain est `.3`.
 
 **A5 : ce qui reste au propriétaire.** Personne d'autre ne peut le faire. Le mode d'emploi est dans `docs/release.md`.
 
-1. Installer l'APK d'essai sur son téléphone : c'est le critère « installable ». Personne n'a encore vu l'app tourner.
+1. Installer l'APK d'essai ([run de `v0.0.0-test.2`](https://github.com/tourneur-maxime/cortex/actions/runs/53000203755)) sur son téléphone : c'est le critère « installable ». Personne n'a encore vu l'app tourner.
 2. Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets.
 3. Pousser un tag d'essai neuf, pour prouver la clé. Le chemin « vraie clé » n'a jamais tourné : les secrets n'existent pas encore.
-4. Avant le premier APK **distribué** : trancher `QUESTIONS.md` 4 et 7 (la migration 001 ne se corrige plus ensuite), et traiter `QUESTIONS.md` 12 (`npm audit`), que cette PR ne touche pas.
+4. Avant le premier APK **distribué** : trancher `QUESTIONS.md` 4 et 7. La migration 001 ne se corrige plus ensuite.
+
+Reste aussi à l'agent, avant le premier APK distribué : les paquets signalés par `npm audit` (`QUESTIONS.md` 12), que la PR 14 ne traite pas.
 
 **A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11, fusionnée.
 
