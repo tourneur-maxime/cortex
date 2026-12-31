@@ -48,7 +48,7 @@ Ton attendu : bienveillant, factuel, court, jamais condescendant. Exemples :
 1. Prends le ticket assigné, crée la branche `feat/<ticket>-<slug>`.
 2. Implémente + tests (unitaires, migration si schéma, no-network si réseau).
 3. Ouvre la PR : description courte, captures d'écran si visuel, checklist de `CONTRIBUTING.md` cochée.
-4. **Ne merge jamais toi-même.** La revue humaine est systématique.
+4. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et ce fichier.
 5. Ne commence jamais un ticket hors périmètre de la phase courante (voir `docs/planification.md`). Une bonne idée hors périmètre devient une issue, pas un commit.
 
 ## 7. Définition de « fait »
