@@ -19,7 +19,7 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
 
-Origine de cette règle : le 2026-12-31, le propriétaire a autorisé l'agent à fusionner (« à partir de maintenant tu peux merger toi meme », puis « Oui, modifie §6.4 »). Les PR 8 et suivantes sont fusionnées par l'agent sur cette parole. `AGENTS.md` (6.4) dit encore le contraire : la PR 7, ouverte, le met en accord et reste à fusionner par le mainteneur. `docs/planification.md` n'est pas aligné non plus (ligne 43 : « jamais de merge sans toi » ; ligne 50 : « aucun merge sans ta revue »).
+Origine de cette règle : le 2026-12-31, le propriétaire a autorisé l'agent à fusionner (« à partir de maintenant tu peux merger toi meme », puis « Oui, modifie §6.4 »). Les PR 8 et suivantes sont fusionnées par l'agent sur cette parole. `AGENTS.md` (6.4) dit la même chose depuis la PR 7, fusionnée le 2026-12-31 (`main` à `dea9811`). `docs/planification.md` n'est pas encore aligné (ligne 43 : « jamais de merge sans toi » ; ligne 50 : « aucun merge sans ta revue »).
 
 ## État
 
