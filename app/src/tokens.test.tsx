@@ -1,4 +1,4 @@
-import { colors, pairs, ring, touchTarget, typography } from '@cortex/design-tokens';
+import { colors, pairs, ring, tabBar, touchTarget, typography } from '@cortex/design-tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -44,15 +44,21 @@ function walk(node: Node, outer: string): Seen[] {
   const inner = backgroundColor === 'transparent' ? outer : backgroundColor;
   const nodes = node.children.filter((child): child is Node => typeof child !== 'string');
   const text = node.children.filter((child) => typeof child === 'string').join('');
-  const { accessibilityRole: role } = node.props;
+  const role = node.props.accessibilityRole ?? node.props.role;
   const stroke = strokeOf(node.props);
   const seen = { type: node.type, text, role, stroke, style, outer, inner };
   return [seen, ...nodes.flatMap((child) => walk(child, inner))];
 }
 
+/** L'app ouverte sur Réglages, où vit la démo. L'écran quitté reste monté, donc vérifié aussi. */
+async function renderDemo() {
+  await render(<App />);
+  await fireEvent.press(screen.getByRole('tab', { name: 'Réglages' }));
+}
+
 /** L'app entière, démo comprise, au départ ou avec la pilule remplie et un niveau choisi. */
 async function seenInApp(filled: boolean) {
-  await render(<App />);
+  await renderDemo();
   const pill = screen.getByText('Pilule à toucher').parent;
   if (filled) {
     await fireEvent.press(screen.getByRole('button', { name: 'Pilule à toucher' }));
@@ -75,11 +81,12 @@ test('texte de base à 17, cible tactile à 48', () => {
 });
 
 test.each([
-  ['accueil', 'Bienvenue dans Cortex.'],
+  ['accueil', 'Tes préférences se régleront ici.'],
+  ['onglet', 'Inbox'],
   ['Case', 'Ouvrir le carnet'],
   ['BoutonDoux', 'Encore 15 min'],
 ])('%s : le texte affiché ne passe pas sous la base de 17', async (_name, text) => {
-  await render(<App />);
+  await renderDemo();
 
   const { fontSize } = StyleSheet.flatten(screen.getByText(text).props.style);
   expect(fontSize).toBeGreaterThanOrEqual(17);
@@ -99,7 +106,7 @@ test.each(['page', 'card', 'cardSolid'] as const)('arc sur %s : contraste ≥ 3:
 });
 
 test('aucune couleur ne tire vers le rouge', () => {
-  for (const hex of [...Object.values(colors), ring.track, ring.arc]) {
+  for (const hex of [...Object.values(colors), ring.track, ring.arc, tabBar.indicator]) {
     const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
     expect(r! - Math.max(g!, b!)).toBeLessThan(32);
   }
@@ -121,7 +128,7 @@ function sides(style: any, kinds = ['margin', 'padding', 'border']): number {
 }
 
 test('les cinq niveaux tiennent dans un écran de 320, toutes marges comprises', async () => {
-  await render(<App />);
+  await renderDemo();
 
   const radios = screen.getAllByRole('radio');
   // Jest ne calcule pas la mise en page : on additionne les largeurs et les marges demandées.
@@ -145,7 +152,7 @@ test('les cinq niveaux tiennent dans un écran de 320, toutes marges comprises',
 });
 
 test.each([2, 4])('niveau %i pressé, 4 choisi : bord et remplissage gardent 3:1', async (level) => {
-  await render(<App />);
+  await renderDemo();
   await fireEvent.press(screen.getByRole('radio', { name: 'Niveau 4 sur 5' }));
   const radio = screen.getByRole('radio', { name: `Niveau ${level} sur 5` });
   await fireEvent(radio, 'responderGrant', {
@@ -161,13 +168,63 @@ test.each([2, 4])('niveau %i pressé, 4 choisi : bord et remplissage gardent 3:1
   expect(contrast(fill!.inner, cell!.style.borderColor)).toBeGreaterThanOrEqual(3);
 });
 
+/** La barre d'onglets telle que rendue, et ses onglets. */
+function seenTabs() {
+  const bar = walk(screen.getByRole('tab', { name: 'Inbox' }).parent!, pairs.page.background);
+  return {
+    bar: bar[0]!,
+    tabs: bar.flatMap(({ role }, i) => (role === 'tab' ? [bar.slice(i, i + 3)] : [])),
+  };
+}
+
+test('l’onglet actif se voit sans la couleur : un trait à 3:1 et un libellé plus gras', async () => {
+  await renderDemo();
+  const { bar, tabs } = seenTabs();
+
+  expect(contrast(bar.style.borderTopColor, bar.inner)).toBeGreaterThanOrEqual(3);
+  expect(contrast(bar.style.borderTopColor, bar.outer)).toBeGreaterThanOrEqual(3);
+  expect(tabs.map(([, , label]) => label!.text)).toEqual(['Aujourd’hui', 'Inbox', 'Réglages']);
+  for (const [tab, line, label] of tabs) {
+    const active = label!.text === 'Réglages';
+    expect(line!.style.height).toBeGreaterThanOrEqual(3);
+    if (active) expect(contrast(line!.inner, tab!.inner)).toBeGreaterThanOrEqual(3);
+    else expect(line!.inner).toBe(tab!.inner);
+    expect(label!.style.fontWeight).toBe(active ? tabBar.activeWeight : undefined);
+  }
+});
+
+test('un onglet pressé garde un texte et un trait lisibles', async () => {
+  await renderDemo();
+  await fireEvent(screen.getByRole('tab', { name: 'Réglages' }), 'responderGrant', {
+    persist: () => {},
+    nativeEvent: { pageX: 0, pageY: 0 },
+  });
+  const [tab, line, label] = seenTabs().tabs[2]!;
+  expect(tab!.inner).toBe(pairs.controlPressed.background);
+  expect(label!.style.color).toBe(pairs.controlPressed.text);
+  expect(contrast(line!.inner, tab!.inner)).toBeGreaterThanOrEqual(3);
+});
+
+test('détail d’une tâche : textes et fonds forment des paires permises, cible à 48', async () => {
+  await render(<App />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Ouvrir une tâche d’exemple' }));
+  const texts = walk(screen.root!, 'aucun fond').filter(({ text }) => text);
+
+  expect(texts.map(({ text }) => text)).toContain('Le détail de cette tâche s’affichera ici.');
+  for (const { style, inner } of texts)
+    expect(Object.values(pairs)).toContainEqual({ background: inner, text: style.color });
+  expect(screen.getByRole('button', { name: 'Revenir' })).toHaveStyle(touchTarget);
+});
+
 describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %s', (filled) => {
   test('chaque texte et son fond réel forment une paire permise', async () => {
     const texts = (await seenInApp(filled)).filter(({ text }) => text);
 
     expect(texts.map(({ text }) => text)).toEqual(
       expect.arrayContaining([
-        'Bienvenue dans Cortex.',
+        'Ta journée s’affichera ici, une chose à la fois.',
+        'Tes préférences se régleront ici.',
+        'Inbox',
         '✓',
         'Au repos pour l’instant',
         '12:00',
@@ -217,10 +274,11 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
 
   test('chaque contrôle garde une cible de 48, sans hauteur ni largeur plus petite', async () => {
     const controls = (await seenInApp(filled)).filter(({ role }) =>
-      ['button', 'checkbox', 'radio'].includes(role ?? ''),
+      ['button', 'checkbox', 'radio', 'tab'].includes(role ?? ''),
     );
 
-    expect(controls).toHaveLength(12);
+    // 12 dans la démo, le bouton d'Aujourd'hui, 3 onglets.
+    expect(controls).toHaveLength(16);
     for (const { style } of controls) {
       expect(style).toMatchObject(touchTarget);
       for (const key of ['height', 'maxHeight', 'width', 'maxWidth'])

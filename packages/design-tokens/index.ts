@@ -38,6 +38,9 @@ export const borderWidth = 2;
 /** Taille minimale d'une zone tactile. */
 export const touchTarget = { minWidth: 48, minHeight: 48 } as const;
 
+/** Barre d'onglets. L'onglet actif se reconnaît à son trait et à sa graisse, pas à une couleur. */
+export const tabBar = { indicator: colors.ink, indicatorHeight: 4, activeWeight: '600' } as const;
+
 export const checkboxSize = 24;
 
 /** Jauge à 5 niveaux. Remplissage : 3:1 sur la cellule comme contre son bord, au repos et pressée. */

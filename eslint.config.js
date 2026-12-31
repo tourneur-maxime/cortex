@@ -100,7 +100,7 @@ module.exports = defineConfig([
   { files: ['app/src/db/open.ts'], rules: { 'no-restricted-syntax': ['error', svgStaticOnly] } },
   {
     // Ce bloc remplace le premier sur ces fichiers : il reprend donc aussi ses deux règles.
-    files: ['app/App.tsx', 'app/src/{components,screens}/**/*.{ts,tsx}'],
+    files: ['app/App.tsx', 'app/src/{components,navigation,screens}/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly, ...noAdHocStyle] },
   },
