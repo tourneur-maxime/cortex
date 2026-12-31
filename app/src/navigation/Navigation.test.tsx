@@ -1,6 +1,6 @@
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BackHandler, Linking, StyleSheet } from 'react-native';
+import { BackHandler, Linking, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Navigation } from './Navigation';
@@ -39,30 +39,43 @@ async function start() {
   return ref;
 }
 
-const press = (name: string) => fireEvent.press(screen.getByRole('tab', { name }));
+// Jest rend l'app comme sur iOS : un onglet y a le rôle « button » (un test dédié couvre Android).
+const tab = (name: string) => screen.getByRole('button', { name });
+const press = (name: string) => fireEvent.press(tab(name));
 
 /** La barre n'est pas un élément focalisable : le lecteur d'écran s'arrête sur ses onglets. */
-const bar = () => screen.getByRole('tab', { name: 'Inbox' }).parent!;
+const bar = () => tab('Inbox').parent!;
+const tabs = () => within(bar()).getAllByRole('button');
 
 /** Le titre du seul écran visible, et l'onglet annoncé comme sélectionné. */
 function expectTab(name: string) {
   expect(screen.getByRole('header', { name })).toBeOnTheScreen();
-  expect(screen.getAllByRole('tab').map((tab) => tab.props.accessibilityState)).toEqual(
-    TABS.map((tab) => ({ selected: tab === name })),
+  expect(tabs().map((one) => one.props.accessibilityState)).toEqual(
+    TABS.map((one) => ({ selected: one === name })),
   );
 }
 
+/** Le cadre de l'écran visible, qui porte les zones sûres. */
+function page() {
+  let node = screen.getAllByRole('header')[0]!.parent;
+  while (node && !('paddingTop' in (StyleSheet.flatten(node.props.style) ?? {})))
+    node = node.parent;
+  return node;
+}
+
+const ofType = (type: string) => screen.root!.queryAll((node) => node.type === type);
+
 function expectDetail() {
   expect(screen.getByRole('header')).toHaveTextContent('Une tâche');
-  expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  for (const name of TABS) expect(screen.queryByRole('button', { name })).toBeNull();
 }
 
 test('trois onglets dans l’ordre, le premier ouvert', async () => {
   await start();
 
   expect(bar().props.accessibilityRole).toBe('tablist');
-  expect(within(bar()).getAllByRole('tab')).toHaveLength(3);
-  TABS.forEach((name, i) => expect(screen.getAllByRole('tab')[i]).toHaveAccessibleName(name));
+  expect(tabs()).toHaveLength(3);
+  TABS.forEach((name, i) => expect(tabs()[i]).toHaveAccessibleName(name));
   expectTab('Aujourd’hui');
 });
 
@@ -92,17 +105,52 @@ test('la barre d’onglets reste hors des zones du système, le haut revient à 
   expect(bar()).not.toHaveStyle({ paddingTop: 41 });
 });
 
-test('sans barre dessous, le détail évite lui-même la barre système du bas', async () => {
+test('le bas de l’écran est évité une fois : par la barre sous un onglet, par le détail sinon', async () => {
   const ref = await start();
-  const page = () => {
-    let node = screen.getByRole('header').parent;
-    while (node && !('paddingTop' in (StyleSheet.flatten(node.props.style) ?? {})))
-      node = node.parent;
-    return node;
-  };
-  expect(page()).toHaveStyle({ paddingTop: 41, paddingBottom: 0 });
+  for (const name of TABS) {
+    await press(name);
+    expect(page()).toHaveStyle({ paddingTop: 41, paddingBottom: 0 });
+  }
   await act(async () => ref.navigate('TaskDetail', { taskId: 'a' }));
   expect(page()).toHaveStyle({ paddingTop: 41, paddingBottom: 22 });
+});
+
+test.each([
+  ['ios', 'button'],
+  ['android', 'tab'],
+] as const)('%s : un onglet a le rôle %s, et dit s’il est sélectionné', async (os, role) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  await start();
+  await fireEvent.press(screen.getByRole(role, { name: 'Inbox' }));
+
+  const all = TABS.map((name) => screen.getByRole(role, { name }));
+  expect(all.map((one) => one.props.accessibilityState)).toEqual(
+    TABS.map((name) => ({ selected: name === 'Inbox' })),
+  );
+});
+
+test('gros caractères : la barre autorise deux lignes, les libellés suivent le réglage', async () => {
+  // Jest ne met rien en page : ceci fixe les réglages, pas le rendu.
+  await start();
+  expect(bar()).toHaveStyle({ flexWrap: 'wrap' });
+  for (const name of TABS) {
+    const { allowFontScaling, maxFontSizeMultiplier, numberOfLines } = within(tab(name)).getByText(
+      name,
+    ).props;
+    expect(allowFontScaling).not.toBe(false);
+    expect([maxFontSizeMultiplier, numberOfLines]).toEqual([undefined, undefined]);
+  }
+});
+
+test('aucun en-tête natif en plus du titre, et le geste de retour reste actif', async () => {
+  const ref = await start();
+  await act(async () => ref.navigate('TaskDetail', { taskId: 'a' }));
+
+  const headers = ofType('RNSScreenStackHeaderConfig');
+  expect(headers).toHaveLength(2);
+  for (const { props } of headers) expect(props.hidden).toBe(true);
+  // Le réglage donné au natif ; le geste lui-même s'essaie sur un téléphone.
+  for (const { props } of ofType('RNSScreen')) expect(props.gestureEnabled).not.toBe(false);
 });
 
 test('le bouton d’exemple ouvre le détail, sans barre d’onglets, avec son identifiant', async () => {
@@ -140,30 +188,32 @@ describe.each(ROUTES)('depuis %s', (_route, name) => {
   );
 });
 
+/** Deux touchers avant que React ait changé d'écran : le second part de l'écran déjà quitté. */
+async function tapTwice(name: string) {
+  let button = screen.getByText(name).parent;
+  while (button && !button.props.onClick) button = button.parent;
+  const { onClick } = button!.props;
+  await act(async () => {
+    onClick({ stopPropagation: () => {}, nativeEvent: {} });
+    onClick({ stopPropagation: () => {}, nativeEvent: {} });
+  });
+}
+
 test('deux touchers rapides sur Revenir ne changent pas d’onglet', async () => {
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
   const ref = await start();
   await press('Inbox');
   await act(async () => ref.navigate('TaskDetail', { taskId: 'a' }));
 
-  // Le second toucher part avant que React ait retiré l'écran.
-  let button = screen.getByText('Revenir').parent;
-  while (button && !button.props.onClick) button = button.parent;
-  const event = { stopPropagation: () => {}, nativeEvent: {} };
-  await act(async () => {
-    button!.props.onClick(event);
-    button!.props.onClick(event);
-  });
+  await tapTwice('Revenir');
   expectTab('Inbox');
   expect(log).not.toHaveBeenCalled();
 });
 
 test('deux touchers rapides sur l’exemple n’empilent pas deux détails', async () => {
-  const ref = await start();
-  await act(async () => {
-    ref.navigate('TaskDetail', { taskId: 'a' });
-    ref.navigate('TaskDetail', { taskId: 'a' });
-  });
+  await start();
+  await tapTwice('Ouvrir une tâche d’exemple');
+  expectDetail();
   await fireEvent.press(screen.getByRole('button', { name: 'Revenir' }));
   expectTab('Aujourd’hui');
 });

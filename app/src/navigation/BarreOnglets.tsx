@@ -8,7 +8,7 @@ import {
   typography,
 } from '@cortex/design-tokens';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 /** Onglets en texte. En très gros caractères, ils passent sur deux lignes au lieu d'être coupés. */
 export function BarreOnglets({ state, descriptors, navigation, insets }: BottomTabBarProps) {
@@ -31,7 +31,8 @@ export function BarreOnglets({ state, descriptors, navigation, insets }: BottomT
         return (
           <Pressable
             key={key}
-            accessibilityRole="tab"
+            // VoiceOver n'annonce rien pour « tab » : React Native n'y associe aucun trait iOS.
+            accessibilityRole={Platform.OS === 'ios' ? 'button' : 'tab'}
             accessibilityState={{ selected }}
             onPress={open}
             style={({ pressed }) => [styles.tab, pressed && styles.pressed]}

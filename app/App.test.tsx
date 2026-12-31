@@ -26,7 +26,7 @@ test.each([
     expect(screen.getAllByRole('header')).toHaveLength(1);
 
     // La démo vit dans Réglages : six titres de plus que celui de l'écran, en développement seulement.
-    await fireEvent.press(screen.getByRole('tab', { name: 'Réglages' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
     expect(screen.getAllByRole('header')).toHaveLength(headings);
     expect(openDatabase).toHaveBeenCalledTimes(1);
   },

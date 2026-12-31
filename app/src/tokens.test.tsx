@@ -53,7 +53,7 @@ function walk(node: Node, outer: string): Seen[] {
 /** L'app ouverte sur Réglages, où vit la démo. L'écran quitté reste monté, donc vérifié aussi. */
 async function renderDemo() {
   await render(<App />);
-  await fireEvent.press(screen.getByRole('tab', { name: 'Réglages' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
 }
 
 /** L'app entière, démo comprise, au départ ou avec la pilule remplie et un niveau choisi. */
@@ -170,10 +170,10 @@ test.each([2, 4])('niveau %i pressé, 4 choisi : bord et remplissage gardent 3:1
 
 /** La barre d'onglets telle que rendue, et ses onglets. */
 function seenTabs() {
-  const bar = walk(screen.getByRole('tab', { name: 'Inbox' }).parent!, pairs.page.background);
+  const bar = walk(screen.getByRole('button', { name: 'Inbox' }).parent!, pairs.page.background);
   return {
     bar: bar[0]!,
-    tabs: bar.flatMap(({ role }, i) => (role === 'tab' ? [bar.slice(i, i + 3)] : [])),
+    tabs: bar.flatMap(({ role }, i) => (role === 'button' ? [bar.slice(i, i + 3)] : [])),
   };
 }
 
@@ -195,7 +195,7 @@ test('l’onglet actif se voit sans la couleur : un trait à 3:1 et un libellé 
 
 test('un onglet pressé garde un texte et un trait lisibles', async () => {
   await renderDemo();
-  await fireEvent(screen.getByRole('tab', { name: 'Réglages' }), 'responderGrant', {
+  await fireEvent(screen.getByRole('button', { name: 'Réglages' }), 'responderGrant', {
     persist: () => {},
     nativeEvent: { pageX: 0, pageY: 0 },
   });
@@ -274,7 +274,7 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
 
   test('chaque contrôle garde une cible de 48, sans hauteur ni largeur plus petite', async () => {
     const controls = (await seenInApp(filled)).filter(({ role }) =>
-      ['button', 'checkbox', 'radio', 'tab'].includes(role ?? ''),
+      ['button', 'checkbox', 'radio'].includes(role ?? ''),
     );
 
     // 12 dans la démo, le bouton d'Aujourd'hui, 3 onglets.
