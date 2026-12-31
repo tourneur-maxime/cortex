@@ -25,16 +25,16 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2026-12-31, avant la PR 12** : PR 1 à 11 fusionnées, `main` à `4959876`, 214 tests. A1, A2 et A3 sont fusionnés. A4a est la PR 12, 239 tests. A4b est écrit, sur la branche locale `feat/A4-persistance`, à ouvrir après la fusion de la PR 12. Tant qu'il n'est pas fusionné, le critère « navigation persiste au redémarrage » n'est pas tenu. Reste ensuite de la Phase 0 : A5.
+**Où on en est, le 2026-12-31, avant la PR 12** : PR 1 à 11 fusionnées, `main` à `4959876`, 214 tests. A1, A2 et A3 sont fusionnés. A4a est la PR 12, 243 tests. A4b est écrit, sur la branche locale `feat/A4-persistance`, à ouvrir après la fusion de la PR 12. Tant qu'il n'est pas fusionné, le critère « navigation persiste au redémarrage » n'est pas tenu. Reste ensuite de la Phase 0 : A5.
 
 **A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11, fusionnée.
 
-Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la barre d'onglets évitent l'encoche et la barre système (prouvé par les tests, pas vu sur un téléphone), et la démo n'est plus dans l'export Android de production (vérifié par recherche de ses textes).
+Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la barre d'onglets évitent l'encoche et la barre système (prouvé par les tests, pas vu sur un téléphone), et la démo n'est plus dans l'export Android de production (vérifié par recherche de ses textes, et le lint refuse de l'y remettre par un import).
 
 Ce qui reste, par ticket :
 
 - A4b : la reprise au redémarrage.
-- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs qu'aucun build n'a encore exercés : `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`. Le retour matériel et le geste de retour sont à essayer là.
+- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs qu'aucun build n'a encore exercés : `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`. Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages.
 - A5 : paquets signalés par `npm audit` (`QUESTIONS.md` 12).
 - B1, B2, B3, B6 : remplacer le contenu provisoire des quatre écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
