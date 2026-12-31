@@ -66,8 +66,10 @@ test.each([{ filled: true }, { selected: true }])(
   async (props) => {
     await render(<Pilule label="Maintenant" {...props} />);
 
-    for (let node = screen.getByText('Maintenant').parent; node; node = node.parent)
-      expect(node.props).not.toHaveProperty('accessibilityState');
+    // Tout l'arbre rendu, nœud du texte compris.
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree).toContain('Maintenant');
+    expect(tree).not.toMatch(/accessibilityState|aria-selected/);
   },
 );
 
