@@ -10,13 +10,16 @@ Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/b
 2. A2 : schéma SQLite, en deux PR pour tenir la limite de 400 lignes (`AGENTS.md`, 3.2)
    - A2a : base, migrations, tests, `npm test` en CI
    - A2b : requêtes, stores `useTasks` et `useSettings`, tests CRUD
-3. A3 : design tokens + composants, en deux PR pour la même limite
+3. A3 : design tokens + composants, en trois PR
    - A3a : tokens, Carte, Pilule, Case, BoutonDoux, écran de démo
-   - A3b : Anneau et Jauge (`react-native-svg`), ajoutés à la démo
+   - A3b : Jauge, ajoutée à la démo, sans dépendance
+   - A3c : Anneau (`react-native-svg`), ajouté à la démo, après la fusion d'A3b
 4. A4 : navigation
 5. A5 : build APK sur tag
 
-Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`. Cette règle vaut dès la fusion de la PR 7 ; d'ici là, `AGENTS.md` (6.4) réserve toute fusion au propriétaire.
+Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
+
+Origine de cette règle : le 2026-12-31, le propriétaire a autorisé l'agent à fusionner (« à partir de maintenant tu peux merger toi meme », puis « Oui, modifie §6.4 »). Les PR 8 et suivantes sont fusionnées par l'agent sur cette parole. `AGENTS.md` (6.4) dit encore le contraire : la PR 7, ouverte, le met en accord et reste à fusionner par le mainteneur. `docs/planification.md` n'est pas aligné non plus (ligne 43 : « jamais de merge sans toi » ; ligne 50 : « aucun merge sans ta revue »).
 
 ## État
 
@@ -24,9 +27,10 @@ Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la C
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
 - 2026-12-30 : A1 (PR 1) et liens du dépôt (PR 2) fusionnés, `main` à `d5e29d0`.
 - 2026-12-31 : PR 1 à 6 fusionnées, `main` à `4914c22` (la PR 6 a rattrapé A2b). Aucun écran ne lit encore les stores.
-- 2026-12-31 : A3a en PR, branche `feat/A3a-design-tokens`, en attente de fusion. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 1 et 9).
-- 2026-12-31 : décision du propriétaire, « à partir de maintenant tu peux merger toi meme », puis « Oui, modifie §6.4 ». La PR 7, ouverte, réécrit `AGENTS.md` (6.4) ; sa fusion revient au propriétaire.
-- Reste de la Phase 0 : A3b, A4, A5.
+- 2026-12-31 : A3a fusionné (PR 8), `main` à `495d0d5`. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 1 et 9).
+- 2026-12-31 : A3b (Jauge) en PR 9, branche `feat/A3b-jauge`. Pas encore vu sur un téléphone.
+- 2026-12-31 : à la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire répond « Oui, installe-le ». CC0-1.0 n'est pas dans la liste d'`AGENTS.md` (3.5). Constaté sur npm : `react-native-svg` 15.16.0 (MIT, version prévue par Expo 58) dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14 (CC0-1.0). L'installation se fait dans A3c.
+- Reste de la Phase 0, une fois A3b fusionné : A3c (Anneau), A4, A5.
 - A4 : gérer les zones sûres (encoche, barre système) quand la navigation installera `react-native-safe-area-context`.
 - A4 : sortir du bundle de production le code de la démo, embarqué sans être affiché.
 - 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.

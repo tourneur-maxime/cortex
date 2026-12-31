@@ -5,12 +5,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { Case } from '../components/Case';
+import { Jauge } from '../components/Jauge';
 import { Pilule } from '../components/Pilule';
 
 /** Vitrine des composants de base, affichée en développement seulement. */
 export function Demo() {
   const [checked, setChecked] = useState(false);
   const [filled, setFilled] = useState(false);
+  const [energy, setEnergy] = useState<number | null>(null);
 
   return (
     <View style={styles.demo}>
@@ -41,6 +43,11 @@ export function Demo() {
       </Text>
       <Case label="Ouvrir le carnet" checked={checked} onChange={setChecked} />
       <Case label="Remplir la gourde" checked={!checked} onChange={(next) => setChecked(!next)} />
+
+      <Text accessibilityRole="header" style={styles.title}>
+        Jauge
+      </Text>
+      <Jauge label="Ton énergie, là, maintenant" value={energy} onChange={setEnergy} />
 
       <Text accessibilityRole="header" style={styles.title}>
         BoutonDoux
