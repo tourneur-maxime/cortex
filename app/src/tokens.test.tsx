@@ -1,4 +1,4 @@
-import { colors, gauge, pairs, touchTarget, typography } from '@cortex/design-tokens';
+import { colors, pairs, touchTarget, typography } from '@cortex/design-tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -58,27 +58,60 @@ test.each(['page', 'card', 'cardSolid'] as const)('trait sur %s : contraste ≥ 
   expect(contrast(colors.line, pairs[name].background)).toBeGreaterThanOrEqual(3);
 });
 
-test('jauge pressée : le remplissage garde 3:1 sur la cellule foncée', () => {
-  expect(contrast(gauge.fill, pairs.controlPressed.background)).toBeGreaterThanOrEqual(3);
-});
+/** Place prise à gauche et à droite par une marge, un retrait et un bord, forme longue ou courte. */
+function sides(style: any, kinds = ['margin', 'padding', 'border']): number {
+  const side = (kind: string, [left, start]: string[]) =>
+    kind === 'border'
+      ? (style[`border${left}Width`] ?? style[`border${start}Width`] ?? style.borderWidth ?? 0)
+      : (style[kind + left] ??
+        style[kind + start] ??
+        style[`${kind}Horizontal`] ??
+        style[kind] ??
+        0);
+  return kinds
+    .flatMap((kind) => [side(kind, ['Left', 'Start']), side(kind, ['Right', 'End'])])
+    .reduce((sum, size) => sum + size, 0);
+}
 
-test('les cinq niveaux tiennent dans un écran de 320, marges de l’app comprises', async () => {
+test('les cinq niveaux tiennent dans un écran de 320, toutes marges comprises', async () => {
   await render(<App />);
 
   const radios = screen.getAllByRole('radio');
-  const row = StyleSheet.flatten(radios[0]!.parent!.props.style);
-  const page = StyleSheet.flatten(screen.root!.props.contentContainerStyle);
-  // Jest ne calcule pas la mise en page : on additionne les largeurs demandées.
+  // Jest ne calcule pas la mise en page : on additionne les largeurs et les marges demandées.
   const widths = radios.map((radio) => {
-    const cell = radio.children[0] as Node;
     const target = StyleSheet.flatten(radio.props.style);
-    const cellWidth = StyleSheet.flatten(cell.props.style).width;
-    return Math.max(target.minWidth, target.width ?? 0, cellWidth);
+    const cell = StyleSheet.flatten((radio.children[0] as Node).props.style);
+    const content = cell.width + sides(cell, ['margin']) + sides(target, ['padding', 'border']);
+    return Math.max(target.minWidth, target.width ?? 0, content) + sides(target, ['margin']);
   });
-  const total = widths.reduce((sum, width) => sum + width, 4 * (row.gap ?? 0));
+  const row = StyleSheet.flatten(radios[0]!.parent!.props.style);
+  const total = widths.reduce((sum, width) => sum + width, 4 * (row.columnGap ?? row.gap ?? 0));
+
+  let around = 0;
+  for (let node = radios[0]!.parent; node; node = node.parent)
+    for (const style of [node.props.style, node.props.contentContainerStyle])
+      around += sides(StyleSheet.flatten(style) ?? {});
+
   expect(widths).toHaveLength(5);
-  expect(page.paddingHorizontal).toBeGreaterThan(0);
-  expect(total).toBeLessThanOrEqual(320 - 2 * page.paddingHorizontal);
+  expect(around).toBeGreaterThan(0);
+  expect(total + around).toBeLessThanOrEqual(320);
+});
+
+test.each([2, 4])('niveau %i pressé, 4 choisi : bord et remplissage gardent 3:1', async (level) => {
+  await render(<App />);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Niveau 4 sur 5' }));
+  const radio = screen.getByRole('radio', { name: `Niveau ${level} sur 5` });
+  await fireEvent(radio, 'responderGrant', {
+    persist: () => {},
+    nativeEvent: { pageX: 0, pageY: 0 },
+  });
+
+  const [, cell, fill] = walk(radio, pairs.page.background);
+  expect(cell!.inner).toBe(pairs.controlPressed.background);
+  expect(contrast(cell!.style.borderColor, cell!.outer)).toBeGreaterThanOrEqual(3);
+  expect(contrast(cell!.style.borderColor, cell!.inner)).toBeGreaterThanOrEqual(3);
+  expect(contrast(fill!.inner, cell!.inner)).toBeGreaterThanOrEqual(3);
+  expect(contrast(fill!.inner, cell!.style.borderColor)).toBeGreaterThanOrEqual(3);
 });
 
 describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %s', (filled) => {

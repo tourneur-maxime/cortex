@@ -53,21 +53,21 @@ test('chaque toucher transmet son niveau, y compris celui déjà choisi', async 
   expect(onChange.mock.calls).toEqual([[1], [2], [3], [4], [5]]);
 });
 
-test('remplies par le bas, de plus en plus haut', async () => {
-  await render(<Jauge label={label} value={null} onChange={() => {}} />);
+test.each([null, ...levels])('valeur %s : remplies par le bas, selon leur rang', async (value) => {
+  await render(<Jauge label={label} value={value} onChange={() => {}} />);
 
   for (const cell of cells()) expect(cell).toHaveStyle({ justifyContent: 'flex-end' });
-  expect(cells().map((cell) => styleOf(child(cell)).height)).toEqual([
-    '20%',
-    '40%',
-    '60%',
-    '80%',
-    '100%',
-  ]);
+  // Style exact : une largeur nulle ou une opacité ajoutée cacherait le remplissage.
+  expect(cells().map((cell) => styleOf(child(cell)))).toEqual(
+    ['20%', '40%', '60%', '80%', '100%'].map((height) => ({
+      height,
+      backgroundColor: gauge.fill,
+    })),
+  );
 });
 
-test('chaque cible suffit au doigt, sa cellule fonce sous le doigt', async () => {
-  await render(<Jauge label={label} value={null} onChange={() => {}} />);
+test('chaque cible suffit au doigt, sa cellule fonce sous le doigt sans paraître choisie', async () => {
+  await render(<Jauge label={label} value={4} onChange={() => {}} />);
 
   for (const radio of screen.getAllByRole('radio')) expect(radio).toHaveStyle(touchTarget);
 
@@ -78,4 +78,7 @@ test('chaque cible suffit au doigt, sa cellule fonce sous le doigt', async () =>
     nativeEvent: { pageX: 0, pageY: 0 },
   });
   expect(child(radio)).toHaveStyle({ backgroundColor: pairs.controlPressed.background });
+  expect(cells().map((cell) => styleOf(cell).borderWidth)).toEqual(
+    levels.map((level) => (level === 4 ? gauge.selectedBorderWidth : borderWidth)),
+  );
 });
