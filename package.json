@@ -15,7 +15,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm test --workspace app"
+    "test": "npm test --workspace app && node --test \"scripts/**/*.test.mjs\""
   },
   "devDependencies": {
     "eslint": "^9.39.5",

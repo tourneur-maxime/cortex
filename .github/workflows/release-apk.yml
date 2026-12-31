@@ -1,0 +1,83 @@
+name: APK signé
+# Règle des tags, clé de signature et permissions attendues : docs/release.md
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  apk:
+    name: Construire, signer et contrôler l'APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # Tout l'historique : un tag de version doit être sur main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Règle des tags
+        id: plan
+        env:
+          # Présence seulement : les valeurs n'entrent pas dans cette étape
+          HAS_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: node scripts/release/plan.mjs
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Contrôle de la clé
+        if: steps.plan.outputs.signing == 'release'
+        env: &signing
+          SIGNING: ${{ steps.plan.outputs.signing }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: scripts/release/sign-build.sh check
+      - run: npm ci
+      - run: npm test
+      - name: NDK demandé par React Native
+        run: |
+          version=$(sed -n 's/^ndkVersion = "\(.*\)"$/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${version:?}" > /dev/null
+      - name: Projet Android généré
+        working-directory: app
+        run: npx expo prebuild --platform android --no-install
+      - name: Construction
+        env: *signing
+        run: scripts/release/sign-build.sh build
+      - name: Contrôle de l'APK
+        env:
+          APK: ${{ runner.temp }}/${{ steps.plan.outputs.file }}
+          LABEL: ${{ steps.plan.outputs.label }}
+        run: |
+          cp app/android/app/build/outputs/apk/release/app-release.apk "$APK"
+          tools=$(sed -n 's/^buildTools = "\(.*\)"$/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/${tools:?}" node scripts/release/check-apk.mjs "$APK" "$LABEL"
+      - name: Dépôt de l'APK
+        uses: actions/upload-artifact@v7
+        with:
+          # Sans zip : l'artefact prend le nom du fichier, qui porte le tag
+          path: ${{ runner.temp }}/${{ steps.plan.outputs.file }}
+          archive: false
+          if-no-files-found: error
+      - name: Effacement du keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cortex-signing.keystore"
