@@ -11,17 +11,6 @@ Cas concret : tu ouvres Cortex, les cartes et les boutons sont les mêmes dans l
 
 Défaut : `StyleSheet` et les tokens. Si tu confirmes, la ligne « Styling » de l'architecture est à corriger.
 
-## 2
-
-Les couleurs et les tailles livrées te conviennent-elles ? Les esquisses sont des brouillons : leurs textes font 10 à 12 px, trop petits pour un téléphone.
-
-Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, bouton d'au moins 48 de haut, encre `#1f2937`, fond papier `#fafaf9`. Le gris des esquisses, `#6b7280`, devient `#4b5563` (texte d'un bouton désactivé, par exemple) : l'original se lit mal sur le fond des cartes (4,4:1 pour 4,5:1 attendu).
-
-- Garder ces valeurs : A3b et les écrans suivants partent dessus.
-- Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
-
-Défaut : les valeurs livrées. À regarder sur ton téléphone avec le premier APK (A5).
-
 ## 3
 
 D'où un contributeur installe-t-il le projet ? Le README et `CONTRIBUTING.md` disent `cd cortex/app && npm install`. Le ticket A1 lance tout depuis la racine (`npm ci && npm run lint && npm run typecheck`).
@@ -91,3 +80,14 @@ Cas concret : tu perds ton téléphone, ou tu en changes, et tu réinstalles Cor
 Sur iOS, la base est dans le dossier `Documents`, donc probablement dans la sauvegarde iCloud. Ce n'est pas vérifié.
 
 Défaut : sauvegarde Android coupée (`allowBackup: false`). Le cas iOS se traite au premier build iOS.
+
+## 9
+
+Les couleurs et les tailles livrées te conviennent-elles ? Les esquisses sont des brouillons : leurs textes font 10 à 12 px, trop petits pour un téléphone.
+
+Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, bouton d'au moins 48 de haut, encre `#1f2937`, fond papier `#fafaf9`. Les gris des esquisses sont foncés d'un cran, trop pâles sur le fond des cartes : le texte passe de `#6b7280` à `#4b5563`, le bord des cartes de `#9ca3af` à `#6b7280`.
+
+- Garder ces valeurs : A3b et les écrans suivants partent dessus.
+- Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
+
+Défaut : les valeurs livrées. À regarder sur ton téléphone avec le premier APK (A5).
