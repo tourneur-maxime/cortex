@@ -25,24 +25,33 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2026-12-31** : PR 1 à 13 fusionnées, `main` à `36d4f4e`, 291 tests. A1 à A4 sont fusionnés (A4 : PR 12 et 13). A5, dernier ticket de la Phase 0, est sur `feat/A5-apk` : sa PR remplace la PR 14, fermée sans fusion (une fausse alerte de détection de secrets sur une valeur de test, historique refait). Un build natif existe : les tags `v0.0.0-test.N` donnent un APK en clé de debug. Personne ne l'a installé.
+**Où on en est, le 2026-12-31** : les PR 1 à 15 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Avant la PR de clôture de la phase, `main` est à `398691a`, CI verte : 291 tests de l'app et 24 tests des scripts (0 sauté en CI, 4 sautés en local sans JDK). A1 à A5, les tickets de la Phase 0, sont fusionnés. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
-**A5 : ce qui reste au propriétaire** (mode d'emploi : `docs/release.md`).
+Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
-1. Installer l'APK du dernier tag d'essai sur son téléphone : c'est le critère « installable ». Vérifier que l'app démarre sans la permission `INTERNET`, retirée.
-2. Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets, puis pousser un tag d'essai neuf. Le chemin « vraie clé » n'a jamais tourné.
-3. Avant le premier APK **distribué** : trancher `QUESTIONS.md` 4 et 7. La migration 001 ne se corrige plus ensuite.
+**A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
-**A5 : ce qui reste à l'agent**, avant le premier APK distribué : `npm audit` (`QUESTIONS.md` 12), et `expo-system-ui`, que le prebuild réclame pour appliquer `userInterfaceStyle` sur Android.
+**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Carte, Case, Pilule, Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; seuls `BoutonDoux`, `Page` et les tokens y sont (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans actuels sont provisoires. Installer l'APK prouve le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
-**A3 est fusionné, pas « fait »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. La revue de complétion d'A3 a rendu MINEUR. Ses défauts sont traités par la PR 11, fusionnée.
+### Avant le premier APK distribué
+
+À l'agent :
+
+- `npm audit` (`QUESTIONS.md` 12) : 29 paquets signalés par `npm ci` (28 ou 29 à `npm audit`), 7 avec `--omit=dev`.
+- `expo-system-ui`, que le prebuild réclame pour appliquer `userInterfaceStyle` sur Android. Effet probable, non observé : `App.tsx` (ligne 18) utilise `style="auto"` et le thème Android du gabarit d'Expo suit le mode du téléphone ; en mode sombre, les icônes de la barre d'état seraient claires sur fond clair. À contrôler sur un appareil.
+- Mesurer le temps de lecture au démarrage sur un téléphone. L'app attend une seconde au plus avant de s'ouvrir sur Aujourd'hui (`LOAD_LIMIT_MS`, `app/src/navigation/position.ts`), et cette seconde couvre aussi l'ouverture de la base et ses migrations.
+
+Au propriétaire (mode d'emploi : `docs/release.md`) :
+
+- Installer l'APK du dernier tag d'essai sur son téléphone : c'est le critère « installable ». Vérifier que l'app démarre sans la permission `INTERNET`, retirée.
+- Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets, puis pousser un tag d'essai neuf. Le chemin « vraie clé » n'a jamais tourné.
+- Trancher `QUESTIONS.md` 4 et 7. La migration 001 ne se corrige plus ensuite.
 
 Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la barre d'onglets évitent l'encoche et la barre système (prouvé par les tests, pas vu sur un téléphone), et la démo n'est plus dans l'export Android de production (vérifié par recherche de ses textes, et le lint refuse de l'y remettre par un import).
 
 Ce qui reste, par ticket :
 
-- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs, compilés dans l'APK d'essai mais jamais exécutés : `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`. Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages.
-- A5 : mesurer sur un téléphone le temps de lecture au démarrage. L'app attend une seconde au plus avant de s'ouvrir sur Aujourd'hui (`LOAD_LIMIT_MS`, `app/src/navigation/position.ts`), et cette seconde couvre aussi l'ouverture de la base et ses migrations.
+- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs compilés dans l'APK d'essai mais jamais exécutés. `react-native-screens` et `react-native-safe-area-context` s'essaient avec cet APK ; `react-native-svg` ne le peut qu'avec un écran qui dessine l'anneau (`QUESTIONS.md` 16). Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages. Le reste : « Avant le premier APK distribué ».
 - B1, B2, B3, B6 : remplacer le contenu provisoire des quatre écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
@@ -54,6 +63,27 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 - une couleur en `#` ou par son nom dans `boxShadow` ;
 - une valeur négative ou calculée, un pourcentage, une clé entre guillemets ;
 - `start`, `end`, `letterSpacing`, `elevation`, `zIndex`, `transform`, et `opacity` posé en attribut SVG.
+
+### Revue de complétion et écarts restants
+
+- 2026-12-31 : revue de complétion de la Phase 0 par un agent sans contexte, verdict MINEUR : aucun défaut dans le code, des documents périmés et des restes sans porteur (sections ci-dessus et liste ci-dessous).
+
+Écarts de documents non corrigés, MINEUR :
+
+- `README.md` (ligne 40) et son résumé anglais renvoient aux « Releases GitHub » ; `docs/release.md` dit que l'APK est un artefact de run, sans release (`QUESTIONS.md` 19).
+- `README.md` (ligne 15) annonce le micro et le tri par l'IA pour le MVP ; `docs/planification.md` les place plus tard (`QUESTIONS.md` 19).
+- `CONTRIBUTING.md` (ligne 9) renvoie vers des discussions GitHub désactivées et des `good first issue` qui n'existent pas (`QUESTIONS.md` 19).
+- `CODE_OF_CONDUCT.md` (ligne 19) : adresse de signalement incomplète (`QUESTIONS.md` 17).
+- Licences de dépendances indirectes hors de la liste d'`AGENTS.md` (3.5) (`QUESTIONS.md` 18).
+
+### Résidus hors dépôt
+
+Inventaire du 2026-12-31, rien n'a été supprimé :
+
+- 14 branches distantes de PR fusionnées ou fermées, conservées ;
+- tags d'essai `v0.0.0-test.1` à `.3` (le prochain : `.4`) ;
+- 15 caches Actions, environ 4,5 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
+- 3 APK de debug en artefacts.
 
 ### Journal
 
@@ -67,6 +97,9 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 - 2026-12-31 : à la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire répond « Oui, installe-le ». CC0-1.0 n'est pas dans la liste d'`AGENTS.md` (3.5). Constaté sur npm : `react-native-svg` 15.16.0 (MIT, version prévue par Expo 58) dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14 (CC0-1.0). Installé dans A3c, noté dans `docs/licences-dependances.md`.
 - 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - 2026-12-31 : PR 11 fusionnée, `main` à `4959876`. Le propriétaire demande d'enchaîner les tickets de la Phase 0 : A4 commence (`QUESTIONS.md` 14 et 15).
+- 2026-12-31 : A4a fusionné (PR 12), `main` à `015d38f`, 243 tests. Pas encore vu sur un téléphone.
+- 2026-12-31 : A4b fusionné (PR 13), `main` à `36d4f4e`, 291 tests. Pas encore vu sur un téléphone.
+- 2026-12-31 : A5 fusionné (PR 15, qui remplace la PR 14), `main` à `398691a`, 291 tests de l'app et 24 tests des scripts. Pas encore installé sur un téléphone.
 - 2026-12-31 : identifiant Android définitif. Mots du propriétaire : « A5 utilisera io.github.tourneurmaxime.cortex comme identifiant définitif ». Posé dans `app/app.json`. En changer après une distribution donnerait une autre app, sans les données de la première.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).

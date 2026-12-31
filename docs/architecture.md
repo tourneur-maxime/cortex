@@ -43,6 +43,7 @@ cortex/
 ├── packages/design-tokens/     # couleurs, typo, spacing
 ├── docs/                       # architecture, copy-tone, research-protocol, planification
 ├── .github/workflows/ci.yml
+├── .github/workflows/release-apk.yml  # APK sur tag v* (docs/release.md)
 ├── AGENTS.md · CONTRIBUTING.md · CODE_OF_CONDUCT.md · LICENSE · README.md
 ```
 
