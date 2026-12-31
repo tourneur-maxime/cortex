@@ -45,6 +45,32 @@ test.each([
   expect(label).toHaveStyle({ color: pressed.text });
 });
 
+test.each([
+  [true, pairs.filled],
+  [false, pairs.control],
+])('bascule, selected = %s : état annoncé et fond assorti', async (selected, { background }) => {
+  await render(<Pilule label="Idée" selected={selected} onPress={() => {}} />);
+
+  expect(screen.getByRole('button').props.accessibilityState).toEqual({ selected });
+  expect(screen.getByText('Idée').parent).toHaveStyle({ backgroundColor: background });
+});
+
+test('bouton sans selected : aucun état annoncé, même rempli', async () => {
+  await render(<Pilule label="Idée" filled onPress={() => {}} />);
+
+  expect(screen.getByRole('button').props.accessibilityState?.selected).toBeUndefined();
+});
+
+test.each([{ filled: true }, { selected: true }])(
+  'étiquette %j : aucun état annoncé',
+  async (props) => {
+    await render(<Pilule label="Maintenant" {...props} />);
+
+    for (let node = screen.getByText('Maintenant').parent; node; node = node.parent)
+      expect(node.props).not.toHaveProperty('accessibilityState');
+  },
+);
+
 test('visuel centré dans sa cible, sans imposer l’alignement à la rangée qui la contient', async () => {
   await render(<Pilule label="Idée" onPress={() => {}} />);
 

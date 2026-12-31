@@ -12,7 +12,7 @@ import { Pilule } from '../components/Pilule';
 /** Vitrine des composants de base, affichée en développement seulement. */
 export function Demo() {
   const [checked, setChecked] = useState(false);
-  const [filled, setFilled] = useState(false);
+  const [selected, setSelected] = useState(false);
   const [energy, setEnergy] = useState<number | null>(null);
 
   return (
@@ -36,7 +36,11 @@ export function Demo() {
       <View style={styles.row}>
         <Pilule label="5 min" />
         <Pilule label="Maintenant" filled />
-        <Pilule label="Pilule à toucher" filled={filled} onPress={() => setFilled(!filled)} />
+        <Pilule
+          label="Pilule à toucher"
+          selected={selected}
+          onPress={() => setSelected(!selected)}
+        />
       </View>
 
       <Text accessibilityRole="header" style={styles.title}>
