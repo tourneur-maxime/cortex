@@ -10,6 +10,15 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "io.github.tourneurmaxime.cortex",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -19,6 +28,6 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["expo-sqlite"]
+    "plugins": ["expo-sqlite", "./plugins/with-release-signing"]
   }
 }
