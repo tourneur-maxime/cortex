@@ -90,7 +90,7 @@ Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, 
 - Garder ces valeurs : A3b et les écrans suivants partent dessus.
 - Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
 
-Défaut : les valeurs livrées. À regarder sur ton téléphone avec le premier APK (A5).
+Défaut : les valeurs livrées. L'APK actuel ne montre que les couleurs, les textes et le bouton des écrans provisoires ; les cartes, pilules, cases, jauge et anneau n'y sont pas (question 16).
 
 ## 10
 
@@ -119,6 +119,8 @@ Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qu
 
 Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). La preuve complète est le test no-network, prévu dans B6 et pas encore écrit.
 
+Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement embarqué par `react-native-svg` ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
+
 Les options :
 
 - L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. Le code inutilisé reste visible pour qui inspecte l'app.
@@ -145,7 +147,7 @@ Les options :
 - Les traiter maintenant : le message baisse pour les contributeurs, tu ne vois aucune différence dans l'app. Il faut revenir à d'anciennes versions, ou en forcer qu'Expo 58 n'a pas prévues, avec un risque de panne.
 - Les traiter avant le premier APK distribué : Expo et Jest peuvent publier des correctifs entre-temps. D'ici là, le message reste, et l'app n'est sur aucun téléphone.
 
-Défaut : avant le premier APK distribué, dans le ticket A5.
+Défaut : avant le premier APK distribué, par un agent. A5 est fusionné sans ce travail.
 
 ## 13
 
@@ -158,16 +160,18 @@ Cas concret : l'agent finit un écran un mardi matin, la CI est verte et la vér
 
 Défaut : `AGENTS.md` (6.4) s'applique, l'agent fusionne. `docs/planification.md` reste tel quel tant que tu n'as pas répondu.
 
+Tu as répondu sur le fond le 2026-12-31 : « Merge toi meme les PRs sur ce repo ». Il reste seulement à aligner `docs/planification.md` (lignes 43, 50 et 154).
+
 ## 14
 
-La navigation arrive-t-elle maintenant, ou à la date du planning ?
+Le planning doit-il dire que la navigation et l'APK sont faits en Phase 0 ?
 
-Cas concret : tu lances l'app cette semaine. Elle a trois onglets, Aujourd'hui, Inbox et Réglages, mais chacun ne porte qu'un titre et une phrase. `docs/backlog.md` range ce travail (A4) dans la Phase 0. `docs/planification.md` (ligne 69) le place en Phase 1, semaine du 11 janvier. `AGENTS.md` (6.5) interdit de commencer un ticket d'une phase suivante.
+Cas concret : tu lances l'app. Elle a trois onglets, Aujourd'hui, Inbox et Réglages, presque vides. `docs/backlog.md` range ce travail (A4) et l'APK (A5) dans la Phase 0, et les deux sont fusionnés. `docs/planification.md` ne place ni l'un ni l'autre en Phase 0 (lignes 58 à 63), et met la navigation en Phase 1, semaine du 11 janvier (ligne 69).
 
-- Suivre le backlog : les onglets sont là tout de suite, presque vides jusqu'à B1. Les écrans de la Phase 1 ont déjà leur place.
-- Suivre le planning : l'app garde sa page unique jusqu'au 11 janvier, et A4 attend.
+- Aligner le planning sur ce qui existe : rien ne change dans l'app, le planning dit où elle en est.
+- Le laisser tel quel : rien ne change dans l'app, un contributeur lit que les onglets sont encore à faire.
 
-Défaut : suivre le backlog, puisque tu as demandé d'enchaîner les tickets de la Phase 0. La ligne 69 du planning reste telle quelle jusqu'à ta réponse.
+Défaut : le planning reste tel quel jusqu'à ta réponse.
 
 ## 15
 
@@ -180,3 +184,59 @@ Cas concret : tu ouvres Cortex, tu passes par Inbox, puis par Réglages, et tu a
 - Quitter tout de suite : un seul appui, mais un appui de trop ferme l'app.
 
 Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bouton retour.
+
+## 16
+
+Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
+
+Cas concret : tu installes l'APK d'essai. Tu vois les trois onglets, des textes et des boutons. Tu ne vois ni carte, ni pilule, ni case, ni jauge, ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+
+- Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
+- Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : tu les juges dès maintenant. Il faut un travail de plus sur la construction de l'APK.
+
+Défaut : attendre la Phase 1 ; les valeurs de la question 9 se jugent alors sur les vrais écrans.
+
+## 17
+
+Comment quelqu'un signale-t-il un comportement inacceptable ?
+
+Cas concret : le dépôt est public. Une personne est moquée dans une issue et veut le signaler. `CODE_OF_CONDUCT.md` (ligne 19) dit : « Signale un problème à `conduct@` (adresse définie lors de la création du dépôt) ou via un message privé à un mainteneur. » L'adresse est incomplète, et le message privé ne dit pas par quel moyen l'envoyer. Ce fichier t'est réservé.
+
+- Donner une adresse complète : la personne sait où écrire, et tu reçois les signalements.
+- Indiquer un autre moyen de contact : même effet, sans publier d'adresse e-mail.
+- Laisser tel quel : la personne n'a pas de voie claire pour signaler.
+
+Défaut : laissé tel quel jusqu'à ta réponse.
+
+## 18
+
+La liste de licences permises vaut-elle aussi pour les paquets que nos dépendances installent ?
+
+Cas concret : quelqu'un vérifie les licences avant de redistribuer Cortex. `AGENTS.md` (3.5) permet MIT, Apache-2.0, BSD et ISC, et demande pour le reste. Relevé le 2026-12-31 dans l'arbre de production de `package-lock.json`, hors de cette liste :
+
+- MPL-2.0 : `lightningcss` et ses paquets par plateforme ;
+- CC-BY-4.0 : `caniuse-lite` ;
+- BlueOak-1.0.0 : `minimatch`, `graceful-fs`, `sax` ;
+- Python-2.0 : `argparse` ;
+- Unlicense : `big-integer`, `stream-buffers` ;
+- 0BSD, variante de BSD : `jsc-safe-url` ;
+- CC0-1.0 : `mdn-data`, seule à avoir ton accord.
+
+`node-forge` est au choix BSD-3-Clause ou GPL-2.0 : la licence BSD convient. Aucun de ces paquets n'est dans le code JavaScript de l'export Android. D'après `npm ls`, ils arrivent par les outils de construction d'Expo et de Metro, sauf `mdn-data`, qui vient de `react-native-svg`. L'APK lui-même n'a pas été ouvert pour le confirmer.
+
+- Limiter la règle aux dépendances directes : rien ne change.
+- L'appliquer à tout l'arbre : il faut ton accord paquet par paquet, ou remplacer des outils d'Expo, ce qui peut retarder les écrans.
+
+Défaut : la règle reste limitée aux dépendances directes, comme l'écrit `docs/licences-dependances.md`.
+
+## 19
+
+Que fait-on quand le `README.md` et `CONTRIBUTING.md` promettent plus que ce qui existe ?
+
+Cas concret : un visiteur cherche l'APK dans les « Releases GitHub » (`README.md`, ligne 40, et le résumé anglais) et n'y trouve rien : l'APK est un artefact de run. Il lit que la capture au micro et le tri par l'IA sont dans le MVP (ligne 15), alors que le planning les place plus tard. Il veut aider, et `CONTRIBUTING.md` (ligne 9) l'envoie vers des `good first issue` qui n'existent pas et des discussions désactivées.
+
+- Aligner les textes sur l'existant : le visiteur ne cherche plus ce qui n'est pas là.
+- Activer les discussions et créer les premières issues : le visiteur a où demander et quoi prendre ; tu auras à répondre. Les promesses du `README.md` restent à corriger.
+
+Défaut : textes laissés tels quels, écart consigné dans `PLAN.md`.
+
