@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { expectedVersionCode, planRelease } from './plan.mjs';
 
+const { expo } = JSON.parse(readFileSync('app/app.json', 'utf8'));
 const ALL = { ANDROID_A: true, ANDROID_B: true, ANDROID_C: true, ANDROID_D: true };
 const NONE = { ANDROID_A: false, ANDROID_B: false, ANDROID_C: false, ANDROID_D: false };
 const PARTIAL = { ...ALL, ANDROID_B: false };
@@ -62,8 +64,13 @@ test('versionCode suit la version et ne recule jamais', () => {
 });
 
 test('en ligne de commande, un tag de version sans secrets sort en erreur', () => {
-  const env = { PATH: process.env.PATH, GITHUB_REF_NAME: 'v0.0.0', HAS_KEY_ALIAS: 'false' };
+  const GITHUB_REF_NAME = `v${expo.version}`;
+  const env = { PATH: process.env.PATH, GITHUB_REF_NAME, HAS_KEY_ALIAS: 'false' };
   const run = spawnSync(process.execPath, ['scripts/release/plan.mjs'], { env, encoding: 'utf8' });
   assert.equal(run.status, 1);
   assert.match(run.stdout, /^::error title=Règle des tags::.*ANDROID_KEYSTORE_BASE64/m);
+});
+
+test("app.json porte le versionCode de sa version : l'oubli se voit en PR, pas au tag", () => {
+  assert.equal(expo.android.versionCode, expectedVersionCode(expo.version));
 });
