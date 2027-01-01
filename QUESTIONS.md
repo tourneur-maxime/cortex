@@ -483,7 +483,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
-- les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » ;
+- les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » (les déplacer, les retirer : question 38) ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
@@ -520,7 +520,9 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - le bouton qui ouvre la confirmation : « Supprimer cette tâche ». Sans étape : « Supprimer cette tâche ? Ce sera définitif. » Avec une seule : « Supprimer cette tâche et son étape ? Ce sera définitif. » ;
 - la suppression est refusée : « La suppression n'a pas pu se faire. Ta tâche est toujours là. » ;
 - des étapes ajoutées : « C'est ajouté. », ou « C'est ajouté. La suite est encore dans le champ. » Si c'est long : « L'enregistrement prend son temps. Voici ton texte en attendant. » Si c'est refusé : « Tes étapes n'ont pas pu s'enregistrer. Le texte est revenu dans le champ. » ;
-- une étape cochée, mais refusée : « « Trier les papiers » : la case n'a pas pu s'enregistrer. L'étape n'a pas changé. »
+- une étape cochée, mais refusée : « « Trier les papiers » : la case n'a pas pu s'enregistrer. Elle n'a pas changé. » (« elle » est la case : le texte reste vrai si tu déplaces l'étape ensuite) ;
+- pour changer l'ordre ou retirer une étape : « Changer les étapes », « Touche une étape pour la changer. », « Monter », « Descendre », « Retirer », puis « J'ai fini de changer ». Avant un retrait : « Retirer cette étape ? Ce sera définitif. », « Je la garde », « Je la retire » ;
+- l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. »
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
@@ -538,4 +540,17 @@ Cas concret : tu coches vite cinq étapes, et le téléphone tarde ou refuse. Ju
 
 Je propose la première : ces textes sont rares, cocher vite ne l'est pas.
 
-Défaut : sous la liste, en nommant l'étape.
+Défaut : sous la liste, en nommant l'étape. Quand tu changes les étapes, c'est sous les boutons, pour qu'ils restent en place.
+
+## 40
+
+Avant de retirer une étape, faut-il la nommer dans la question ?
+
+Cas concret : ta tâche a trente étapes. Tu choisis « Trier les papiers » en haut, tu descends jusqu'à « Retirer », et l'app demande « Retirer cette étape ? Ce sera définitif. » Fait du code : les boutons sont sous la liste, pour rester en place quand une étape bouge. L'étape choisie, remplie dans la liste, peut donc être plus haut que l'écran à ce moment.
+
+- Garder ce texte : il est court, mais il faut remonter pour vérifier laquelle part.
+- La nommer, « « Trier les papiers » : retirer cette étape ? Ce sera définitif. » : tu sais ce qui part sans remonter, et un nom long prend plusieurs lignes.
+
+Je propose de la nommer : un retrait ne se rattrape pas.
+
+Défaut : garder ce texte.
