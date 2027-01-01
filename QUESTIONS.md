@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, puis 26, 31, 32, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 32, 37, puis 4 et 7 avant le premier APK.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -446,3 +446,61 @@ Cas concret, sur iPhone : tu notes « pain », « C'est capturé ✓ » s'affich
 - N'effacer qu'au vrai changement d'écran, ou après un passage complet en arrière-plan : le message est encore là après un coup d'œil ailleurs, au cas où tu ne l'avais pas lu.
 
 Défaut : laissé tel quel, à juger sur un appareil (question 20).
+
+## 34
+
+Où arrive une tâche que tu crées toi-même ?
+
+Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 27), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
+
+- Dans « maintenant » : elle entre dans Aujourd'hui, après les autres. Si trois tâches y sont déjà, elle est derrière « + N choses cachées ».
+- Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.
+- Dans « inbox », montrée à côté de tes captures : rien n'entre dans Aujourd'hui sans un second geste, et l'Inbox est à modifier.
+
+Défaut : « maintenant ». C'est une constante (`MANUAL_BUCKET`), à revoir avec le tri (question 27).
+
+## 35
+
+Où crées-tu une tâche à la main ?
+
+Cas concret : tu as noté « appeler le dentiste » dans l'Inbox et tu veux le faire maintenant. B3 demande de créer des tâches, mais aucun document ne dit où. Le planning (ligne 77) décrit seulement le chemin capture, inbox, tâche.
+
+- Un bouton « À faire maintenant » sur chaque carte de l'Inbox : un appui, la capture devient une tâche. L'app ne propose et n'explique aucun rangement, le tri (question 27) reste garé. Ce que tu captures reste dans l'Inbox tant que tu n'y touches pas.
+- Un champ sur Aujourd'hui : tu crées sans passer par l'Inbox, mais il y a deux endroits où écrire, et aucune esquisse ne le montre.
+- Nulle part pour l'instant : Aujourd'hui reste vide, et le détail, les étapes et le chrono ne s'ouvrent pas.
+
+À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut nuance celui de la question 27 (« Aujourd'hui reste vide ») : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique.
+
+Défaut : le bouton sur chaque carte (choix de la session pendant ton absence, réversible : retirer le bouton).
+
+## 36
+
+Les textes de l'écran d'une tâche (B3) te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
+
+Cas concret : tu notes « appeler le dentiste », tu touches « À faire maintenant », puis tu ouvres la tâche. Selon le moment :
+
+- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » ;
+- à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
+- sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
+- à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
+- les étapes : « Pas encore d'étape. La première peut être toute petite. », « J'ajoute ces étapes » ;
+- le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
+- sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ».
+
+Les options : les garder, ou en changer un. Ils s'écrivent au fil des PR B3b à B3e et peuvent encore bouger.
+
+Défaut : ces textes.
+
+## 37
+
+Un chrono resté lancé pendant des heures ou des jours : que devient ce temps ?
+
+Cas concret : tu lances le chrono sur « Ranger le bureau », tu fermes l'app, tu reviens trois jours après.
+
+- Tout garder, avec un bouton « Ne pas le compter » après l'arrêt : rien à saisir, mais si tu ne le touches pas, trois jours comptent comme du temps passé sur la tâche.
+- Plafonner (par exemple à quelques heures) : un oubli ne gonfle pas la durée au-delà du plafond, mais une vraie longue séance est coupée.
+- Te demander à l'arrêt combien compter : la durée est la tienne, au prix d'une question de plus.
+
+À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire.
+
+Défaut : tout garder, avec « Ne pas le compter ».
