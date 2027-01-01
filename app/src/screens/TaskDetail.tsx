@@ -8,6 +8,7 @@ import { Carte } from '../components/Carte';
 import { Case } from '../components/Case';
 import { ChampTexte } from '../components/ChampTexte';
 import { Page } from '../components/Page';
+import { Pilule } from '../components/Pilule';
 import { hasMore } from '../lib/draft';
 import { isBlank } from '../lib/lines';
 import { type stepsDraft, useTaskDetail } from '../lib/useTaskDetail';
@@ -29,8 +30,13 @@ const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a
 const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
 const NO_STEP = 'Pas encore d’étape. La première peut être toute petite.';
+// « Elle » est la case : reste vrai si l'étape est ensuite déplacée.
 const notTicked = (step: string) =>
-  `« ${step} » : la case n’a pas pu s’enregistrer. L’étape n’a pas changé.`;
+  `« ${step} » : la case n’a pas pu s’enregistrer. Elle n’a pas changé.`;
+const CHOOSE = 'Touche une étape pour la changer.';
+const TAKE = 'Retirer cette étape ? Ce sera définitif.';
+const NOT_MOVED = 'L’ordre n’a pas pu s’enregistrer. Tes étapes n’ont pas bougé.';
+const NOT_TAKEN = 'L’étape n’a pas pu partir. Elle est toujours là.';
 const ADDED = {
   saved: 'C’est ajouté.',
   more: 'C’est ajouté. La suite est encore dans le champ.',
@@ -115,19 +121,37 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
           {steps.length === 0 ? (
             <Text style={styles.avis}>{NO_STEP}</Text>
           ) : (
-            <Carte>
-              {steps.map(({ id, title, checked }) => (
-                <Case
-                  key={id}
-                  label={title}
-                  checked={checked}
-                  onChange={(done) => void detail.check(id, done)}
-                />
-              ))}
-            </Carte>
+            <>
+              <BoutonDoux
+                label={detail.changing ? 'J’ai fini de changer' : 'Changer les étapes'}
+                onPress={() => detail.change(!detail.changing)}
+              />
+              {detail.changing && <Avis text={CHOOSE} />}
+              <Carte>
+                {steps.map(({ id, title, checked }) =>
+                  detail.changing ? (
+                    <Pilule
+                      key={id}
+                      label={title}
+                      selected={id === detail.chosen}
+                      onPress={() => detail.choose(id)}
+                    />
+                  ) : (
+                    <Case
+                      key={id}
+                      label={title}
+                      checked={checked}
+                      onChange={(done) => void detail.check(id, done)}
+                    />
+                  ),
+                )}
+              </Carte>
+            </>
           )}
-          {/* Sous la liste : sous une case, ces textes pousseraient les suivantes sous le doigt. */}
-          {detail.ticking && <Avis text={SLOW} />}
+          {detail.changing && <Outils detail={detail} />}
+          {/* Sous la liste et ses boutons : plus haut, ces textes les pousseraient sous le doigt. */}
+          {detail.slow && <Avis text={SLOW} />}
+          {detail.unchanged && <Avis text={detail.unchanged === 'order' ? NOT_MOVED : NOT_TAKEN} />}
           {detail.unticked.map(({ id, title }) => (
             <Avis key={id} text={notTicked(title)} />
           ))}
@@ -156,6 +180,40 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
         </Contenu>
       )}
     </Page>
+  );
+}
+
+/** Toujours là dans le mode, inactifs sans étape choisie : choisir ne déplace rien. */
+function Outils({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
+  const { busy, chosen, move, ask } = detail;
+  return (
+    <>
+      <BoutonDoux label="Monter" disabled={busy || detail.first} onPress={() => void move('up')} />
+      <BoutonDoux
+        label="Descendre"
+        disabled={busy || detail.last}
+        onPress={() => void move('down')}
+      />
+      {detail.asking ? (
+        <>
+          <Avis text={TAKE} />
+          <BoutonDoux label="Je la garde" disabled={busy} onPress={() => ask(false)} />
+          <BoutonDoux
+            variant="secondary"
+            label="Je la retire"
+            disabled={busy}
+            onPress={() => void detail.take()}
+          />
+        </>
+      ) : (
+        <BoutonDoux
+          variant="secondary"
+          label="Retirer"
+          disabled={busy || chosen === undefined}
+          onPress={() => ask(true)}
+        />
+      )}
+    </>
   );
 }
 
