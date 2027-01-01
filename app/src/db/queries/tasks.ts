@@ -49,6 +49,7 @@ const BLANK: TaskFields = {
  * Valeurs à lier, dans l'ordre des colonnes de BLANK, celui des INSERT et UPDATE ci-dessous.
  * Un champ absent ou `undefined` garde sa valeur. Un champ en trop (id, statut…) est ignoré.
  * Le titre suit la règle des étapes : une ligne, sans bords vides ; si rien ne s'y voit, l'ancien reste.
+ * À la création il n'y en a pas : le titre est vide, à l'appelant de l'éviter, comme `captureToTask`.
  */
 function fieldValues(base: TaskFields, given: TaskChanges): SqlValue[] {
   const { title } = given;

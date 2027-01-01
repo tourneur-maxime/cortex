@@ -100,4 +100,6 @@ test('un titre tient sur une ligne, sans bords vides, à la création comme au c
       notes,
     });
   }
+  // À la création, aucun ancien titre à garder.
+  expect((await insertTask(db, { title: ' \u200b' }, 't2', NOW)).title).toBe('');
 });

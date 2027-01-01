@@ -201,7 +201,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   );
 }
 
-/** Toujours là dans le mode, inactifs sans étape choisie : choisir ne déplace rien. */
+/** Toujours là dans le mode, inactifs sans étape choisie : choisir ne déplace rien, sauf un champ de nom resté ouvert. */
 function Outils({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
   const { busy, chosen, move, ask } = detail;
   return (

@@ -1,4 +1,4 @@
-import { splitLines } from '../../lib/lines';
+import { oneLine } from '../../lib/lines';
 import type { Database } from '../database';
 import { StorageError } from '../storage';
 import { type Bucket, insertTask, type Task } from './tasks';
@@ -58,7 +58,7 @@ export async function captureToTask(
     [id],
   );
   if (!capture) throw new StorageError('missing');
-  const title = splitLines(capture.raw).join(' ');
+  const title = oneLine(capture.raw);
   // `insertCaptures` n'est appelé qu'avec des lignes visibles : ceci refuse une tâche sans titre.
   if (!title) throw new Error('Capture sans texte visible');
   const task = await insertTask(db, { title, bucket }, taskId, now);
