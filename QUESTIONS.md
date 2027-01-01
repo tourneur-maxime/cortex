@@ -333,7 +333,7 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « Fini » arrivera avec B3. Jusque-là, elle ne peut pas être terminée.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « Fini » arrivera avec B3. Jusque-là, elle ne peut pas être terminée : il reste donc toujours au moins une tâche, et le texte « C'est tout pour aujourd'hui » (question 26) ne s'affiche jamais.
 
 - Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
 - Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
@@ -349,10 +349,10 @@ Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier »
 
 - des tâches : « Une seule chose à la fois. Le reste attend sagement. » (esquisse) ;
 - aucune tâche : « Rien ne t'attend ici pour l'instant. Tu peux refermer l'app tranquillement. » ;
-- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » ;
-- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux fermer l'app et la rouvrir. » ;
+- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (écrit et testé, mais tu ne peux pas le voir avant B3 : question 25) ;
+- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » ;
 - la liste ne s'ouvre pas : « Ta liste n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
-- une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. »
+- une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. » Ce texte s'efface quand tu reviens sur l'écran ou dans l'app.
 
 Les options : les garder, ou en changer un. Ils sont tous en tête de `app/src/screens/Aujourdhui.tsx`. Sans texte propre à « tout est fait », quelqu'un qui vient de finir lirait « Rien ne t'attend ici », comme s'il n'avait rien fait.
 

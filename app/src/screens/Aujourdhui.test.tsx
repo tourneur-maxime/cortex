@@ -10,6 +10,7 @@ import type { Database } from '../db/database';
 import { insertTask, type NewTask, setTaskStatus, type TaskStatus } from '../db/queries/tasks';
 import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
+import { taskRow } from '../db/testing/tasks';
 import { SAME_TAP_MS, SLOW_READ_MS } from '../lib/useToday';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
@@ -23,7 +24,8 @@ jest.mock('../db/open', () => {
 });
 
 const WAITING = 'Ta liste arrive.';
-const SLOW = 'Ta liste prend son temps. Tu peux fermer l’app et la rouvrir.';
+const SLOW =
+  'Ta liste prend son temps. Tu peux revenir plus tard, elle s’affichera dès que possible.';
 const REFUSED = 'Ta liste n’a pas pu s’afficher. Rien n’a été effacé.';
 const DAY = 'Une seule chose à la fois. Le reste attend sagement.';
 const EMPTY = 'Rien ne t’attend ici pour l’instant. Tu peux refermer l’app tranquillement.';
@@ -35,6 +37,7 @@ let db: NodeDatabase;
 let log: jest.SpyInstance;
 let announce: jest.SpyInstance;
 let appState: (state: AppStateStatus) => void;
+let watching: () => number;
 const unhandled = jest.fn();
 
 beforeEach(async () => {
@@ -55,6 +58,7 @@ beforeEach(async () => {
     listeners.add(listener);
     return { remove: () => listeners.delete(listener) } as never;
   });
+  watching = () => listeners.size;
   appState = (state) => listeners.forEach((listener) => listener(state));
   process.on('unhandledRejection', unhandled);
 });
@@ -95,7 +99,7 @@ const box = (name: string) => screen.getByRole('checkbox', { name });
 const tick = (name: string) => fireEvent.press(box(name));
 const boxes = () => screen.queryAllByRole('checkbox').map((one) => one.props.accessibilityLabel);
 const pass = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
-/** Le temps qu'un doigt met à aller d'une case à l'autre. */
+/** Une tâche cochée garde sa place jusque-là ; ensuite, une case déplacée attend autant. */
 const pause = () => pass(SAME_TAP_MS);
 const title = () => screen.getByRole('header').props.children;
 const status = async (id: string) =>
@@ -193,6 +197,7 @@ test('plus rien à replier : la prochaine tâche cachée reste repliée', async 
   await show();
   await tap('+ 1 chose cachée');
   await tick('Tâche 2');
+  await pause();
   expect(visible()).toEqual(['Tâche 1', 'Tâche 3', 'Tâche 4']);
   expect(screen.queryByText('Replier')).toBeNull();
 
@@ -256,6 +261,7 @@ test('cocher : faite en base, la suivante prend la place, sans message', async (
   await tick('Tâche 2');
 
   expect(await status('Tâche 2')).toBe('done');
+  await pause();
   expect(visible()).toEqual(['Tâche 1', 'Tâche 3', 'Tâche 4']);
   expect(screen.getByText('+ 1 chose cachée')).toBeOnTheScreen();
   // Rien de plus à l'écran : ni félicitation, ni compteur de tâches faites.
@@ -268,6 +274,7 @@ test('la 4e tâche se coche aussi, la 5e prend sa place', async () => {
   await show();
   await tap('+ 3 choses cachées');
   await tick('Tâche 4');
+  await pause();
   expect(visible()).toEqual(['Tâche 1', 'Tâche 2', 'Tâche 3', 'Tâche 5']);
 });
 
@@ -276,34 +283,85 @@ test('base lente : la case reste cochée jusqu’à l’écriture, et un second 
   await show();
   const answer = silence();
   await tick('Tâche 2');
-  expect(box('Tâche 2')).toBeChecked();
-  expect(box('Tâche 3')).not.toBeChecked();
   await pause();
   await tick('Tâche 2');
   expect(box('Tâche 2')).toBeChecked();
+  expect(box('Tâche 3')).not.toBeChecked();
 
   await answer();
+  await pause();
   expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
   // Deux passages en base : la lecture, et une seule écriture.
+  await act(async () => new Promise((resolve) => setImmediate(resolve)));
   expect(mockOpen).toHaveBeenCalledTimes(2);
-
-  // La liste vient de bouger sous le doigt : un appui parti trop tôt ne coche pas la suivante.
-  await tick('Tâche 3');
-  expect(await status('Tâche 3')).toBe('open');
-  await pause();
-  await tick('Tâche 3');
-  expect(await status('Tâche 3')).toBe('done');
 });
 
-test('double appui : la tâche qui glisse sous le doigt n’est pas cochée', async () => {
+/** Deux appuis avant que React ait redessiné : le second part de la même case. */
+test('deux appuis dans le même instant n’écrivent qu’une fois', async () => {
+  await addMany(3);
+  await show();
+  const { onClick } = box('Tâche 2').props;
+  const event = { stopPropagation: () => {}, nativeEvent: {} };
+  await act(async () => [onClick(event), onClick(event)]);
+  expect(mockOpen).toHaveBeenCalledTimes(2);
+});
+
+test('double appui : la tâche cochée garde sa place, rien d’autre n’est coché', async () => {
   await addMany(4);
   await show();
   await tick('Tâche 2');
   await pass(SAME_TAP_MS - 1);
-  await tick('Tâche 3');
-  expect(await status('Tâche 3')).toBe('open');
-
+  // Déjà écrite, toujours là : le second appui tombe sur elle.
+  expect(await status('Tâche 2')).toBe('done');
+  expect(box('Tâche 2')).toBeChecked();
+  await tick('Tâche 2');
+  expect(mockOpen).toHaveBeenCalledTimes(2);
   await pass(1);
+  expect(visible()).toEqual(['Tâche 1', 'Tâche 3', 'Tâche 4']);
+});
+
+test.each(['rapide', 'muette'])(
+  'deux tâches cochées à 300 ms d’écart, base %s : les deux s’enregistrent, la liste bouge après',
+  async (base) => {
+    await addMany(5);
+    await show();
+    const answer = base === 'muette' ? silence() : async () => {};
+    await tick('Tâche 2');
+    await pass(300);
+    await tick('Tâche 3');
+    await pass(SAME_TAP_MS - 1);
+    expect(boxes()).toEqual(['Tâche 2', 'Tâche 3']);
+    for (const name of boxes()) expect(box(name)).toBeChecked();
+
+    await answer();
+    await pause();
+    expect([await status('Tâche 2'), await status('Tâche 3')]).toEqual(['done', 'done']);
+    expect(visible()).toEqual(['Tâche 1', 'Tâche 4', 'Tâche 5']);
+  },
+);
+
+test('la liste vient de bouger : une case arrivée sous le doigt attend, les autres non', async () => {
+  await addMany(4);
+  await show();
+  await tick('Tâche 3');
+  await pause();
+  // La 4 a remplacé la 3. La 2 n'a pas bougé.
+  await pass(SAME_TAP_MS - 1);
+  await tick('Tâche 4');
+  expect(await status('Tâche 4')).toBe('open');
+  await tick('Tâche 2');
+  expect(await status('Tâche 2')).toBe('done');
+  await pass(1);
+  await tick('Tâche 4');
+  expect(await status('Tâche 4')).toBe('done');
+});
+
+test('l’horloge du téléphone recule : les cases répondent toujours', async () => {
+  await addMany(4);
+  await show();
+  await tick('Tâche 2');
+  await pause();
+  jest.setSystemTime(new Date(2027, 0, 5, 8));
   await tick('Tâche 3');
   expect(await status('Tâche 3')).toBe('done');
 });
@@ -323,12 +381,74 @@ test('écriture refusée : la case se décoche, un texte le dit, la toucher rée
     ['Tâche non cochée', expect.objectContaining({ reason: 'refused' })],
   ]);
 
+  // Réessayer n'attend pas : la liste n'a pas bougé.
   await db.exec('DROP TRIGGER refus');
-  await pause();
   await tick('Tâche 2');
   expect(await status('Tâche 2')).toBe('done');
+  expect(screen.queryByText(NOT_SAVED)).toBeNull();
+  await pause();
+  expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
+});
+
+test.each(['retour sur l’écran', 'retour dans l’app', 'coche le lendemain'])(
+  'coche refusée, puis %s : le texte s’efface',
+  async (way) => {
+    await addMany(3);
+    await show();
+    await refuseWrites();
+    await tick('Tâche 2');
+    await db.exec('DROP TRIGGER refus');
+    await act(async () => appState('background'));
+    await pass(1000);
+    expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
+
+    if (way === 'retour dans l’app') await act(async () => appState('active'));
+    else if (way === 'retour sur l’écran') {
+      await tap('Inbox');
+      await tap('Aujourd’hui');
+    } else {
+      jest.setSystemTime(new Date(2027, 0, 6, 8));
+      await tick('Tâche 3');
+    }
+    expect(screen.queryByText(NOT_SAVED)).toBeNull();
+    expect(box('Tâche 2')).not.toBeChecked();
+  },
+);
+
+test('coche refusée, puis une autre tâche cochée le même jour : le texte reste', async () => {
+  await addMany(3);
+  await show();
+  await refuseWrites();
+  await tick('Tâche 2');
+  await db.exec('DROP TRIGGER refus');
+  await tick('Tâche 3');
+  expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
+});
+
+test('tâche disparue de la base : elle quitte l’écran, sans texte faux', async () => {
+  await addMany(3);
+  await show();
+  await db.getAll('DELETE FROM tasks WHERE id = ?', ['Tâche 2']);
+  await tick('Tâche 2');
+
   expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
   expect(screen.queryByText(NOT_SAVED)).toBeNull();
+  expect(announce).not.toHaveBeenCalled();
+  expect(log.mock.calls).toEqual([
+    ['Tâche non cochée', expect.objectContaining({ reason: 'missing' })],
+  ]);
+});
+
+test('tâche disparue et liste non relue : journalisé, la case se décoche, aucun texte faux', async () => {
+  await addMany(3);
+  await show();
+  await db.getAll('DELETE FROM tasks WHERE id = ?', ['Tâche 2']);
+  mockOpen.mockImplementationOnce(async () => db).mockRejectedValueOnce(new Error('disque'));
+  await tick('Tâche 2');
+
+  expect(box('Tâche 2')).not.toBeChecked();
+  expect(screen.queryByText(NOT_SAVED)).toBeNull();
+  expect(log.mock.calls.map(([text]) => text)).toEqual(['Tâche non cochée', 'Tâches non relues']);
 });
 
 // Une coche fait quatre appels : BEGIN, SELECT, UPDATE, COMMIT.
@@ -407,12 +527,93 @@ test('base muette : attente, puis le texte le dit, les onglets marchent, la rép
   await tap('Inbox');
   expect(title()).toBe('Inbox');
   await tap('Aujourd’hui');
-  await act(async () => appState('active'));
+  expect(screen.getByText(WAITING)).toBeOnTheScreen();
+
   await answer();
   expect(visible()).toEqual(named(1, 2));
-  // Aucune lecture de plus n'attendait dans la file, malgré les deux retours.
   await act(async () => new Promise((resolve) => setImmediate(resolve)));
-  expect(mockOpen).toHaveBeenCalledTimes(1);
+  expect(mockOpen).toHaveBeenCalledTimes(2);
+});
+
+/** Des lectures dont le test choisit l'issue, l'une après l'autre. */
+function heldReads() {
+  const reads: PromiseWithResolvers<void>[] = [];
+  useTasks.setState({
+    load: () => {
+      reads.push(Promise.withResolvers<void>());
+      return reads.at(-1)!.promise;
+    },
+  });
+  return {
+    count: () => reads.length,
+    accept: (i: number) =>
+      act(async () => {
+        useTasks.setState({ tasks: [taskRow('Tâche 1')], loaded: true });
+        reads[i]!.resolve();
+      }),
+    refuse: (i: number) => act(async () => reads[i]!.reject(new Error(`lecture ${i}`))),
+  };
+}
+
+test.each(['sur l’écran', 'dans l’app'])(
+  'attente longue, puis retour %s : une autre lecture part, jamais avant la limite',
+  async (where) => {
+    const reads = heldReads();
+    await show();
+    const back = async () => {
+      if (where === 'dans l’app') return act(async () => appState('active'));
+      await tap('Inbox');
+      await tap('Aujourd’hui');
+    };
+    await pass(SLOW_READ_MS - 1);
+    await back();
+    expect(reads.count()).toBe(1);
+    await pass(1);
+    await back();
+    expect(reads.count()).toBe(2);
+    expect(screen.getByText(WAITING)).toBeOnTheScreen();
+
+    // L'ancienne est refusée trop tard : journalisée, c'est la nouvelle qui décide.
+    await reads.refuse(0);
+    expect(log.mock.calls).toEqual([['Tâches non lues', new Error('lecture 0')]]);
+    expect(screen.getByText(WAITING)).toBeOnTheScreen();
+    await back();
+    expect(reads.count()).toBe(2);
+    await pass(SLOW_READ_MS);
+    expect(screen.getByText(SLOW)).toBeOnTheScreen();
+    await reads.accept(1);
+    expect(visible()).toEqual(['Tâche 1']);
+  },
+);
+
+test('Réessayer sur une base lente : l’attente remplace le refus, sans bouton', async () => {
+  const reads = heldReads();
+  await show();
+  await reads.refuse(0);
+  expect(screen.getByText(REFUSED)).toBeOnTheScreen();
+  await tap('Réessayer');
+  expect(screen.getByText(WAITING)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+  await reads.refuse(1);
+  expect(screen.getByText(REFUSED)).toBeOnTheScreen();
+});
+
+test('aller et venir n’accumule pas d’abonnés, quitter l’app n’en laisse aucun', async () => {
+  const { unmount } = await show();
+  for (let i = 0; i < 3; i++) {
+    expect(watching()).toBe(1);
+    await tap('Inbox');
+    expect(watching()).toBe(0);
+    await tap('Aujourd’hui');
+  }
+  await unmount();
+  expect(watching()).toBe(0);
+});
+
+test('« LA chose du moment » se lit sans épeler ses capitales', async () => {
+  await addMany(1);
+  await show();
+  expect(screen.getByLabelText('La chose du moment')).toHaveTextContent('LA chose du moment');
 });
 
 test('réponse avant la limite : le minuteur est annulé', async () => {

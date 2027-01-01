@@ -14,7 +14,7 @@ import type { Task } from '../stores/useTasks';
 
 const READING = {
   waiting: 'Ta liste arrive.',
-  slow: 'Ta liste prend son temps. Tu peux fermer l’app et la rouvrir.',
+  slow: 'Ta liste prend son temps. Tu peux revenir plus tard, elle s’affichera dès que possible.',
   refused: 'Ta liste n’a pas pu s’afficher. Rien n’a été effacé.',
 };
 const DAY = 'Une seule chose à la fois. Le reste attend sagement.';
@@ -32,7 +32,7 @@ const foldLabel = (hidden: number, opened: boolean) =>
 
 /** LA chose du moment, deux suivantes, le reste replié. Les défaillances : `useToday`. */
 export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {
-  const { now, reading, read, plan, opened, toggle, marks, check } = useToday();
+  const { now, reading, read, plan, opened, toggle, ticked, refused, check } = useToday();
   const title = formatDay(now);
 
   if (reading !== 'done')
@@ -50,8 +50,8 @@ export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {
       <Carte>
         {tasks.map(({ id, title: label }) => (
           <View key={id}>
-            <Case label={label} checked={marks[id] === 'saving'} onChange={() => void check(id)} />
-            {marks[id] === 'refused' && <NonEnregistree />}
+            <Case label={label} checked={ticked(id)} onChange={() => void check(id)} />
+            {refused(id) && <NonEnregistree />}
           </View>
         ))}
       </Carte>
