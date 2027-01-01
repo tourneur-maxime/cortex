@@ -6,7 +6,7 @@ import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { ChampTexte } from '../components/ChampTexte';
 import { Page } from '../components/Page';
-import { type Notice, useDraft } from '../lib/capture';
+import { isBlank, type Notice, useDraft } from '../lib/capture';
 import { useReading } from '../lib/useReading';
 import { useCaptures } from '../stores/useCaptures';
 
@@ -16,8 +16,8 @@ const HINT = 'Une idée par ligne';
 const SAVE = 'Je pose ça ici';
 const NOTICE: Record<Notice, string> = {
   saved: 'C’est capturé ✓',
-  slow: 'L’enregistrement prend son temps. Ton texte reste dans le champ.',
-  refused: 'Ton texte n’a pas pu s’enregistrer. Il est toujours dans le champ.',
+  slow: 'L’enregistrement prend son temps. Voici ton texte en attendant.',
+  refused: 'Ton texte n’a pas pu s’enregistrer. Il est revenu dans le champ.',
 };
 const READING = {
   waiting: 'Ta liste arrive.',
@@ -40,7 +40,7 @@ export function Inbox() {
 }
 
 function Saisie() {
-  const { text, saving, notice, write, save } = useDraft();
+  const { text, sent, notice, write, save } = useDraft();
   return (
     <>
       <ChampTexte label={FIELD} placeholder={HINT} value={text} onChange={write} />
@@ -49,11 +49,18 @@ function Saisie() {
         <BoutonDoux
           variant="primary"
           label={SAVE}
-          disabled={saving || !text.trim()}
+          disabled={sent !== null || isBlank(text)}
           onPress={() => void save()}
         />
       </View>
       {notice && <Avis key={notice} text={NOTICE[notice]} />}
+      {notice === 'slow' && (
+        <Carte variant="dotted">
+          <Text selectable style={styles.onCard}>
+            {sent}
+          </Text>
+        </Carte>
+      )}
     </>
   );
 }

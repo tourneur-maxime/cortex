@@ -54,10 +54,10 @@ test.each([
   expect(screen.getAllByRole('header')).toHaveLength(headings);
 });
 
-test('aucun test ne peut joindre le réseau (jest.setup.ts)', () => {
-  expect(() => fetch('http://localhost')).toThrow('Réseau coupé');
-  expect(() => new Socket().connect(80)).toThrow('Réseau coupé');
-  expect(() => get('http://localhost')).toThrow('Réseau coupé');
+test('dans les tests, fetch et les connexions TCP échouent (jest.setup.ts)', () => {
+  expect(() => fetch('http://localhost')).toThrow('Connexion coupée');
+  expect(() => new Socket().connect(80)).toThrow('Connexion coupée');
+  expect(() => get('http://localhost')).toThrow('Connexion coupée');
   expect(typeof XMLHttpRequest).toBe('undefined');
 });
 

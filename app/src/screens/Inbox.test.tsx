@@ -10,7 +10,7 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 import type { Database } from '../db/database';
 import { cutAfter, openMigrated } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
-import { useDraft } from '../lib/capture';
+import { SLOW_SAVE_MS, useDraft } from '../lib/capture';
 import { SLOW_MS } from '../lib/useReading';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
@@ -37,8 +37,8 @@ const FIELD = 'Ce que tu as en tête';
 const HINT = 'Une idée par ligne';
 const SAVE = 'Je pose ça ici';
 const SAVED = 'C’est capturé ✓';
-const SAVING_SLOWLY = 'L’enregistrement prend son temps. Ton texte reste dans le champ.';
-const NOT_SAVED = 'Ton texte n’a pas pu s’enregistrer. Il est toujours dans le champ.';
+const SAVING_SLOWLY = 'L’enregistrement prend son temps. Voici ton texte en attendant.';
+const NOT_SAVED = 'Ton texte n’a pas pu s’enregistrer. Il est revenu dans le champ.';
 const WAITING = 'Ta liste arrive.';
 const SLOW =
   'Ta liste prend son temps. Tu peux revenir plus tard, elle s’affichera dès que possible.';
@@ -94,7 +94,7 @@ afterEach(async () => {
   expect(unhandled).not.toHaveBeenCalled();
   process.off('unhandledRejection', unhandled);
   unhandled.mockClear();
-  // Hors ligne : rien, dans aucun test de ce fichier, n'a tenté de joindre le réseau.
+  // Hors ligne : aucun test de ce fichier n'a tenté `fetch` ni une connexion TCP.
   for (const way of network) expect(way).not.toHaveBeenCalled();
   jest.useRealTimers();
   jest.restoreAllMocks();
@@ -195,17 +195,22 @@ test.each([
   // Deux passages en base : la lecture, et une seule écriture pour tout le texte.
   expect(mockOpen).toHaveBeenCalledTimes(2);
   expect(await db.getAll('SELECT * FROM tasks')).toEqual([]);
+  // Ni refus, ni avertissement de React sur deux lignes identiques.
+  expect(log).not.toHaveBeenCalled();
 });
 
-test.each(['', '  \n\t\n '])('rien à noter (%j) : bouton au repos, rien en base', async (text) => {
-  await show();
-  await type(text);
-  expect(button()).toBeDisabled();
-  await tap(SAVE);
-  await act(async () => useDraft.getState().save());
-  expect(mockOpen).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText(SAVED)).toBeNull();
-});
+test.each(['', '  \n\t\n ', '\u200b\n\u2060'])(
+  'rien à noter (%j) : bouton au repos, rien en base',
+  async (text) => {
+    await show();
+    await type(text);
+    expect(button()).toBeDisabled();
+    await tap(SAVE);
+    await act(async () => useDraft.getState().save());
+    expect(mockOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(SAVED)).toBeNull();
+  },
+);
 
 test('plusieurs envois, puis l’app relancée : tout est là, le plus récent en haut', async () => {
   const view = await show();
@@ -217,7 +222,7 @@ test('plusieurs envois, puis l’app relancée : tout est là, le plus récent e
   expect(screen.queryByText(SAVED)).toBeNull();
 });
 
-test('écriture refusée : le texte reste dans le champ, et le même bouton réessaie', async () => {
+test('écriture refusée : le texte revient dans le champ, et le même bouton réessaie', async () => {
   await show();
   await refuseWrites();
   const text = '  du pain\n\nrappeler maman ';
@@ -280,58 +285,72 @@ test('deux appuis dans le même instant, puis un troisième : une seule capture'
   expect(mockOpen).toHaveBeenCalledTimes(2);
 });
 
-test('base muette : le texte reste, le message le dit après 5 s, un autre appui n’ajoute rien', async () => {
+test('base muette : après 1 s, le message le dit et montre le texte, un autre appui n’ajoute rien', async () => {
   await show();
   const answer = silence();
-  await note('du pain');
-  await pass(SLOW_MS - 1);
-  expect(field()).toHaveDisplayValue('du pain');
+  await note('du pain\nmaman');
+  // Le champ est libre tout de suite, et reste modifiable : le clavier ne se ferme pas.
+  expect(field()).toHaveDisplayValue('');
+  expect(field().props.editable).toBe(true);
+  await pass(SLOW_SAVE_MS - 1);
   expect(screen.queryByText(SAVING_SLOWLY)).toBeNull();
   await pass(1);
   expect(screen.getByText(SAVING_SLOWLY)).toBeOnTheScreen();
+  expect(screen.getByText('du pain\nmaman')).toBeOnTheScreen();
+
+  await type('du lait');
+  expect(screen.getByText('du pain\nmaman')).toBeOnTheScreen();
   expect(button()).toBeDisabled();
   await tap(SAVE);
+  await act(async () => useDraft.getState().save());
 
   await answer();
-  expect(await inBase()).toEqual(['du pain']);
-  expect(field()).toHaveDisplayValue('');
+  expect(await inBase()).toEqual(['du pain', 'maman']);
   expect(screen.getByText(SAVED)).toBeOnTheScreen();
+  expect(screen.queryByText('du pain\nmaman')).toBeNull();
   expect(mockOpen).toHaveBeenCalledTimes(2);
-  await pass(SLOW_MS);
-  expect(screen.queryByText(SAVING_SLOWLY)).toBeNull();
+
+  // Le second texte attendait dans le champ, entier.
+  expect(button()).toBeEnabled();
+  await tap(SAVE);
+  expect(await inBase()).toEqual(['du pain', 'maman', 'du lait']);
 });
 
-test.each([
-  ['la suite', 'du pain\nrappeler maman', 'rappeler maman'],
-  ['le début modifié', 'du bon pain', 'du bon pain'],
-  ['rien', 'du pain', ''],
-])('saisie pendant l’écriture, %s : rien de tapé ne disparaît', async (_name, typed, left) => {
-  await show();
-  const answer = silence();
-  await note('du pain');
-  await type(typed);
-  expect(field()).toHaveDisplayValue(typed);
-  await answer();
-  expect(await inBase()).toEqual(['du pain']);
-  expect(field()).toHaveDisplayValue(left);
-});
-
-test.each([
-  ['vidé', '', 'du pain'],
-  ['complété', 'du pain\nmaman', 'du pain\nmaman'],
-])(
-  'champ %s pendant une écriture ensuite refusée : le texte est là',
-  async (_name, typed, left) => {
+test.each(['an', 'rappeler maman', 'rappeler mam', ''])(
+  'saisie pendant l’écriture, %j : la capture est le texte vu à l’appui, la saisie reste entière',
+  async (typed) => {
     await show();
-    await refuseWrites();
     const answer = silence();
-    await note('du pain');
+    await note('rappeler mam');
     await type(typed);
     await answer();
-    expect(field()).toHaveDisplayValue(left);
-    expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
+    expect(await inBase()).toEqual(['rappeler mam']);
+    expect(field()).toHaveDisplayValue(typed);
   },
 );
+
+test.each([
+  ['laissé vide', '', 'du pain\nmaman'],
+  ['rempli d’espaces', ' \n ', 'du pain\nmaman'],
+  ['rempli d’autre chose', 'le garage', 'du pain\nmaman\nle garage'],
+  ['avec une seule des lignes', 'maman', 'du pain\nmaman'],
+  ['avec le texte et une suite', 'du pain\nmaman\nle garage', 'du pain\nmaman\nle garage'],
+  ['avec une ligne avant le texte', 'le garage\ndu pain\nmaman', 'le garage\ndu pain\nmaman'],
+])('champ %s pendant une écriture ensuite refusée : rien ne manque', async (_name, typed, left) => {
+  await show();
+  await refuseWrites();
+  const answer = silence();
+  await note('du pain\nmaman');
+  await type(typed);
+  await answer();
+  expect(await inBase()).toEqual([]);
+  expect(field()).toHaveDisplayValue(left);
+  expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
+
+  await db.exec('DROP TRIGGER refus');
+  await tap(SAVE);
+  expect(await inBase()).toEqual(left.split('\n'));
+});
 
 test('texte en cours : gardé d’un onglet à l’autre et si l’écran est remonté, pas si l’app s’arrête', async () => {
   const view = await show();
@@ -366,7 +385,7 @@ test('écran quitté pendant l’écriture : elle va au bout, la confirmation at
 test('la confirmation reste, sans message de lenteur après coup, et s’efface dès que la saisie reprend', async () => {
   await show();
   await note('du pain');
-  await pass(SLOW_MS);
+  await pass(SLOW_SAVE_MS);
   expect(screen.getByText(SAVED)).toBeOnTheScreen();
   await type('m');
   expect(screen.queryByText(SAVED)).toBeNull();
@@ -390,6 +409,16 @@ test('500 lignes : toutes en base, affichées par lots', async () => {
   expect(shown()[0]).toBe('ligne 499');
   await tap('Voir la suite');
   expect(shown()).toHaveLength(2 * BATCH);
+});
+
+test('plus de deux lots, puis l’app relancée : toutes se relisent', async () => {
+  const view = await show();
+  const lines = Array.from({ length: 2 * BATCH + 1 }, (_, i) => `ligne ${i}`);
+  await note(lines.join('\n'));
+  await relaunch(view);
+  await tap('Voir la suite');
+  await tap('Voir la suite');
+  expect(listed()).toEqual([...lines].reverse());
 });
 
 test('un lot exact s’affiche sans « Voir la suite »', async () => {
@@ -489,7 +518,7 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   check(EMPTY);
   const late = silence();
   await note('du pain');
-  await pass(SLOW_MS);
+  await pass(SLOW_SAVE_MS);
   check(SAVING_SLOWLY);
   await late();
   check(SAVED);
