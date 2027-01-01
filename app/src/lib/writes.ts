@@ -37,6 +37,9 @@ export const useWrites = create<Writes>()(() => ({ marks: {}, from: {} }));
 const put = (key: string, mark?: Mark) =>
   useWrites.setState(({ marks }) => ({ marks: { ...marks, [key]: mark } }));
 
+/** La ligne que `key` désigne n'est plus en base, appris par l'écriture d'une autre clé. */
+export const lost = (key: string) => put(key, 'missing');
+
 /** La base n'a pas encore répondu. */
 export const isWriting = (mark?: Mark) => mark === 'saving' || mark === 'slow';
 

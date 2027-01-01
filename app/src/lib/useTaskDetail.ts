@@ -1,6 +1,6 @@
 /**
- * Ce qui fait vivre le détail d'une tâche : la lire, changer son statut, ajouter et cocher ses étapes, la
- * supprimer.
+ * Ce qui fait vivre le détail d'une tâche : la lire, changer son statut, ajouter, cocher, déplacer et retirer
+ * ses étapes, la supprimer.
  *
  * La lecture, et ses points de défaillance : `useReading`. L'écran lit lui-même : rouvert au lancement,
  * l'onglet dessous n'a pas le focus et n'a rien lu. « Plus ici » n'est dit qu'après une lecture réussie ou
@@ -10,7 +10,7 @@
  * - Statut refusé : dit jusqu'à ce qu'il ait été vu. Si la tâche ou ses étapes ont changé depuis l'appui, par
  *   une écriture passée devant ou faite ensuite, `moved` : le texte ne dit plus que rien n'a bougé.
  * - Suppression refusée : la tâche, ses étapes et sa capture sont intactes, la confirmation reste ouverte.
- *   Elle compte les étapes affichées : un ajout en cours la fait attendre.
+ *   Elle compte les étapes affichées : un ajout ou un retrait en cours la fait attendre.
  * - Étapes ajoutées : `draft.ts`, un brouillon par tâche. Tâche disparue : dit comme un refus, puis l'écran est
  *   neutre une fois le store relu, et le texte reste en mémoire, hors d'atteinte. Supprimée, même l'écran
  *   quitté : le texte part avec elle, une fois la suppression validée. Refusée, il reste dans le champ.
@@ -19,8 +19,21 @@
  *   sous la case : ils pousseraient les suivantes sous le doigt (QUESTIONS.md 39). Cochée pendant une
  *   suppression : la coche attend derrière, et part avec la tâche.
  * - Étape disparue : elle quitte la liste, sans texte, puis le store est relu. Relecture refusée : journalisée.
- * - Écriture lente : tous les boutons attendent, sauf « Revenir ». Partie, l'écriture ne s'annule pas :
- *   « Je la garde » ne le promet donc pas.
+ * - Étape déplacée ou retirée : une seule clé (`change`) pour les deux, donc jamais deux à la fois, et un
+ *   seul refus affiché, celui du dernier essai. La liste ne change qu'après COMMIT.
+ *   - Refus : ordre et étapes intacts, dit sous les boutons, qui ne bougent pas. Le même bouton réessaie ; la
+ *     confirmation d'un retrait reste ouverte.
+ *   - Lente ou muette : dit une seule fois, même si une coche tarde aussi. Choisir une étape et sortir du mode
+ *     restent possibles : ils n'écrivent rien. L'écriture va au bout, son texte s'affiche hors du mode aussi.
+ *   - Écran quitté : elle va au bout, un refus attend le retour. Le mode, le choix et la confirmation, non.
+ *   - Une seule question à la fois : celle de la tâche ferme celle de l'étape, et l'inverse. Les deux ont le
+ *     même « Je la garde ».
+ *   - Étape disparue : comme une coche. L'étape choisie n'est plus là : rien n'est choisi.
+ *   - Second appui sur « Monter » : ignoré pendant l'écriture, et `SAME_TAP_MS` après une réponse lente ou un
+ *     refus ; sinon, il monte la même étape d'un cran de plus, exprès. Au bout de la liste, le bouton est inactif : rien n'est écrit.
+ *   - Coche en cours : elle passe devant dans la file. App arrêtée : tout ou rien (`db/queries/steps.ts`).
+ * - Écriture lente : tous les boutons qui écrivent attendent, « Revenir » marche. Partie, l'écriture ne
+ *   s'annule pas : « Je la garde » ne le promet donc pas.
  * - Suppression réussie : retour à l'écran d'avant si celui-ci est encore là. S'il a été quitté, rien ne
  *   bouge ; s'il a été rouvert, il devient neutre.
  * - L'écran passe à une autre tâche sans se fermer : `TaskDetail` le remonte, la confirmation ne suit pas.
@@ -38,13 +51,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 
-import { type Step, type TaskStatus, useTasks } from '../stores/useTasks';
+import { type Step, type StepDirection, type TaskStatus, useTasks } from '../stores/useTasks';
 import { createDraft } from './draft';
 import { useReading } from './useReading';
 import { tooSoon } from './useToday';
-import { found, isWriting, leave, type Mark, type Outcome, useWrites, write } from './writes';
+import { found, isWriting, leave, lost, type Mark, type Outcome, useWrites, write } from './writes';
 
 const NO_STEPS: Step[] = [];
+/** Le mode « Changer les étapes » : l'étape choisie, et si son retrait attend une réponse. */
+type Changing = { step?: string; asking?: boolean };
 /** `saving` n'affiche rien : il ne déplace rien. */
 const shown = (mark?: Mark) => (mark === 'saving' ? undefined : mark);
 
@@ -66,11 +81,21 @@ export function useTaskDetail(id: string) {
   const [draft] = useState(() => stepsDraft(id));
   const notice = useStore(draft, (state) => state.notice);
   const adding = useStore(draft, ({ sent }) => sent !== null);
-  const keys = { status: `${scope}status`, adding: `${scope}adding`, removal: `${scope}removal` };
+  const keys = {
+    status: `${scope}status`,
+    adding: `${scope}adding`,
+    removal: `${scope}removal`,
+    change: `${scope}change`,
+    // Sans écriture à eux : leur place seulement.
+    mode: `${scope}mode`,
+    taking: `${scope}taking`,
+  };
   const stepKey = (step: string) => `${scope}steps/${step}`;
   const { marks, from } = useWrites();
   const status = marks[keys.status];
   const removal = marks[keys.removal];
+  const change = marks[keys.change];
+  const [changed, target] = from[keys.change]?.split('/') ?? [];
   // Toute la tâche et ce qui se voit de ses étapes : ce qui est relu à l'identique n'a pas bougé.
   const now = JSON.stringify([stored, storedSteps.map((one) => [one.id, one.title, one.status])]);
   const moved = from[keys.status] !== now;
@@ -82,6 +107,11 @@ export function useTaskDetail(id: string) {
     return [{ id: step.id, title: step.title, checked: seen, mark }];
   });
   const [confirming, setConfirming] = useState(false);
+  const [changing, setChanging] = useState<Changing | null>(null);
+  const inMode = changing !== null && steps.length > 0;
+  const rank = steps.findIndex((step) => step.id === changing?.step);
+  const chosen = steps[rank];
+  const asking = chosen !== undefined && changing?.asking === true;
   const { reading, read } = useReading({
     store: useTasks,
     failure: 'Tâche non lue',
@@ -94,20 +124,29 @@ export function useTaskDetail(id: string) {
   const task = status === 'missing' ? undefined : stored;
   const state = reading === 'done' ? (task?.status ?? ('gone' as const)) : reading;
 
-  const ticking = steps.some(({ mark }) => mark === 'slow');
+  const slow = change === 'slow' || steps.some(({ mark }) => mark === 'slow');
   const unticked = steps.filter(({ mark }) => mark === 'refused');
+  // L'étape n'est plus là : « Elle est toujours là » serait faux.
+  const there = steps.some((step) => step.id === target);
+  const unchanged = change === 'refused' && there ? changed : undefined;
 
   // Ce qui place chaque contrôle : ce qui s'affiche au-dessus de lui, et ce que dit sa propre écriture.
   const top = [state, shown(status)];
-  const list = [...top, steps.length, ticking, ...unticked.map((step) => step.id)];
+  const rows = [...top, inMode, steps.length];
+  const tools = [...rows, asking, shown(change)];
+  const list = [...tools, slow, ...unticked.map((step) => step.id)];
   const places: Record<string, string> = {
     [keys.status]: top.join(),
+    [keys.mode]: [...top, inMode, steps.length > 0].join(),
+    // Sans l'étape choisie ni son rang : le second appui compte, et rien n'a bougé sous le doigt.
+    [keys.change]: [...rows, shown(change)].join(),
+    [keys.taking]: tools.join(),
     // Un succès ajoute des étapes, ce qui le place déjà. Taper efface le texte dessous, sans le déplacer.
     [keys.adding]: [...list, notice === 'refused'].join(),
     [keys.removal]: [...list, notice, confirming, shown(removal)].join(),
   };
-  steps.forEach((step, rank) => {
-    places[stepKey(step.id)] = [...top, rank, shown(step.mark)].join();
+  steps.forEach((step, at) => {
+    places[stepKey(step.id)] = [...top, inMode, at, shown(step.mark)].join();
   });
   const placed = useRef<Record<string, string>>({});
   const movedAt = useRef<Record<string, number>>({});
@@ -128,29 +167,52 @@ export function useTaskDetail(id: string) {
     }
   };
 
+  const changeStep = async (
+    what: 'order' | 'taking',
+    step: string,
+    action: () => Promise<unknown>,
+  ) => {
+    const outcome = await write(keys.change, action, `${what}/${step}`);
+    // Sur sa propre clé : le changement suivant reprend celle-ci, l'étape reviendrait.
+    if (outcome === 'missing') lost(stepKey(step));
+    await settle(outcome);
+  };
+
   return {
     state,
     read,
     task,
     steps,
-    /** Une coche tarde ; les étapes dont la coche est refusée. */
-    ticking,
+    /** Une coche, un déplacement ou un retrait tarde ; les étapes dont la coche est refusée. */
+    slow,
     unticked,
+    /** Ce qui est refusé : `order` ou `taking`. */
+    unchanged,
+    changing: inMode,
+    chosen: chosen?.id,
+    asking,
+    first: rank <= 0,
+    last: rank < 0 || rank === steps.length - 1,
     draft,
     status,
     moved,
     removal,
-    busy: isWriting(status) || isWriting(removal) || adding,
+    busy: isWriting(status) || isWriting(removal) || isWriting(change) || adding,
     confirming,
     confirm: (open: boolean) => {
-      if (!sameTap(keys.removal)) setConfirming(open);
+      if (sameTap(keys.removal)) return;
+      setConfirming(open);
+      setChanging(changing && { step: changing.step });
     },
     setStatus: async (next: TaskStatus) => {
       if (sameTap(keys.status)) return;
       await settle(await write(keys.status, () => useTasks.getState().setStatus(id, next), now));
     },
     addSteps: async () => {
-      if (!sameTap(keys.adding)) await settle(await draft.getState().save());
+      if (sameTap(keys.adding)) return;
+      // La dernière étape retirée a fermé le mode : en ajouter ne le rouvre pas.
+      if (steps.length === 0) setChanging(null);
+      await settle(await draft.getState().save());
     },
     check: async (step: string, done: boolean) => {
       if (sameTap(stepKey(step))) return;
@@ -158,6 +220,25 @@ export function useTaskDetail(id: string) {
       const [next, seen] = done ? (['done', 'open'] as const) : (['open', 'done'] as const);
       const { setStepStatus } = useTasks.getState();
       await settle(await write(stepKey(step), () => setStepStatus(step, next), seen));
+    },
+    change: (open: boolean) => {
+      if (!sameTap(keys.mode)) setChanging(open ? {} : null);
+    },
+    choose: (step: string) => setChanging({ step }),
+    move: async (direction: StepDirection) => {
+      if (!chosen || sameTap(keys.change)) return;
+      await changeStep('order', chosen.id, () =>
+        useTasks.getState().moveStep(chosen.id, direction),
+      );
+    },
+    ask: (open: boolean) => {
+      if (sameTap(keys.taking)) return;
+      setChanging({ step: chosen?.id, asking: open });
+      setConfirming(false);
+    },
+    take: async () => {
+      if (!chosen || sameTap(keys.taking)) return;
+      await changeStep('taking', chosen.id, () => useTasks.getState().removeStep(chosen.id));
     },
     /** Vrai si la tâche vient d'être supprimée. */
     remove: async () => {
