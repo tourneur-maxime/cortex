@@ -501,7 +501,7 @@ Cas concret : tu lances le chrono sur « Ranger le bureau », tu fermes l'app, t
 - Plafonner (par exemple à quelques heures) : un oubli ne gonfle pas la durée au-delà du plafond, mais une vraie longue séance est coupée.
 - Te demander à l'arrêt combien compter : la durée est la tienne, au prix d'une question de plus.
 
-À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire. « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi.
+À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire. « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi. « Ne pas le compter » ne vaut que pour le dernier arrêt, tant que l'app n'a pas été fermée : ensuite, le temps reste compté.
 
 Défaut : tout garder, avec « Ne pas le compter ».
 

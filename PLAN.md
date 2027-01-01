@@ -94,7 +94,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - Unité mesurée : la tâche, pas l'étape (B3e).
 - Lancer un chrono pendant qu'un autre tourne arrête l'autre.
 - Horloge du téléphone reculée : rien n'est compté, et le texte le dit. Horloge avancée : indétectable par l'app, d'où le bouton « Ne pas le compter » (`QUESTIONS.md` 37).
-- « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Sans effet si cette durée a changé depuis. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
+- « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Sans effet si cette durée a changé depuis, et perdu si l'app s'arrête : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
 - L'heure retenue est celle de l'appui, pas celle où la base répond. `actual_min` garde le temps exact, seul l'affichage arrondit (42). Durée prévue : de 1 minute à un jour (43).
 
 ### Retour arrière d'une coche (`QUESTIONS.md` 25)
