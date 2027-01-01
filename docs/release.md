@@ -5,7 +5,8 @@ Un tag `v*` lance `.github/workflows/release-apk.yml` : l'APK est construit, sig
 1. Mets `expo.version` et `expo.android.versionCode` à jour dans `app/app.json`, par une PR.
 2. Sur `main` à jour : `git tag v0.1.0`, puis `git push origin v0.1.0`.
 3. Sur GitHub, connecté : Actions, « APK signé », le run du tag (environ 15 minutes). L'APK est en bas de la page, son empreinte dans le résumé. Il expire au bout de 90 jours.
-4. Vérifie le fichier : `shasum -a 256 cortex-v0.1.0.apk` donne le « SHA-256 de l'APK » du résumé. Sur le téléphone, ouvre-le depuis le navigateur : Android demande d'autoriser ce navigateur à installer des apps.
+4. Vérifie le fichier : `shasum -a 256 cortex-v0.1.0.apk` donne le « SHA-256 de l'APK » du résumé.
+5. Pour l'installer, il faut un téléphone Android : ouvre le fichier depuis son navigateur, Android demande d'autoriser ce navigateur à installer des apps. Aucun APK de Cortex n'a encore été installé, et le propriétaire n'a pas d'Android (`QUESTIONS.md` 20).
 
 `versionCode` vaut majeur × 1 000 000 + mineur × 1 000 + correctif + 1 : `0.0.0` donne `1`, `0.0.1` donne `2`, `0.1.0` donne `1001`. Il monte à chaque version, ce qu'Android exige pour une mise à jour. Le run refuse toute autre valeur, et toute version qui dépasserait 2 100 000 000, le maximum de Google Play.
 

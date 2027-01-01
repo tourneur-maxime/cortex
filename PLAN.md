@@ -25,40 +25,43 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2026-12-31** : les PR 1 à 15 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Avant la PR de clôture de la phase, `main` est à `398691a`, CI verte : 291 tests de l'app et 24 tests des scripts (0 sauté en CI, 4 sautés en local sans JDK). A1 à A5, les tickets de la Phase 0, sont fusionnés. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 16 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). `main` est à `9e01603` après la PR 16, qui clôt la phase. La branche `chore/restes-phase-0` traite les restes confiés aux agents : 292 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). A1 à A5, les tickets de la Phase 0, sont fusionnés. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
-**A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel. A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
+**A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel, et le propriétaire n'a pas de téléphone Android (2027-01-01, journal). Une autre voie d'essai est à trouver (`QUESTIONS.md` 20). A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
-**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Carte, Case, Pilule, Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; seuls `BoutonDoux`, `Page` et les tokens y sont (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans actuels sont provisoires. Installer l'APK prouve le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
+**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Carte, Case, Pilule, Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; seuls `BoutonDoux`, `Page` et les tokens y sont (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans actuels sont provisoires. Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
 ### Avant le premier APK distribué
 
 À l'agent :
 
-- `npm audit` (`QUESTIONS.md` 12) : 29 paquets signalés par `npm ci` (28 ou 29 à `npm audit`), 7 avec `--omit=dev`.
-- `expo-system-ui`, que le prebuild réclame pour appliquer `userInterfaceStyle` sur Android. Effet probable, non observé : `App.tsx` (ligne 18) utilise `style="auto"` et le thème Android du gabarit d'Expo suit le mode du téléphone ; en mode sombre, les icônes de la barre d'état seraient claires sur fond clair. À contrôler sur un appareil.
-- Mesurer le temps de lecture au démarrage sur un téléphone. L'app attend une seconde au plus avant de s'ouvrir sur Aujourd'hui (`LOAD_LIMIT_MS`, `app/src/navigation/position.ts`), et cette seconde couvre aussi l'ouverture de la base et ses migrations.
+- Fait le 2027-01-01, `npm audit` (`QUESTIONS.md` 12) : rien ne se corrige sans revenir à d'anciennes versions ou en forcer que leurs paquets n'ont pas prévues. Les chiffres ne bougent pas : 28 ou 29 paquets signalés, 7 avec `--omit=dev`. Aucune des failles n'est dans le code de l'app. À relancer à chaque montée de version d'Expo, et juste avant le premier APK distribué.
+- Fait le 2027-01-01, `expo-system-ui` installé : l'avertissement du prebuild a disparu et le projet Android généré porte le réglage « clair ». Le thème du gabarit reste `DayNight` : c'est ce paquet qui le force en clair au démarrage de l'écran. La barre d'état garde des icônes sombres, même si le téléphone est en mode sombre (prouvé par un test). À voir sur un appareil : le résultat à l'écran, et la couleur de l'écran de lancement, affiché avant ce réglage.
+- Ouvert, faute d'appareil (`QUESTIONS.md` 20) : mesurer le temps de lecture au démarrage sur un téléphone. L'app attend une seconde au plus avant de s'ouvrir sur Aujourd'hui (`LOAD_LIMIT_MS`, `app/src/navigation/position.ts`), et cette seconde couvre aussi l'ouverture de la base et ses migrations.
 
 Au propriétaire (mode d'emploi : `docs/release.md`) :
 
-- Installer l'APK du dernier tag d'essai sur son téléphone : c'est le critère « installable ». Vérifier que l'app démarre sans la permission `INTERNET`, retirée.
 - Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets, puis pousser un tag d'essai neuf. Le chemin « vraie clé » n'a jamais tourné.
 - Trancher `QUESTIONS.md` 4 et 7. La migration 001 ne se corrige plus ensuite.
 
+Sans porteur, tant que `QUESTIONS.md` 20 est ouverte : installer l'APK d'un tag d'essai sur un téléphone Android. C'est le critère « installable » d'A5. L'essai dira aussi si l'app démarre sans la permission `INTERNET`, retirée.
+
+### Ce qui reste, par ticket
+
 Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la barre d'onglets évitent l'encoche et la barre système (prouvé par les tests, pas vu sur un téléphone), et la démo n'est plus dans l'export Android de production (vérifié par recherche de ses textes, et le lint refuse de l'y remettre par un import).
 
-Ce qui reste, par ticket :
-
-- A5 (premier APK) : essai sur un téléphone, écoute avec TalkBack et VoiceOver, et les modules natifs compilés dans l'APK d'essai mais jamais exécutés. `react-native-screens` et `react-native-safe-area-context` s'essaient avec cet APK ; `react-native-svg` ne le peut qu'avec un écran qui dessine l'anneau (`QUESTIONS.md` 16). Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages. Le reste : « Avant le premier APK distribué ».
+- A5 (premier APK) : essai sur un téléphone (`QUESTIONS.md` 20), écoute avec TalkBack et VoiceOver, et les modules natifs compilés dans l'APK d'essai mais jamais exécutés. `react-native-screens` et `react-native-safe-area-context` s'essaient avec cet APK ; `react-native-svg` ne le peut qu'avec un écran qui dessine l'anneau (`QUESTIONS.md` 16). Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages. Le reste : « Avant le premier APK distribué ».
 - B1, B2, B3, B6 : remplacer le contenu provisoire des quatre écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
 - B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 169). Laissés tels quels : ils deviendront exacts avec B6.
 - D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
 
-Limites connues de la garde de style du lint (critère « aucun style ad hoc » d'A3). Elle laisse passer au moins ceci, que la revue de PR doit voir :
+### Limites de la garde de style du lint
+
+Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, que la revue de PR doit voir :
 
 - une couleur en `#` ou par son nom dans `boxShadow` ;
 - une valeur négative ou calculée, un pourcentage, une clé entre guillemets ;
@@ -78,12 +81,12 @@ Limites connues de la garde de style du lint (critère « aucun style ad hoc » 
 
 ### Résidus hors dépôt
 
-Inventaire du 2026-12-31, rien n'a été supprimé :
+Inventaire du 2027-01-01, rien n'a été supprimé :
 
-- 14 branches distantes de PR fusionnées ou fermées, conservées ;
-- tags d'essai `v0.0.0-test.1` à `.3` (le prochain : `.4`) ;
+- 15 branches distantes de PR fusionnées ou fermées, conservées ;
+- tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`) ;
 - 15 caches Actions, environ 4,5 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
-- 3 APK de debug en artefacts.
+- un APK de debug en artefact par tag d'essai, gardé 90 jours.
 
 ### Journal
 
@@ -101,7 +104,9 @@ Inventaire du 2026-12-31, rien n'a été supprimé :
 - 2026-12-31 : A4b fusionné (PR 13), `main` à `36d4f4e`, 291 tests. Pas encore vu sur un téléphone.
 - 2026-12-31 : A5 fusionné (PR 15, qui remplace la PR 14), `main` à `398691a`, 291 tests de l'app et 24 tests des scripts. Pas encore installé sur un téléphone.
 - 2026-12-31 : identifiant Android définitif. Mots du propriétaire : « A5 utilisera io.github.tourneurmaxime.cortex comme identifiant définitif ». Posé dans `app/app.json`. En changer après une distribution donnerait une autre app, sans les données de la première.
-- La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. Essai prévu avec le premier APK (A5), ou avant par le propriétaire.
+- 2026-12-31 : PR 16 fusionnée (clôture de la Phase 0), `main` à `9e01603`.
+- 2027-01-01 : mots du propriétaire : « Je n'ai pas d'android, continue d'avancer ». Il ne peut donc pas installer l'APK. Le critère « installable » d'A5 et l'essai sur appareil réel d'`AGENTS.md` (7) restent non prouvés, et le travail continue sans eux (`QUESTIONS.md` 20).
+- La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. L'essai dépend de `QUESTIONS.md` 20.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
 - 2026-12-30 : dépôt GitHub fourni par le propriétaire (« Voici le repo: https://github.com/tourneur-maxime/cortex ») ; la question 2 est close.

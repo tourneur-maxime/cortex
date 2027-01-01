@@ -101,7 +101,7 @@ Cas concret : tu vois mal de près et tu as réglé ton téléphone sur des cara
 - Arrêter ce texte à 125 % : l'anneau garde sa taille et reste net. Le temps restant est plus petit que le reste de tes textes.
 - Agrandir l'anneau avec le texte : le temps restant suit ton réglage. L'anneau prend plus de place et pousse le reste de l'écran vers le bas.
 
-Défaut : texte arrêté à 125 %. À regarder sur ton téléphone, au plus tard avec le minuteur (B4).
+Défaut : texte arrêté à 125 %. À regarder sur un téléphone (question 20), au plus tard avec le minuteur (B4).
 
 ## 11
 
@@ -133,21 +133,40 @@ Défaut : l'accepter, avec la garde du lint.
 
 Quand traite-t-on les paquets que `npm audit` signale ?
 
-Cas concret : tu installes le premier APK sur ton téléphone, ou un contributeur lance `npm ci` et lit « 29 vulnerabilities ». Est-ce que l'app est touchée ?
+Cas concret : quelqu'un installe le premier APK sur son téléphone, ou un contributeur lance `npm ci` et lit « 29 vulnerabilities ». Est-ce que l'app est touchée ? Non, d'après les contrôles ci-dessous : ces failles concernent la machine qui construit ou teste l'app, pas le téléphone.
 
-Faits relevés le 2026-12-31 :
+Un agent a fait ce travail le 2027-01-01. Rien n'a été corrigé, parce que rien ne se corrige sans risque :
 
-- `npm ci` signale 29 paquets : 7 de gravité élevée, 22 modérée, aucun critique. `npm audit`, lancé juste après, en compte 28 ou 29, selon qu'il retient `jest-expo` ou non. Hors les 7 ci-dessous, tous viennent des outils de développement (Jest surtout). Relevé dans un clone neuf, avant et après A4 : la navigation n'en ajoute aucun.
-- `npm audit --omit=dev` en garde 7 : 2 élevés (`domutils`, `css-select`) et 5 modérés (`css-what`, `minimatch`, `@expo/fingerprint`, `expo`, `react-native-svg`).
-- Dans l'export Android, seul `expo` est présent, et `react-native-svg` y reviendra avec B4. Ils sont signalés à cause des cinq autres, dont aucun fichier n'est dans l'export. La partie native n'est pas vérifiée : un APK d'essai existe depuis A5, mais personne n'y a cherché ces paquets.
-- Pour les 7, npm ne propose que de revenir à d'anciennes versions : Expo 52 et `react-native-svg` 10. Pour Jest, la 30.2.
+| | Avant | Après |
+| --- | --- | --- |
+| `npm audit` | 28 ou 29 paquets : 6 ou 7 élevés, 22 modérés, 0 critique | identique |
+| `npm audit --omit=dev` | 7 paquets : 2 élevés, 5 modérés | identique |
+
+Les failles elles-mêmes sont dans cinq paquets. Les autres sont signalés parce qu'ils en dépendent.
+
+| Paquet en faute | Gravité | Arrive par | À quoi il sert | Première version saine |
+| --- | --- | --- | --- | --- |
+| `domutils` 3.2.2 | élevée | `react-native-svg` | lire du CSS dans un SVG, fonction que Cortex n'importe pas | après 4.0.2, hors de ce que `css-select` 5 accepte |
+| `css-what` 6.2.2 | modérée | `react-native-svg` | idem | 8.1, même obstacle |
+| `minimatch` 10.2.6 | modérée | `expo` (`@expo/fingerprint`), Jest | outils : calcul d'empreinte d'un projet, tests | après 11.0.7, hors de ce qu'ils acceptent |
+| `minimatch` 9.0.9 | modérée | Jest (`glob` 10) | tests | idem |
+| `glob` 10.5.0 et 13.0.7 | modérée | Jest | tests | 15.0.14, idem |
+| `parse5` 7.3.0 | élevée | `jest-expo` (`jsdom`) | tests d'apps web, absents ici | 8.1.1, hors de ce que `jsdom` 26 accepte |
+
+Ce qui a été vérifié :
+
+- Dans le code JavaScript de l'export Android, un seul paquet signalé est présent : `expo`. Il l'est à cause de `@expo/fingerprint`, qui n'y est pas. `react-native-svg` y reviendra avec le minuteur (B4), sans `domutils` ni `css-what` : ils ne servent qu'à `react-native-svg/css`, dont le lint interdit l'import.
+- Côté natif, `expo` et `react-native-svg` sont compilés dans l'APK. Aucun des paquets en faute n'a de code natif.
+- `npm audit fix`, sans forcer, ne change que `babel-plugin-istanbul` (8.0.0 vers 8.0.2), toujours signalé. Ce changement n'a pas été gardé : il ne retire aucun paquet de la liste.
+- Forcer les versions saines (`overrides`) a été écarté. Ce sont des sauts de version majeure. De ces cinq paquets, dans leurs versions signalées, nos contrôles ne chargent que `glob` 13, pendant les tests (relevé sur le lint, le typage, les tests, le prebuild et l'export, pas sur l'étape Gradle). Ils resteraient donc verts même si le remplacement des autres cassait quelque chose.
+- L'écart entre 28 et 29 vient de npm, pas du projet. `jest-expo` n'est compté que si npm examine `jsdom` avant `@types/jsdom`, et cet ordre change d'un lancement à l'autre.
 
 Les options :
 
-- Les traiter maintenant : le message baisse pour les contributeurs, tu ne vois aucune différence dans l'app. Il faut revenir à d'anciennes versions, ou en forcer qu'Expo 58 n'a pas prévues, avec un risque de panne.
-- Les traiter avant le premier APK distribué : Expo et Jest peuvent publier des correctifs entre-temps. D'ici là, le message reste, et l'app n'est sur aucun téléphone.
+- Attendre les correctifs d'Expo, de Jest et de `react-native-svg` : rien ne change dans l'app, et le message reste pour les contributeurs.
+- Forcer maintenant : le message baisse, l'app est la même, et un outil peut casser sans que nos contrôles le voient.
 
-Défaut : avant le premier APK distribué, par un agent. A5 est fusionné sans ce travail.
+Défaut : attendre. Un agent relance `npm audit` à chaque montée de version d'Expo et juste avant le premier APK distribué.
 
 ## 13
 
@@ -189,10 +208,11 @@ Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bout
 
 Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
 
-Cas concret : tu installes l'APK d'essai. Tu vois les trois onglets, des textes et des boutons. Tu ne vois ni carte, ni pilule, ni case, ni jauge, ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Il ne voit ni carte, ni pilule, ni case, ni jauge, ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
 
 - Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
-- Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : tu les juges dès maintenant. Il faut un travail de plus sur la construction de l'APK.
+- Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : la personne qui a le téléphone les juge dès maintenant. Il faut un travail de plus sur la construction de l'APK.
+- Un iPhone avec Expo Go, si tu en as un : l'écran de démonstration y est, car l'app y tourne en mode développement. Conditions et limites : question 20.
 
 Défaut : attendre la Phase 1 ; les valeurs de la question 9 se jugent alors sur les vrais écrans.
 
@@ -240,3 +260,22 @@ Cas concret : un visiteur cherche l'APK dans les « Releases GitHub » (`README.
 
 Défaut : textes laissés tels quels, écart consigné dans `PLAN.md`.
 
+## 20
+
+Comment essayer Cortex sur un vrai téléphone, puisque tu n'as pas d'Android ?
+
+Cas concret : un tag d'essai produit un APK. Personne ne l'a jamais ouvert. On ne sait donc pas si l'app s'installe, si elle démarre, ni en combien de temps. `AGENTS.md` (7) demande un essai sur appareil réel pour dire qu'un ticket est « fait ». Ton Mac n'a ni JDK, ni SDK Android, ni Xcode, ni droits admin : il ne peut pas lancer l'APK non plus.
+
+Les options, qui peuvent se cumuler :
+
+- **Un iPhone avec Expo Go, si tu en as un.** Le Mac et l'iPhone sur le même Wi-Fi, tu scannes un code et Cortex devrait s'ouvrir, écran de démonstration compris. Aucun build n'est nécessaire.
+  - Faits établis le 2027-01-01 : Expo Go 58.0.10 est sur l'App Store français et demande iOS 16.4. La documentation d'Expo y déclare inclus les modules natifs que l'app utilise (`expo-sqlite`, `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`). Elle ne dit rien d'`expo-system-ui`, que notre code n'appelle pas.
+  - Condition : sur un iPhone, Expo exige un compte Expo, gratuit, le même dans Expo Go et sur le Mac. C'est un compte pour l'outil de développement, pas pour l'app.
+  - Ce que cela prouverait : le démarrage, les écrans et la base de données sur iOS. Pas l'APK, ni rien de propre à Android (bouton retour, permissions, barre d'état). Le temps de démarrage mesuré là ne vaudrait pas pour l'APK. Cortex n'y a jamais été essayé.
+- **Un émulateur Android dans GitHub Actions.** À chaque tag, une machine installe l'APK, le lance et vérifie qu'il ne s'arrête pas. Tu n'as rien à faire.
+  - Faits établis : GitHub annonce l'accélération matérielle des émulateurs Android sur ses machines Linux depuis avril 2024, et l'APK contient la version pour processeur `x86_64` qu'il faut pour cela. Durée et fiabilité : non établies.
+  - Ce que cela prouverait : l'APK s'installe et démarre. Personne ne juge l'écran, et un émulateur ne compte pas comme un vrai téléphone (`CONTRIBUTING.md`, définition de « fait »). Le temps de démarrage y serait indicatif.
+- **Un téléphone Android prêté, ou un testeur du futur panel.** C'est la seule voie qui prouve tout : installation, démarrage, temps, écran, TalkBack.
+  - Conditions : Android 7 ou plus récent. L'APK d'essai suffit pour un téléphone prêté que tu as en main. Pour un testeur, il faut un APK signé avec la vraie clé, donc que tu l'aies créée (`docs/release.md`) et que les questions 4 et 7 soient tranchées. Le planning place le panel plus tard.
+
+Défaut : le travail continue sans essai sur appareil. Chaque ticket reste « fusionné, pas fait ». L'émulateur est proposé comme prochain ticket, pas commencé. Si tu as un iPhone, dis-le : c'est la voie la plus rapide pour voir l'app.
