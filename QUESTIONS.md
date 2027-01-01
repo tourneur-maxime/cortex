@@ -208,7 +208,7 @@ Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bout
 
 Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
 
-Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Il ne voit ni carte, ni pilule, ni case, ni jauge, ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Il ne voit ni carte, ni pilule, ni case : Aujourd'hui (B1) les affiche, mais seulement quand il y a des tâches, donc à partir de B2. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
 
 - Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
 - Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : la personne qui a le téléphone les juge dès maintenant. Il faut un travail de plus sur la construction de l'APK.
@@ -293,3 +293,67 @@ Cas concret : l'écran Aujourd'hui (B1) est construit sur une app que personne n
 - Arrêter les écrans jusqu'à un premier essai (voies possibles : question 20) : le socle est prouvé avant de construire dessus. Rien de nouveau n'apparaît dans l'app d'ici là.
 
 Défaut : continuer, sur la foi de ta consigne « continue d'avancer » (2027-01-01).
+
+## 22
+
+Quelles tâches ont leur place sur Aujourd'hui, et que devient celle que tu n'as pas faite ?
+
+Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'à la capture (B2), rien dans l'app ne crée de tâche : tu ne verras que l'écran vide.
+
+- Seulement « maintenant » : la liste ne contient que ce que tu y as mis.
+- Ajouter ce qui arrive à échéance aujourd'hui : une échéance ne passe pas inaperçue, mais des tâches apparaissent sans que tu les aies choisies.
+
+Défaut : seulement « maintenant ».
+
+## 23
+
+Dans quel ordre l'app propose-t-elle tes tâches, tant qu'elle ne connaît pas ton énergie ?
+
+Cas concret : tu as noté « Ranger le bureau », puis « Payer le loyer ». Laquelle devient LA chose du moment ? Le ticket demande un ordre selon ton énergie habituelle à cette heure-là. Fait du code : aucune énergie n'est enregistrée, la table `energy_logs` n'a ni écran ni requête, et une tâche n'a pas de priorité.
+
+- L'ordre où tu les as notées : prévisible, mais la première peut être la plus lourde.
+- Les moins coûteuses d'abord (`energy_cost`) : plus facile à démarrer, mais rien ne remplit encore ce coût, donc l'ordre serait le même aujourd'hui.
+- Attendre la saisie de l'énergie (V1.5 dans l'architecture) pour livrer l'écran : pas d'écran Aujourd'hui dans le MVP.
+
+Défaut : l'ordre où tu les as notées. Cette partie du ticket reste ouverte : l'heuristique se branchera dans `order`, `app/src/lib/today.ts`.
+
+## 24
+
+Combien de tâches vois-tu quand tu ouvres le repli ?
+
+Cas concret : tu as douze tâches pour maintenant. Tu en vois trois, puis « + 9 choses cachées ». Le ticket dit que le repli s'ouvre en un appui, et aussi « jamais plus de 4 tâches visibles ».
+
+- Une de plus : tu vois 4 tâches et « + 8 choses cachées · Replier ». Un second appui replie. La 5e n'apparaît que lorsqu'une autre est faite.
+- Toute la liste : tu retrouves tout, mais douze tâches s'affichent d'un coup, contre la limite du ticket.
+- Une page à part avec toute la liste : l'écran reste calme, il faut un écran de plus.
+
+Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2, comme le ticket. Le repli est refermé chaque fois que l'app redémarre, rien n'est enregistré.
+
+## 25
+
+Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
+
+Cas concret : tu coches « Arroser la plante ». Elle quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « Fini » arrivera avec B3. Jusque-là, elle ne peut pas être terminée.
+
+- Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
+- Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
+- Ajouter une case à LA chose du moment : elle se termine en un appui, sans passer par son détail.
+
+Défaut : garder ainsi, et proposer le retour en arrière dans B3.
+
+## 26
+
+Ces textes te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
+
+Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier ». Dessous, selon le moment :
+
+- des tâches : « Une seule chose à la fois. Le reste attend sagement. » (esquisse) ;
+- aucune tâche : « Rien ne t'attend ici pour l'instant. Tu peux refermer l'app tranquillement. » ;
+- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » ;
+- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux fermer l'app et la rouvrir. » ;
+- la liste ne s'ouvre pas : « Ta liste n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
+- une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. »
+
+Les options : les garder, ou en changer un. Ils sont tous en tête de `app/src/screens/Aujourdhui.tsx`. Sans texte propre à « tout est fait », quelqu'un qui vient de finir lirait « Rien ne t'attend ici », comme s'il n'avait rien fait.
+
+Défaut : ces textes.
