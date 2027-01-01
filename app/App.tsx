@@ -15,7 +15,8 @@ export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <NavigationRestauree settings={useSettings} />
-      <StatusBar style="auto" />
+      {/* L'app n'a qu'un thème clair (userInterfaceStyle, app.json) : icônes sombres, toujours. */}
+      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }

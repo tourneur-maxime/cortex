@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StatusBar, useColorScheme } from 'react-native';
 
 import App from './App';
 import { openDatabase } from './src/db/open';
@@ -29,6 +30,7 @@ afterEach(() => {
   mockDb.close();
   dev.__DEV__ = true;
   jest.clearAllMocks();
+  jest.mocked(useColorScheme).mockReturnValue('light');
 });
 
 test.each([
@@ -44,6 +46,17 @@ test.each([
   // La démo vit dans Réglages : six titres de plus que celui de l'écran, en développement seulement.
   await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
   expect(screen.getAllByRole('header')).toHaveLength(headings);
+});
+
+test('téléphone en mode sombre : les icônes de la barre d’état restent sombres', async () => {
+  // Le réglage de Jest pour React Native remplace déjà ce hook, qui répond « light ».
+  jest.mocked(useColorScheme).mockReturnValue('dark');
+  const push = jest.spyOn(StatusBar, 'pushStackEntry');
+
+  await render(<App />);
+
+  expect(push.mock.calls).toEqual([[expect.objectContaining({ barStyle: 'dark-content' })]]);
+  push.mockRestore();
 });
 
 test('base refusée : l’accueil s’affiche, le refus est journalisé, aucun rejet non géré', async () => {
