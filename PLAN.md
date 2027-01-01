@@ -2,13 +2,12 @@
 
 ## Ce qui t'attend
 
-1. Dire si la suite (B3 à B6) peut partir : elle attend un message de toi (`QUESTIONS.md` 21).
-2. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (27).
-3. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
-4. Répondre à 6 avant B3, valider les textes (26, 31), décider du sort des brouillons (32).
-5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
+1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27).
+2. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
+3. Répondre à 6 (B3 part sur son défaut), valider les textes (26, 31), décider du sort des brouillons (32).
+4. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `91c7aa2` avant la PR de clôture, CI verte, 480 tests de l'app et 24 des scripts (4 sautés sans JDK). Tout le code écrit est fusionné, rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `a3d1c06` après la PR de clôture (23), CI verte, 480 tests de l'app et 24 des scripts (4 sautés sans JDK). Tout le code écrit est fusionné, rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -16,9 +15,17 @@ Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de 
 
 ## Ordre de travail
 
+**Séance ouverte le 2027-01-01.** Mots du propriétaire : « Continue d'avancer, on verra les questions plus tard ». La suite est l'interprétation de la session (pas ses mots) : la Phase 1 reprend sur le défaut écrit de chaque entrée ouverte. Cela ferme l'entrée 21, et aucune autre.
+
+- Borne de la séance : B3, découpé en PR de 400 lignes au plus, puis B5.
+- B4 : limité à l'anneau, à la teinte et à Pause/Fini. Sa notification reste garée : nouvelle permission système et nouveau paquet.
+- B2b reste garé : le défaut de l'entrée 27 est d'attendre sa réponse.
+- B6 : pas avant une entrée de `QUESTIONS.md`, avec un défaut, sur le chiffrement de l'export.
+- Aucune persistance de brouillon (défaut de l'entrée 32).
+
 Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.md` citées.
 
-1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 21, 22 à 26 et 33)
+1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 22 à 26 et 33)
 2. B2, coupé en deux (entrées 4 et 7) :
    - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 33) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
@@ -33,7 +40,7 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 22 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit est atteinte : B2b et B3 à B6 attendent un message de toi. Prochain numéro libre de `QUESTIONS.md` : 34. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 22 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Prochain numéro libre de `QUESTIONS.md` : 34. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -159,6 +166,8 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : B1 fusionné (PR 19), puis la structure de ce fichier (PR 20), `main` à `3c1fb09`, 378 tests. Pas encore vu sur un téléphone.
 - 2027-01-01 : B2a fusionné (PR 21 et 22), 480 tests de l'app ; `main` à `91c7aa2`. Pas encore vu sur un téléphone.
 - 2027-01-01 : PR 23 (clôture de la nuit, `PLAN.md` et `QUESTIONS.md` seuls) : corrections de la revue de complétion des PR 17 à 22, verdict MINEUR, aucun défaut dans le code.
+- 2027-01-01 : mots du propriétaire : « Continue d'avancer, on verra les questions plus tard ».
+- 2027-01-01, interprétation de la session (pas ses mots) : la suite de la Phase 1 part, sur le défaut écrit de chaque entrée ouverte. L'entrée 21 est fermée et retirée de `QUESTIONS.md` ; les autres restent ouvertes. Borne de la séance : « Ordre de travail ».
 
 ## Rétrospective de la Phase 0
 
@@ -204,7 +213,7 @@ Causes liées à la fusion :
 - un `BLOQUANT` après la seconde passe de vérification ;
 - un contrôle qui n'est pas vert.
 
-Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire. Borne atteinte avec B2a : B2b (`QUESTIONS.md` 27) et B3 à B6 attendent ce message.
+Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire. Borne atteinte avec B2a. Le message est arrivé le 2027-01-01 : la borne en cours est sous « Ordre de travail ».
 
 ## Environnement
 
