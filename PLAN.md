@@ -45,7 +45,7 @@ Faite le 2027-01-01, avant tout code. Les choix de cette section sont ceux de la
 
 ### Constat
 
-- Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:38`).
+- Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:39`).
 - Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:30`).
 - L'onglet Inbox ne montre que les captures (`Captures`, dans `app/src/screens/Inbox.tsx`).
 - Aucun écran ne crée de tâche : l'action `create` de `app/src/stores/useTasks.ts` n'est appelée que par les tests.
@@ -83,7 +83,7 @@ B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les test
 
 ### Suppression
 
-La migration 001 fait déjà partir les étapes avec la tâche (`ON DELETE CASCADE`, `app/src/db/migrations/001_initial_schema.ts:24`) et refuse la suppression tant qu'une capture pointe vers la tâche. Le code détache la capture puis supprime la tâche, dans une seule transaction (`app/src/db/queries/tasks.ts:125-128`), ce qui est déjà testé (`app/src/stores/useTasks.test.ts`). Aucune migration n'est nécessaire pour cela (`QUESTIONS.md` 4 et 6).
+La migration 001 fait déjà partir les étapes avec la tâche (`ON DELETE CASCADE`, `app/src/db/migrations/001_initial_schema.ts:24`) et refuse la suppression tant qu'une capture pointe vers la tâche. Le code détache la capture puis supprime la tâche, dans une seule transaction (`app/src/db/queries/tasks.ts:131-134`), ce qui est déjà testé (`app/src/stores/useTasks.test.ts`). Aucune migration n'est nécessaire pour cela (`QUESTIONS.md` 4 et 6).
 
 Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'Inbox. Aucun texte ne doit promettre le contraire (`QUESTIONS.md` 35).
 

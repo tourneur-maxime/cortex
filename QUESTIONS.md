@@ -427,7 +427,7 @@ Défaut : ces textes.
 
 Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
 
-Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche.
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche. Le nouveau nom que tu tapes, pour une étape ou pour la tâche, se perd aussi ; lui reste dans le champ pendant l'enregistrement.
 
 - Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
 - Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.
@@ -451,7 +451,7 @@ Défaut : laissé tel quel, à juger sur un appareil (question 20).
 
 Où arrive une tâche que tu crées toi-même ?
 
-Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
+Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 39), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
 
 - Dans « maintenant » : elle entre dans Aujourd'hui, après les autres. Si trois tâches y sont déjà, elle est derrière « + N choses cachées ».
 - Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.
