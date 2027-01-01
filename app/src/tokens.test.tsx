@@ -3,15 +3,24 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import App from '../App';
+import { taskRow } from './db/testing/tasks';
+import { useTasks } from './stores/useTasks';
 
 jest.mock('./db/open', () => ({
   openDatabase: async () => ({}),
   storage: { run: async () => undefined },
 }));
 
+/** Aujourd'hui rempli et déplié : ses cartes, ses cases et sa pilule passent les mêmes contrôles. */
+const FOLD = '+ 1 chose cachée · Replier';
+
 // La limite de lecture de la position ne court pas : une machine lente ne change rien.
 beforeEach(() => {
   jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+  const tasks = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq'].map((id) =>
+    taskRow(id, { estimated_min: 25 }),
+  );
+  useTasks.setState({ ...useTasks.getInitialState(), tasks, loaded: true });
 });
 
 afterEach(() => jest.useRealTimers());
@@ -63,6 +72,7 @@ function walk(node: Node, outer: string): Seen[] {
 /** L'app ouverte sur Réglages, où vit la démo. L'écran quitté reste monté, donc vérifié aussi. */
 async function renderDemo() {
   await render(<App />);
+  await fireEvent.press(screen.getByRole('button', { name: '+ 2 choses cachées' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
 }
 
@@ -217,7 +227,7 @@ test('un onglet pressé garde un texte et un trait lisibles', async () => {
 
 test('détail d’une tâche : textes et fonds forment des paires permises, cible à 48', async () => {
   await render(<App />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Ouvrir une tâche d’exemple' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Je m’y mets →' }));
   const texts = walk(screen.root!, 'aucun fond').filter(({ text }) => text);
 
   expect(texts.map(({ text }) => text)).toContain('Le détail de cette tâche s’affichera ici.');
@@ -232,7 +242,14 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
 
     expect(texts.map(({ text }) => text)).toEqual(
       expect.arrayContaining([
-        'Ta journée s’affichera ici, une chose à la fois.',
+        'Une seule chose à la fois. Le reste attend sagement.',
+        'LA chose du moment',
+        'Un',
+        '25 min',
+        'Je m’y mets →',
+        'Deux',
+        FOLD,
+        'Quatre',
         'Tes préférences se régleront ici.',
         'Inbox',
         '✓',
@@ -251,7 +268,7 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
   test('chaque bord atteint 3:1 sur ce qui l’entoure et sur son propre fond', async () => {
     const borders = (await seenInApp(filled)).filter(({ style }) => style.borderWidth);
 
-    expect(borders.length).toBeGreaterThanOrEqual(17);
+    expect(borders.length).toBeGreaterThanOrEqual(26);
     for (const { style, outer, inner } of borders) {
       expect(contrast(style.borderColor, outer)).toBeGreaterThanOrEqual(3);
       // Un contrôle rempli a le bord de la couleur de son fond.
@@ -287,8 +304,8 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
       ['button', 'checkbox', 'radio'].includes(role ?? ''),
     );
 
-    // 12 dans la démo, le bouton d'Aujourd'hui, 3 onglets.
-    expect(controls).toHaveLength(16);
+    // 12 dans la démo, 5 dans Aujourd'hui (le bouton, 3 cases, le repli), 3 onglets.
+    expect(controls).toHaveLength(20);
     for (const { style } of controls) {
       expect(style).toMatchObject(touchTarget);
       for (const key of ['height', 'maxHeight', 'width', 'maxWidth'])

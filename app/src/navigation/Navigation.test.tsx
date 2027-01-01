@@ -3,9 +3,17 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { BackHandler, Linking, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { taskRow } from '../db/testing/tasks';
+import { useTasks } from '../stores/useTasks';
 import { Navigation } from './Navigation';
 import type { StackParams, TabParams } from './routes';
 
+// Les tâches sont déjà lues : la navigation seule est à l'essai, la base n'est pas ouverte.
+jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
+
+const OPEN_TASK = 'Je m’y mets →';
+/** Le titre de l'écran Aujourd'hui est la date ; les autres portent le nom de leur onglet. */
+const heading = (tab: string) => (tab === 'Aujourd’hui' ? 'Mardi 5 janvier' : tab);
 const TABS = ['Aujourd’hui', 'Inbox', 'Réglages'];
 const ROUTES: [keyof TabParams, string][] = [
   ['Aujourdhui', 'Aujourd’hui'],
@@ -20,6 +28,11 @@ const metrics = {
 let pressBack: () => boolean | null | undefined;
 
 beforeEach(() => {
+  jest.useFakeTimers({
+    now: new Date(2027, 0, 5, 9),
+    doNotFake: ['nextTick', 'setImmediate', 'performance'],
+  });
+  useTasks.setState({ ...useTasks.getInitialState(), tasks: [taskRow('exemple')], loaded: true });
   // Le bouton d'Android : React Navigation s'y abonne, le test appelle ce qu'il a abonné.
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
     pressBack = () => handler({} as never);
@@ -27,7 +40,10 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 async function start() {
   const ref = createNavigationContainerRef<StackParams>();
@@ -49,7 +65,7 @@ const tabs = () => within(bar()).getAllByRole('button');
 
 /** Le titre du seul écran visible, et l'onglet annoncé comme sélectionné. */
 function expectTab(name: string) {
-  expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: heading(name) })).toBeOnTheScreen();
   expect(tabs().map((one) => one.props.accessibilityState)).toEqual(
     TABS.map((one) => ({ selected: one === name })),
   );
@@ -153,9 +169,9 @@ test('aucun en-tête natif en plus du titre, et le geste de retour reste actif',
   for (const { props } of ofType('RNSScreen')) expect(props.gestureEnabled).not.toBe(false);
 });
 
-test('le bouton d’exemple ouvre le détail, sans barre d’onglets, avec son identifiant', async () => {
+test('« Je m’y mets » ouvre le détail, sans barre d’onglets, avec son identifiant', async () => {
   const ref = await start();
-  await fireEvent.press(screen.getByRole('button', { name: 'Ouvrir une tâche d’exemple' }));
+  await fireEvent.press(screen.getByRole('button', { name: OPEN_TASK }));
 
   expectDetail();
   expect(ref.getCurrentRoute()).toMatchObject({
@@ -210,9 +226,9 @@ test('deux touchers rapides sur Revenir ne changent pas d’onglet', async () =>
   expect(log).not.toHaveBeenCalled();
 });
 
-test('deux touchers rapides sur l’exemple n’empilent pas deux détails', async () => {
+test('deux touchers rapides sur « Je m’y mets » n’empilent pas deux détails', async () => {
   await start();
-  await tapTwice('Ouvrir une tâche d’exemple');
+  await tapTwice(OPEN_TASK);
   expectDetail();
   await fireEvent.press(screen.getByRole('button', { name: 'Revenir' }));
   expectTab('Aujourd’hui');

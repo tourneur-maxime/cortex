@@ -4,6 +4,7 @@ import App from './App';
 import type { SqlValue } from './src/db/database';
 import { openNodeDatabase } from './src/db/testing/nodeDatabase';
 import { useSettings } from './src/stores/useSettings';
+import { useTasks } from './src/stores/useTasks';
 
 const mockOpenDatabaseAsync = jest.fn();
 jest.mock('expo-sqlite', () => ({
@@ -35,6 +36,7 @@ test('App ouvre et migre la base une fois, garde l’onglet et le rouvre', async
   ]);
 
   useSettings.setState(useSettings.getInitialState(), true);
+  useTasks.setState(useTasks.getInitialState(), true);
   await render(<App />);
   expect(await screen.findByRole('header', { name: 'Inbox' })).toBeOnTheScreen();
   expect(mockOpenDatabaseAsync.mock.calls).toEqual([['cortex.db']]);
