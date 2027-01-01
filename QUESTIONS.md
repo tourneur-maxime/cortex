@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 41, 32, 37, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 41, 32, 37, 42, 43, puis 4 et 7 avant le premier APK.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -501,7 +501,7 @@ Cas concret : tu lances le chrono sur « Ranger le bureau », tu fermes l'app, t
 - Plafonner (par exemple à quelques heures) : un oubli ne gonfle pas la durée au-delà du plafond, mais une vraie longue séance est coupée.
 - Te demander à l'arrêt combien compter : la durée est la tienne, au prix d'une question de plus.
 
-À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire.
+À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire. « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi.
 
 Défaut : tout garder, avec « Ne pas le compter ».
 
@@ -569,3 +569,28 @@ Cas concret : ton étape s'appelle « Trier ». Tu touches « Renommer », tu ta
 Je propose « Je garde l'ancien nom ».
 
 Défaut : « Je garde ce nom ».
+
+## 42
+
+Une séance de quelques secondes compte-t-elle ?
+
+Cas concret : tu lances le chrono trois fois sur « Ranger le bureau », vingt secondes à chaque fois.
+
+- Garder le temps exact, et n'arrondir qu'à l'affichage : les trois séances font une minute en tout. Chacune, prise seule, s'affiche « 0 min ».
+- Arrondir à la minute à chaque arrêt : le total est toujours la somme de ce que tu as vu, mais ces trois séances comptent pour zéro, et le temps perdu ne se retrouve pas.
+
+Défaut : le temps exact, arrondi à l'affichage à la minute la plus proche.
+
+## 43
+
+Quelle est la plus longue durée prévue pour une tâche ?
+
+Cas concret : tu veux prévoir 20 minutes pour « Appeler le dentiste », et tu tapes « 2000 ».
+
+- Un jour (1 440 minutes) : « 2000 » est refusé, rien n'est enregistré. Une tâche de plusieurs jours n'a pas de durée prévue, ou se découpe.
+- Une limite plus basse, par exemple 8 heures : plus de fautes de frappe sont arrêtées, mais une longue journée de déménagement ne rentre plus.
+- Aucune limite : tout passe, et la faute de frappe fausserait plus tard la comparaison entre durée prévue et durée réelle.
+
+À savoir : la durée se compte en minutes entières. Zéro est refusé : ne rien prévoir, c'est effacer la durée.
+
+Défaut : un jour.
