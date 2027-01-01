@@ -22,13 +22,9 @@ const EMPTY = 'Rien ne t’attend ici pour l’instant. Tu peux refermer l’app
 const ALL_DONE = 'C’est tout pour aujourd’hui. Tu peux en rester là.';
 const NOT_SAVED = 'La case n’a pas pu s’enregistrer. Ta tâche est toujours là.';
 
+const count = (hidden: number) => `+ ${hidden} ${hidden > 1 ? 'choses cachées' : 'chose cachée'}`;
 const foldLabel = (hidden: number, opened: boolean) =>
-  [
-    hidden > 0 && `+ ${hidden} ${hidden > 1 ? 'choses cachées' : 'chose cachée'}`,
-    opened && 'Replier',
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  opened ? [...(hidden ? [count(hidden)] : []), 'Replier'].join(' · ') : count(hidden);
 
 /** LA chose du moment, deux suivantes, le reste replié. Les défaillances : `useToday`. */
 export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {

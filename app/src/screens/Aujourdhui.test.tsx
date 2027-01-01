@@ -356,6 +356,20 @@ test('la liste vient de bouger : une case arrivée sous le doigt attend, les aut
   expect(await status('Tâche 4')).toBe('done');
 });
 
+test('dépliée, la 5e tâche arrivée sous le doigt ignore les appuis pendant 500 ms', async () => {
+  await addMany(6);
+  await show();
+  await tap('+ 3 choses cachées');
+  await tick('Tâche 4');
+  await pause();
+  await pass(SAME_TAP_MS - 1);
+  await tick('Tâche 5');
+  expect(await status('Tâche 5')).toBe('open');
+  await pass(1);
+  await tick('Tâche 5');
+  expect(await status('Tâche 5')).toBe('done');
+});
+
 test('l’horloge du téléphone recule : les cases répondent toujours', async () => {
   await addMany(4);
   await show();
@@ -398,12 +412,13 @@ test.each(['retour sur l’écran', 'retour dans l’app', 'coche le lendemain']
     await refuseWrites();
     await tick('Tâche 2');
     await db.exec('DROP TRIGGER refus');
-    await act(async () => appState('background'));
     await pass(1000);
     expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
 
-    if (way === 'retour dans l’app') await act(async () => appState('active'));
-    else if (way === 'retour sur l’écran') {
+    if (way === 'retour dans l’app') {
+      await act(async () => appState('background'));
+      await act(async () => appState('active'));
+    } else if (way === 'retour sur l’écran') {
       await tap('Inbox');
       await tap('Aujourd’hui');
     } else {
@@ -414,6 +429,67 @@ test.each(['retour sur l’écran', 'retour dans l’app', 'coche le lendemain']
     expect(box('Tâche 2')).not.toBeChecked();
   },
 );
+
+/** Partir puis revenir, par les onglets ou en quittant l'app (iOS passe d'abord par « inactive »). */
+const trips: Record<string, { leave: () => Promise<unknown>; back: () => Promise<unknown> }> = {
+  'd’onglet': { leave: () => tap('Inbox'), back: () => tap('Aujourd’hui') },
+  'dans l’app': {
+    leave: () => act(async () => appState('inactive')),
+    back: () => act(async () => appState('active')),
+  },
+};
+
+test.each(Object.keys(trips))(
+  'refus arrivé pendant l’absence, retour %s : le texte attend, puis s’efface au départ suivant',
+  async (trip) => {
+    const { leave, back } = trips[trip]!;
+    await addMany(3);
+    await show();
+    await refuseWrites();
+    const answer = silence();
+    await tick('Tâche 2');
+    await leave();
+    await answer();
+    if (trip === 'dans l’app') await act(async () => appState('background'));
+    await back();
+    expect(box('Tâche 2')).not.toBeChecked();
+    expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
+
+    await leave();
+    await back();
+    expect(screen.queryByText(NOT_SAVED)).toBeNull();
+  },
+);
+
+test.each(Object.keys(trips))(
+  'écriture en cours, retour %s : la case reste cochée',
+  async (trip) => {
+    const { leave, back } = trips[trip]!;
+    await addMany(3);
+    await show();
+    const answer = silence();
+    await tick('Tâche 2');
+    await leave();
+    await back();
+    expect(box('Tâche 2')).toBeChecked();
+    await answer();
+    await pause();
+    expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
+  },
+);
+
+test('un refus ne déclenche aucune lecture', async () => {
+  await addMany(3);
+  await show();
+  await refuseWrites();
+  const load = jest.fn(useTasks.getState().load);
+  await act(async () => useTasks.setState({ load }));
+  await tick('Tâche 2');
+  expect(screen.getByText(NOT_SAVED)).toBeOnTheScreen();
+  expect(load).not.toHaveBeenCalled();
+  // La lecture du départ, puis l'écriture refusée.
+  expect(mockOpen).toHaveBeenCalledTimes(2);
+});
 
 test('coche refusée, puis une autre tâche cochée le même jour : le texte reste', async () => {
   await addMany(3);

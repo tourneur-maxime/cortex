@@ -350,7 +350,7 @@ Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier »
 - des tâches : « Une seule chose à la fois. Le reste attend sagement. » (esquisse) ;
 - aucune tâche : « Rien ne t'attend ici pour l'instant. Tu peux refermer l'app tranquillement. » ;
 - tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (écrit et testé, mais tu ne peux pas le voir avant B3 : question 25) ;
-- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » ;
+- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » Limite, jamais observée : si la toute première lecture ne répond jamais, revenir dans l'app n'y change rien, et seul un redémarrage complet de l'app peut aider. Le texte ne le dit pas, et reste ainsi par défaut ;
 - la liste ne s'ouvre pas : « Ta liste n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
 - une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. » Ce texte s'efface quand tu reviens sur l'écran ou dans l'app.
 

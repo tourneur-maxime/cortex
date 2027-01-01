@@ -8,7 +8,7 @@ Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de 
 
 Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.md` citées.
 
-1. B1 : écran Aujourd'hui (en PR ; entrées 9, 21 et 22 à 26)
+1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 21 et 22 à 26)
 2. B2 : capture clavier et Inbox heuristique (entrées 4 et 7)
 3. B3 : tâches, micro-étapes, chronométrage (entrée 6 avant de commencer, puis 4)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
@@ -21,7 +21,7 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 18 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). La PR 18 (rétrospective) est fusionnée : `main` à `000b766`. 292 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). La Phase 1 s'ouvre avec B1, en PR. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 18 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). La PR 18 (rétrospective) est fusionnée : `main` à `000b766`. 292 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait : il porte l'app à 378 tests. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -94,7 +94,11 @@ Sans porteur, tant que `QUESTIONS.md` 20 est ouverte : installer l'APK d'un tag 
 Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la barre d'onglets évitent l'encoche et la barre système (prouvé par les tests, pas vu sur un téléphone), et la démo n'est plus dans l'export Android de production (vérifié par recherche de ses textes, et le lint refuse de l'y remettre par un import).
 
 - A5 (premier APK) : essai sur un téléphone (`QUESTIONS.md` 20), écoute avec TalkBack et VoiceOver, et les modules natifs compilés dans l'APK d'essai mais jamais exécutés. `react-native-screens` et `react-native-safe-area-context` s'essaient avec cet APK ; `react-native-svg` ne le peut qu'avec un écran qui dessine l'anneau (`QUESTIONS.md` 16). Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages. Le reste : « Avant le premier APK distribué ».
-- B1 : l'ordre selon l'énergie du créneau, sans données aujourd'hui (`QUESTIONS.md` 23).
+- B1, aucun essai sur appareil. Restes :
+  - l'ordre selon l'énergie du créneau, sans données aujourd'hui (`QUESTIONS.md` 23) ;
+  - base muette : la file de lectures n'a pas de plafond (11 en file après 10 retours, toutes exécutées, état final correct) ;
+  - une tâche cochée gardée 500 ms s'annonce `checked`, sans `disabled` ;
+  - un processus Jest mort une fois en SIGSEGV pendant la mise au point, non reproduit en 24 lancements indépendants, cause inconnue.
 - B2, B3, B6 : remplacer le contenu provisoire des trois autres écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
@@ -125,7 +129,7 @@ Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, qu
 
 Inventaire du 2027-01-01, rien n'a été supprimé :
 
-- 17 branches distantes de PR fusionnées ou fermées, conservées ;
+- 19 branches distantes de PR, conservées (19 et 20 comprises) ;
 - tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`) ;
 - 17 caches Actions, environ 4,9 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
 - un APK de debug en artefact par tag d'essai, gardé 90 jours.

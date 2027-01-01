@@ -1,10 +1,9 @@
 /**
  * Ce qui fait vivre Aujourd'hui : lire les tâches, cocher, suivre la date.
  *
- * La lecture part quand l'écran a le focus, pas au montage de l'app. Il n'est affiché qu'une fois la
- * navigation restaurée : la lecture des réglages passe donc toujours la première dans la file de
- * `storage`, et un départ sur un autre onglet ne lit rien ici. Une fois lues, les tâches vivent dans le
- * store : un changement fait ailleurs se voit au retour, sans relire.
+ * La lecture part quand l'écran a le focus. Il n'est affiché qu'une fois la navigation restaurée : les
+ * réglages passent donc toujours les premiers dans la file de `storage`, et un départ sur un autre
+ * onglet ne lit rien ici. Ensuite, un changement fait ailleurs se voit dans le store, sans relire.
  *
  * Points de défaillance :
  * - Lecture lente : texte d'attente, les onglets marchent. Muette plus de `SLOW_READ_MS` : le texte le
@@ -13,14 +12,13 @@
  *   effet à l'écran ; sa réponse, elle, affiche la liste, que la suivante remplace.
  * - Lecture refusée (`StorageError`) : journalisée, texte neutre et bouton pour réessayer. Revenir sur
  *   l'écran ou dans l'app réessaie aussi.
- * - Liste déjà lue : plus aucune lecture ici, sauf tâche disparue (plus bas). Un refus la laisse affichée.
  * - Écran démonté pendant la lecture : la réponse remplit le store, le minuteur est annulé.
- * - Case touchée : elle se coche et s'écrit aussitôt. Écriture refusée : journalisée, la case se décoche,
- *   un texte le dit sous elle jusqu'au retour sur l'écran ou dans l'app, ou au changement de jour. La
- *   toucher réessaie. Écriture muette : la case reste cochée ; si rien n'a été écrit, la tâche est
- *   encore là au prochain lancement.
+ * - Case touchée : elle se coche et s'écrit aussitôt. Refus : journalisé, la case se décoche, un texte le
+ *   dit sous elle, la toucher réessaie. Le texte s'efface quand la personne quitte l'écran ou l'app, ou
+ *   change de jour ; un refus arrivé en son absence l'attend. Écriture muette : la case reste cochée, et
+ *   la tâche est encore là au prochain lancement si rien n'a été écrit.
  * - Tâche disparue de la base (`missing`) : la liste est relue et la tâche quitte l'écran, sans texte. Si
- *   cette lecture est refusée : journalisé, la case se décoche.
+ *   cette lecture est refusée : journalisé, la liste reste, la case se décoche.
  * - App fermée pendant l'écriture : la transaction rend la tâche ouverte ou faite, jamais entre les deux.
  * - Double appui : la tâche cochée garde sa place `SAME_TAP_MS` après la dernière coche, le second appui
  *   tombe donc sur elle, et une autre case touchée entre-temps se coche. Quand la liste bouge enfin, une
@@ -79,15 +77,22 @@ export function useToday() {
     useCallback(() => {
       const refresh = () => {
         setNow(new Date());
-        setMarks(without('refused'));
         void read();
       };
+      // En partant, pas au retour : un refus arrivé pendant l'absence n'a pas encore été vu.
+      const leave = () => setMarks(without('refused'));
       refresh();
+      let here = true;
       // Rouvrir l'app le matin ne redonne pas le focus à l'écran : il ne l'avait pas perdu.
       const watch = AppState.addEventListener('change', (state) => {
         if (state === 'active') refresh();
+        else if (here) leave();
+        here = state === 'active';
       });
-      return () => watch.remove();
+      return () => {
+        watch.remove();
+        leave();
+      };
     }, [read]),
   );
 
@@ -107,8 +112,7 @@ export function useToday() {
   useEffect(() => {
     slots.current = [...plan.next, ...plan.revealed].map(({ id }, i) => {
       const before = slots.current[i];
-      if (!before) return { id, since: -Infinity };
-      return before.id === id ? before : { id, since: Date.now() };
+      return { id, since: !before || before.id === id ? (before?.since ?? -Infinity) : Date.now() };
     });
   });
 
