@@ -235,13 +235,13 @@ test('une capture où rien ne se voit : refusée, aucune tâche sans titre', asy
   expect(await inDatabase()).toMatchObject([{ processed: 0, task_id: null }]);
 });
 
-// BEGIN, SELECT, INSERT, UPDATE, COMMIT, après deux lectures de quatre et trois appels.
+// BEGIN, SELECT, INSERT, UPDATE, COMMIT, après deux lectures de cinq et trois appels.
 test.each([0, 1, 2, 3, 4, 5])(
   'changer en tâche, coupé après %i appels : tout ou rien, et les deux états suivent',
   async (limit) => {
-    const { db: cut, calls } = cutAfter(db, 7 + limit);
+    const { db: cut, calls } = cutAfter(db, 8 + limit);
     const { toTask, state } = await seeded(cut);
-    expect(calls()).toBe(7);
+    expect(calls()).toBe(8);
     const before = state();
     const [result] = await Promise.allSettled([toTask('a')]);
     const done = limit === 5;

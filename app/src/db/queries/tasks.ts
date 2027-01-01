@@ -1,4 +1,5 @@
 import { oneLine } from '../../lib/lines';
+import { isEstimate } from '../../lib/timer';
 import type { Database, SqlValue } from '../database';
 import { StorageError } from '../storage';
 
@@ -106,6 +107,18 @@ export async function updateTask(
      WHERE id = ? RETURNING *`,
     [...fieldValues(current, changes), now, id],
   );
+}
+
+/** La durée prévue, ou `null` pour l'effacer. Hors de `isEstimate` : `refused`, rien n'est écrit. */
+export async function setEstimate(
+  db: Database,
+  id: string,
+  minutes: number | null,
+  now: string,
+): Promise<Task> {
+  if (minutes !== null && !isEstimate(minutes))
+    throw new StorageError('refused', new RangeError('Durée prévue hors bornes'));
+  return updateTask(db, id, { estimated_min: minutes }, now);
 }
 
 /** `done_at` n'existe que pour une tâche faite. La marquer faite deux fois garde la première date. */
