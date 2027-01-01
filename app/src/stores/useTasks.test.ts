@@ -6,7 +6,7 @@ import type { Database } from '../db/database';
 import { createStorage } from '../db/storage';
 import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
-import { createTasksStore, type Task, type TaskChanges } from './useTasks';
+import { createTasksStore, type Task, type TaskChanges, type TasksState } from './useTasks';
 
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
 
@@ -370,6 +370,9 @@ test('base impossible à ouvrir : `unavailable`, état vide et non chargé, puis
   expect(store.getState().loaded).toBe(true);
 });
 
+const stepIds = ({ steps }: TasksState) =>
+  Object.fromEntries(Object.entries(steps).map(([id, list]) => [id, list.map((step) => step.id)]));
+
 /** Une tâche née d'une capture, avec une étape. */
 async function seedCapturedTask(database: NodeDatabase) {
   await database.exec(`
@@ -400,6 +403,7 @@ test('supprimer une tâche née d’une capture : la capture reste, les étapes 
   const store = await loadedStore();
   await store.getState().remove('t1');
   expect(store.getState().tasks.map((task) => task.id)).toEqual(['t2']);
+  expect(stepIds(store.getState())).toEqual({ t2: ['s2'] });
   expect(await links(witness)).toEqual({
     tasks: ['t2'],
     steps: [{ id: 's2' }],
@@ -408,7 +412,7 @@ test('supprimer une tâche née d’une capture : la capture reste, les étapes 
 });
 
 test('suppression coupée à n’importe quelle étape : tout ou rien, et l’état suit', async () => {
-  const load = 3;
+  const load = 4; // BEGIN, tâches, étapes, COMMIT
   const remove = 4;
   for (let limit = load; limit <= load + remove; limit++) {
     const path = join(directory, `cut-${limit}.db`);
@@ -422,6 +426,7 @@ test('suppression coupée à n’importe quelle étape : tout ou rien, et l’é
     const done = limit === load + remove;
     expect(result.status).toBe(done ? 'fulfilled' : 'rejected');
     expect(store.getState().tasks).toHaveLength(done ? 1 : 2);
+    expect(stepIds(store.getState())).toEqual(done ? { t2: ['s2'] } : { t1: ['s1'], t2: ['s2'] });
     connection.close();
 
     expect(await links(await open(path))).toEqual({
@@ -430,4 +435,280 @@ test('suppression coupée à n’importe quelle étape : tout ou rien, et l’é
       captures: [{ ...CAPTURE, task_id: done ? null : 't1' }, OTHER],
     });
   }
+});
+
+/** Deux tâches. Les étapes de t1 ont deux positions égales et un trou : a, b, c dans l'ordre. */
+async function seedSteps(database: NodeDatabase) {
+  await database.exec(`
+    INSERT INTO tasks (id, title, created_at, updated_at) VALUES
+      ('t1', 'Ranger', '${minute(0)}', '${minute(0)}'),
+      ('t2', 'Appeler', '${minute(0)}', '${minute(0)}');
+    INSERT INTO steps (id, task_id, title, position, created_at) VALUES
+      ('a', 't1', 'Trier', 0, '${minute(0)}'),
+      ('x', 't2', 'Chercher', 0, '${minute(0)}'),
+      ('b', 't1', 'Jeter', 0, '${minute(0)}'),
+      ('c', 't1', 'Essuyer', 5, '${minute(0)}');
+  `);
+}
+
+/** Ce qu'un nouveau lancement lirait, par une autre connexion : le seul état juste. */
+async function afterRestart(source: Database = witness) {
+  const { tasks, steps } = (await loadedStore(source)).getState();
+  return { tasks, steps };
+}
+
+/** Chaque écriture d'étape, avec le nombre d'appels à la base, BEGIN et COMMIT compris. */
+const STEP_WRITES: [string, number, (state: TasksState) => Promise<unknown>, object][] = [
+  ['ajouter', 5, (s) => s.addSteps('t1', ['Un', 'Deux']), { t1: ['a', 'b', 'c', 'id-1', 'id-2'] }],
+  ['renommer', 3, (s) => s.renameStep('b', 'Donner'), {}],
+  ['cocher', 3, (s) => s.setStepStatus('b', 'done'), {}],
+  ['déplacer', 5, (s) => s.moveStep('a', 'down'), { t1: ['b', 'a', 'c'] }],
+  ['retirer', 3, (s) => s.removeStep('b'), { t1: ['a', 'c'] }],
+];
+
+test('étapes, cycle complet : à chaque action, l’état est ce qu’un nouveau lancement lirait', async () => {
+  const store = await loadedStore();
+  const { create, addSteps, renameStep, setStepStatus, moveStep, removeStep } = store.getState();
+  const check = async (titles: string[]) => {
+    const { tasks, steps } = store.getState();
+    expect({ tasks, steps }).toEqual(await afterRestart());
+    expect(steps['id-1']?.map((step) => step.title)).toEqual(titles);
+  };
+  await create({ title: 'Ranger' });
+  await check([]);
+  const added = await addSteps('id-1', ['Trier', 'Jeter', 'Jeter']);
+  expect(added.map(({ id, position, created_at }) => [id, position, created_at])).toEqual([
+    ['id-2', 0, minute(1)],
+    ['id-3', 1, minute(1)],
+    ['id-4', 2, minute(1)],
+  ]);
+  await check(['Trier', 'Jeter', 'Jeter']);
+  expect(await addSteps('id-1', [])).toEqual([]);
+
+  expect(await renameStep('id-4', 'Essuyer')).toEqual({ ...added[2], title: 'Essuyer' });
+  await check(['Trier', 'Jeter', 'Essuyer']);
+  const done = { ...added[1], status: 'done' };
+  expect(await setStepStatus('id-3', 'done')).toEqual(done);
+  expect(await setStepStatus('id-3', 'done')).toEqual(done);
+  await check(['Trier', 'Jeter', 'Essuyer']);
+  expect(await moveStep('id-4', 'up')).toEqual(store.getState().steps['id-1']);
+  await check(['Trier', 'Essuyer', 'Jeter']);
+  expect(await setStepStatus('id-3', 'open')).toMatchObject({ status: 'open', position: 2 });
+
+  await removeStep('id-4');
+  await addSteps('id-1', ['Aérer']);
+  await check(['Trier', 'Jeter', 'Aérer']);
+  for (const id of ['id-2', 'id-3', 'id-5']) await removeStep(id);
+  await check([]);
+});
+
+test.each(STEP_WRITES)('%s une étape ne touche ni l’autre tâche, ni les tâches', async (...row) => {
+  const [, , write, changed] = row;
+  await seedSteps(db);
+  const store = await loadedStore();
+  const before = store.getState();
+  await write(before);
+  const { tasks, steps } = store.getState();
+  expect(stepIds(store.getState())).toEqual({ t1: ['a', 'b', 'c'], t2: ['x'], ...changed });
+  expect(tasks).toBe(before.tasks);
+  expect(steps.t2).toBe(before.steps.t2);
+  expect(steps.t1).not.toEqual(before.steps.t1);
+  expect({ tasks, steps }).toEqual(await afterRestart());
+});
+
+test.each(STEP_WRITES)(
+  '%s, coupé à chaque appel : tout ou rien, et l’état suit',
+  async (...row) => {
+    const [, length, write] = row;
+    const load = 4; // BEGIN, tâches, étapes, COMMIT
+    for (let limit = load; limit <= load + length; limit++) {
+      const path = join(directory, `cut-${limit}.db`);
+      const connection = await openMigrated(path);
+      await seedSteps(connection);
+      const before = await afterRestart(connection);
+      const { db: cut, calls } = cutAfter(connection, limit);
+      const store = await loadedStore(cut);
+      expect(calls()).toBe(load);
+
+      const [result] = await Promise.allSettled([write(store.getState())]);
+      const done = limit === load + length;
+      expect(result.status).toBe(done ? 'fulfilled' : 'rejected');
+      if (done) expect(calls()).toBe(limit);
+      const { tasks, steps } = store.getState();
+      connection.close();
+
+      expect({ tasks, steps }).toEqual(await afterRestart(await open(path)));
+      if (done) expect(steps).not.toEqual(before.steps);
+      else expect({ tasks, steps }).toEqual(before);
+    }
+  },
+);
+
+test.each(STEP_WRITES)(
+  '%s, refusé par la base : rien ne change, puis un nouvel essai passe',
+  async (...row) => {
+    const [, , write] = row;
+    await seedSteps(db);
+    const store = await loadedStore();
+    const before = store.getState();
+    // Refuse au dernier moment : la deuxième étape ajoutée, la dernière étape renumérotée.
+    await db.exec(`
+    CREATE TRIGGER i BEFORE INSERT ON steps WHEN NEW.title = 'Deux' BEGIN SELECT RAISE(ABORT, 'non'); END;
+    CREATE TRIGGER u BEFORE UPDATE ON steps WHEN NEW.id = 'c' OR NEW.position = OLD.position
+      BEGIN SELECT RAISE(ABORT, 'non'); END;
+    CREATE TRIGGER d BEFORE DELETE ON steps BEGIN SELECT RAISE(ABORT, 'non'); END;
+  `);
+    await expect(write(before)).rejects.toMatchObject({ name: 'StorageError', reason: 'refused' });
+    expect(store.getState()).toBe(before);
+    expect(await afterRestart()).toEqual({ tasks: before.tasks, steps: before.steps });
+
+    await db.exec('DROP TRIGGER i; DROP TRIGGER u; DROP TRIGGER d');
+    await write(before);
+    const { tasks, steps } = store.getState();
+    expect(steps).not.toEqual(before.steps);
+    expect({ tasks, steps }).toEqual(await afterRestart());
+  },
+);
+
+test.each(STEP_WRITES)(
+  '%s, base muette : l’état attend, la suite aussi, puis tout s’applique',
+  async (...row) => {
+    const [, , write] = row;
+    await seedSteps(db);
+    let answer = () => {};
+    let silent = false;
+    const silence = new Promise<void>((resolve) => (answer = resolve));
+    const log: string[] = [];
+    const store = await loadedStore({
+      exec: async (sql) => {
+        if (silent && sql === 'COMMIT') await silence;
+        log.push(sql);
+        return db.exec(sql);
+      },
+      getAll: (sql, params) => db.getAll(sql, params),
+    });
+    const before = store.getState();
+    silent = true;
+    log.length = 0;
+    const writes = Promise.all([write(before), before.renameStep('x', 'Ensuite')]);
+    for (let turn = 0; turn < 20; turn++) await new Promise((resolve) => setImmediate(resolve));
+    expect(log).toEqual(['BEGIN IMMEDIATE']);
+    expect(store.getState()).toBe(before);
+
+    answer();
+    await writes;
+    const { tasks, steps } = store.getState();
+    expect(steps.t1).not.toEqual(before.steps.t1);
+    expect(steps.t2).toMatchObject([{ title: 'Ensuite' }]);
+    expect({ tasks, steps }).toEqual(await afterRestart());
+  },
+);
+
+test('étape ou tâche absente : `missing`, aucune ligne écrite, l’état reste', async () => {
+  await seedSteps(db);
+  const store = await loadedStore();
+  const before = store.getState();
+  const written = () => db.getAll('SELECT total_changes() AS count');
+  const count = await written();
+  for (const write of [
+    () => before.addSteps('autre', ['Un']),
+    () => before.addSteps('autre', []),
+    () => before.renameStep('autre', 'X'),
+    () => before.setStepStatus('autre', 'done'),
+    () => before.moveStep('autre', 'up'),
+    () => before.removeStep('autre'),
+  ]) {
+    await expect(write()).rejects.toMatchObject({ name: 'StorageError', reason: 'missing' });
+    expect(store.getState()).toBe(before);
+  }
+  expect(await written()).toEqual(count);
+  expect(await afterRestart()).toEqual({ tasks: before.tasks, steps: before.steps });
+});
+
+test('valeur ou identifiant refusé par le schéma : `refused`, aucune étape écrite', async () => {
+  await seedSteps(db);
+  const store = createTasksStore({
+    storage: createStorage(async () => db),
+    now: () => new Date(minute(0)),
+    newId: () => 'id-1',
+  });
+  await store.getState().load();
+  const before = store.getState();
+  for (const write of [
+    () => before.addSteps('t1', ['Un', 'Deux']),
+    () => before.renameStep('a', null as never),
+    () => before.setStepStatus('a', 'dropped' as never),
+  ]) {
+    await expect(write()).rejects.toMatchObject({ reason: 'refused' });
+    expect(store.getState()).toBe(before);
+  }
+  expect(await afterRestart()).toEqual({ tasks: before.tasks, steps: before.steps });
+});
+
+test('déplacer suit l’ordre de la base, pas la liste affichée', async () => {
+  await seedSteps(db);
+  const store = await loadedStore();
+  // À l'écran : a, b, c. En base : c, b, a.
+  await db.exec(`UPDATE steps SET position = -1 WHERE id = 'c';
+    UPDATE steps SET position = 9 WHERE id = 'a'`);
+  await store.getState().moveStep('a', 'up');
+  expect(store.getState().steps.t1).toMatchObject([
+    { id: 'c', position: 0 },
+    { id: 'a', position: 1 },
+    { id: 'b', position: 2 },
+  ]);
+  expect(store.getState().steps).toEqual((await afterRestart()).steps);
+});
+
+test('actions sur les étapes lancées sans attendre : toutes, dans l’ordre', async () => {
+  await seedSteps(db);
+  const store = await loadedStore(slow(db).db);
+  const s = store.getState();
+  const results = await Promise.allSettled([
+    s.moveStep('a', 'down'),
+    s.moveStep('a', 'down'),
+    s.addSteps('t1', ['Un']),
+    s.removeStep('b'),
+    s.renameStep('b', 'Trop tard'),
+    s.load(),
+    s.moveStep('id-1', 'up'),
+    s.remove('t2'),
+    s.addSteps('t2', ['Trop tard']),
+    s.setStepStatus('x', 'done'),
+  ]);
+  const missing = results.flatMap((result, index) =>
+    result.status === 'rejected' ? [[index, result.reason.reason]] : [],
+  );
+  expect(missing).toEqual([
+    [4, 'missing'],
+    [8, 'missing'],
+    [9, 'missing'],
+  ]);
+  expect(stepIds(store.getState())).toEqual({ t1: ['c', 'id-1', 'a'] });
+  const { tasks, steps } = store.getState();
+  expect({ tasks, steps }).toEqual(await afterRestart());
+});
+
+test('tâches et étapes sont lues dans la même transaction, et arrivent ensemble', async () => {
+  await seedSteps(db);
+  const { db: slowDb, log } = slow(db);
+  const store = newStore(slowDb);
+  const seen: unknown[] = [];
+  store.subscribe((state) => seen.push([state.loaded, state.tasks.length, stepIds(state)]));
+  await store.getState().load();
+  expect(log).toEqual(['BEGIN', 'SELECT', 'SELECT', 'COMMIT']);
+  expect(seen).toEqual([[true, 2, { t1: ['a', 'b', 'c'], t2: ['x'] }]]);
+});
+
+test('écrire des étapes avant le chargement : en base, l’état reste vide, puis complet', async () => {
+  await seedSteps(db);
+  const store = newStore();
+  const before = store.getState();
+  await before.addSteps('t2', ['Un']);
+  await before.moveStep('a', 'down');
+  await before.removeStep('c');
+  expect(store.getState()).toBe(before);
+  expect(before).toMatchObject({ tasks: [], steps: {}, loaded: false });
+  await before.load();
+  expect(stepIds(store.getState())).toEqual({ t1: ['b', 'a'], t2: ['x', 'id-1'] });
 });
