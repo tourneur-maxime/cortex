@@ -10,7 +10,9 @@ import type { Database } from '../db/database';
 import { createStorage } from '../db/storage';
 import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
+import { taskRow } from '../db/testing/tasks';
 import { createSettingsStore, type SettingsState } from '../stores/useSettings';
+import { useTasks } from '../stores/useTasks';
 import { NavigationRestauree } from './NavigationRestauree';
 import { createPositionMemory, LOAD_LIMIT_MS, POSITION_KEY, TASK_ID_MAX } from './position';
 import type { StackProps, TabProps } from './routes';
@@ -59,7 +61,12 @@ const opened: NodeDatabase[] = [];
 
 beforeEach(() => {
   // La limite de lecture ne court que si un test l'avance : une machine lente ne change rien.
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+  jest.useFakeTimers({
+    now: new Date(2027, 0, 5, 9),
+    doNotFake: ['nextTick', 'setImmediate', 'performance'],
+  });
+  // Les tâches sont déjà lues : seuls les réglages passent par la base de ces tests.
+  useTasks.setState({ ...useTasks.getInitialState(), tasks: [taskRow('exemple')], loaded: true });
   folder = mkdtempSync(join(tmpdir(), 'cortex-'));
   path = join(folder, 'cortex.db');
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -138,7 +145,9 @@ const at = (tab: string, taskId: string | null = null) => ({ version: 1, tab, ta
 const position = (tab: string, taskId: string | null = null) => JSON.stringify(at(tab, taskId));
 
 function expectTab(name: string) {
-  expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+  // Le titre de l'écran Aujourd'hui est la date.
+  const heading = name === 'Aujourd’hui' ? 'Mardi 5 janvier' : name;
+  expect(screen.getByRole('header', { name: heading })).toBeOnTheScreen();
   expect(screen.getByRole('button', { selected: true })).toHaveAccessibleName(name);
 }
 
@@ -173,7 +182,7 @@ test.each([
 
 test('détail ouvert : rouvert au lancement suivant, et Revenir retrouve son onglet', async () => {
   const first = await launch();
-  await tap('Ouvrir une tâche d’exemple');
+  await tap('Je m’y mets →');
   expect(await inBase(first.db)).toEqual([at('Aujourdhui', 'exemple')]);
   await first.quit();
 
@@ -405,7 +414,7 @@ test('une écriture par changement : aucune au démarrage, ni au rendu, ni sur l
   expect(save).not.toHaveBeenCalled();
 
   await tap('Aujourd’hui');
-  await tap('Ouvrir une tâche d’exemple');
+  await tap('Je m’y mets →');
   await tap('Revenir');
   expect(save.mock.calls).toEqual([
     [POSITION_KEY, at('Aujourdhui')],
@@ -505,7 +514,7 @@ test('un second plantage montre une page neutre, sans boucle, avec un retour', a
   expectTab('Aujourd’hui');
 
   for (let i = 0; i < 2; i++) {
-    await tap('Ouvrir une tâche d’exemple');
+    await tap('Je m’y mets →');
     expect(screen.getByRole('header')).toHaveTextContent('Petite pause');
     expect(await inBase(db)).toEqual([null]);
     await tap('Revenir à Aujourd’hui');

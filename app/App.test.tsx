@@ -6,6 +6,7 @@ import { openDatabase } from './src/db/open';
 import { openMigrated } from './src/db/testing/appDatabase';
 import type { NodeDatabase } from './src/db/testing/nodeDatabase';
 import { useSettings } from './src/stores/useSettings';
+import { useTasks } from './src/stores/useTasks';
 
 // La vraie file, sur une base neuve par test. App.restart.test.tsx prend aussi la vraie ouverture.
 let mockDb: NodeDatabase;
@@ -16,13 +17,14 @@ jest.mock('./src/db/open', () => {
 });
 
 const dev = globalThis as unknown as { __DEV__: boolean };
-const ACCUEIL = 'Ta journée s’affichera ici, une chose à la fois.';
+const ACCUEIL = 'Rien ne t’attend ici pour l’instant. Tu peux refermer l’app tranquillement.';
 
 beforeEach(async () => {
   // La limite de lecture de la position ne court pas : une machine lente ne change rien.
   jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
   mockDb = await openMigrated();
   useSettings.setState(useSettings.getInitialState(), true);
+  useTasks.setState(useTasks.getInitialState(), true);
 });
 
 afterEach(() => {
@@ -64,18 +66,40 @@ test('base refusée : l’accueil s’affiche, le refus est journalisé, aucun r
   const unhandled = jest.fn();
   process.on('unhandledRejection', unhandled);
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-  jest.mocked(openDatabase).mockRejectedValueOnce(refusal).mockRejectedValueOnce(refusal);
+  // Trois demandes : l'ouverture au démarrage, les réglages, puis les tâches.
+  for (let i = 0; i < 3; i++) jest.mocked(openDatabase).mockRejectedValueOnce(refusal);
 
   await render(<App />);
   // Node signale un rejet non géré une fois les microtâches vidées, avant le setImmediate suivant.
   await new Promise((resolve) => setImmediate(resolve));
 
-  expect(screen.getByText(ACCUEIL)).toBeOnTheScreen();
+  expect(screen.getByText('Ta liste n’a pas pu s’afficher. Rien n’a été effacé.')).toBeTruthy();
   expect(log.mock.calls).toEqual([
     ['Ouverture de la base refusée', refusal],
     ['Réglages non lus', expect.objectContaining({ reason: 'unavailable', cause: refusal })],
+    ['Tâches non lues', expect.objectContaining({ reason: 'unavailable', cause: refusal })],
   ]);
   expect(unhandled).not.toHaveBeenCalled();
   process.off('unhandledRejection', unhandled);
   log.mockRestore();
+
+  // La base répond de nouveau : la personne n'a pas à relancer l'app.
+  await fireEvent.press(screen.getByRole('button', { name: 'Réessayer' }));
+  expect(screen.getByText(ACCUEIL)).toBeOnTheScreen();
 });
+
+test.each([
+  ['Aujourdhui', [true]],
+  ['Inbox', []],
+])(
+  'reprise sur %s : les tâches ne se lisent qu’après les réglages, si l’écran sert',
+  async (tab, reads) => {
+    const value = JSON.stringify({ version: 1, tab, taskId: null });
+    await mockDb.getAll('INSERT INTO settings VALUES (?, ?)', ['navigation', value]);
+    const settingsRead: boolean[] = [];
+    const load = async () => void settingsRead.push(useSettings.getState().loaded);
+    useTasks.setState({ load });
+    await render(<App />);
+    expect(settingsRead).toEqual(reads);
+  },
+);
