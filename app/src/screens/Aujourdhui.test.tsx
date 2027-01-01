@@ -11,7 +11,8 @@ import { insertTask, type NewTask, setTaskStatus, type TaskStatus } from '../db/
 import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { taskRow } from '../db/testing/tasks';
-import { SAME_TAP_MS, SLOW_READ_MS } from '../lib/useToday';
+import { SLOW_MS } from '../lib/useReading';
+import { SAME_TAP_MS } from '../lib/useToday';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
 import { useTasks } from '../stores/useTasks';
@@ -119,7 +120,7 @@ function slowTimer() {
   const clear = jest.spyOn(globalThis, 'clearTimeout');
   const set = jest.spyOn(globalThis, 'setTimeout');
   return () => {
-    const limit = set.mock.calls.findLastIndex(([, delay]) => delay === SLOW_READ_MS);
+    const limit = set.mock.calls.findLastIndex(([, delay]) => delay === SLOW_MS);
     expect(limit).toBeGreaterThanOrEqual(0);
     return clear.mock.calls.some(([timer]) => timer === set.mock.results[limit]!.value);
   };
@@ -594,7 +595,7 @@ test('base muette : attente, puis le texte le dit, les onglets marchent, la rép
   const answer = silence();
   await show();
   expect(screen.getByText(WAITING)).toBeOnTheScreen();
-  await pass(SLOW_READ_MS - 1);
+  await pass(SLOW_MS - 1);
   expect(screen.getByText(WAITING)).toBeOnTheScreen();
   await pass(1);
   expect(screen.getByText(SLOW)).toBeOnTheScreen();
@@ -641,7 +642,7 @@ test.each(['sur l’écran', 'dans l’app'])(
       await tap('Inbox');
       await tap('Aujourd’hui');
     };
-    await pass(SLOW_READ_MS - 1);
+    await pass(SLOW_MS - 1);
     await back();
     expect(reads.count()).toBe(1);
     await pass(1);
@@ -655,7 +656,7 @@ test.each(['sur l’écran', 'dans l’app'])(
     expect(screen.getByText(WAITING)).toBeOnTheScreen();
     await back();
     expect(reads.count()).toBe(2);
-    await pass(SLOW_READ_MS);
+    await pass(SLOW_MS);
     expect(screen.getByText(SLOW)).toBeOnTheScreen();
     await reads.accept(1);
     expect(visible()).toEqual(['Tâche 1']);
@@ -776,7 +777,7 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   for (const text of [WAITING, SLOW]) {
     expect(screen.getByText(text)).toBeOnTheScreen();
     expectTone();
-    await pass(SLOW_READ_MS);
+    await pass(SLOW_MS);
   }
   await answer();
   expect(screen.getByText(EMPTY)).toBeOnTheScreen();
