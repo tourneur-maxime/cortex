@@ -12,7 +12,7 @@ import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { taskRow } from '../db/testing/tasks';
 import { SLOW_MS } from '../lib/useReading';
-import { SAME_TAP_MS } from '../lib/useToday';
+import { detailClosed, SAME_TAP_MS } from '../lib/useToday';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
 import { useCaptures } from '../stores/useCaptures';
@@ -51,6 +51,7 @@ beforeEach(async () => {
   db = await openMigrated();
   mockOpen.mockReset().mockImplementation(async () => db);
   useTasks.setState(useTasks.getInitialState(), true);
+  detailClosed(-Infinity);
   // L'Inbox, où ces tests font un détour, n'a rien à lire : les appels à la base sont ceux d'ici.
   useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -372,6 +373,16 @@ test('dépliée, la 5e tâche arrivée sous le doigt ignore les appuis pendant 5
   await pass(1);
   await tick('Tâche 5');
   expect(await status('Tâche 5')).toBe('done');
+});
+
+test.each(['d’onglet', 'dans l’app'])('retour %s : une case répond aussitôt', async (trip) => {
+  const { leave, back } = trips[trip]!;
+  await addMany(3);
+  await show();
+  await leave();
+  await back();
+  await tick('Tâche 3');
+  expect(await status('Tâche 3')).toBe('done');
 });
 
 test('l’horloge du téléphone recule : les cases répondent toujours', async () => {

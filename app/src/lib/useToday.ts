@@ -12,6 +12,8 @@
  * - Double appui : la tâche cochée garde sa place `SAME_TAP_MS` après la dernière coche, le second appui
  *   tombe donc sur elle, et une autre case touchée entre-temps se coche. Quand la liste bouge enfin, une
  *   case qui en remplace une autre ignore les appuis pendant `SAME_TAP_MS` : le doigt visait l'ancienne.
+ * - Détail fermé par un appui (« Revenir », « Je la supprime ») : pendant `SAME_TAP_MS`, le suivant visait
+ *   encore le détail, aucune case ne répond. Un retour d'onglet, dans l'app ou par le geste ne retient rien.
  * - Minuit, app ouverte : la date suit à la prochaine coche, ou au retour sur l'écran ou dans l'app.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,6 +23,12 @@ import { planDay } from './today';
 import { useReading } from './useReading';
 
 export const SAME_TAP_MS = 500;
+
+let closedAt = -Infinity;
+/** Un appui vient de fermer le détail. Les tests passent `-Infinity` pour repartir de zéro. */
+export const detailClosed = (at = Date.now()) => {
+  closedAt = at;
+};
 
 type Mark = 'saving' | 'done' | 'refused' | undefined;
 type Marks = Record<string, Mark>;
@@ -68,7 +76,7 @@ export function useToday() {
 
   const check = async (id: string) => {
     const since = slots.current.find((slot) => slot.id === id)?.since ?? -Infinity;
-    const moved = Math.abs(Date.now() - since) < SAME_TAP_MS;
+    const moved = [since, closedAt].some((at) => Math.abs(Date.now() - at) < SAME_TAP_MS);
     if (moved || ticked(id) || writing.current.has(id)) return;
     writing.current.add(id);
     const today = new Date();

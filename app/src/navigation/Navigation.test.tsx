@@ -83,8 +83,9 @@ function page() {
 
 const ofType = (type: string) => screen.root!.queryAll((node) => node.type === type);
 
-function expectDetail() {
-  expect(screen.getByRole('header')).toHaveTextContent('Une tâche');
+/** Sans titre donné : une tâche absente, donc l'écran neutre. */
+function expectDetail(title = 'Une tâche') {
+  expect(screen.getByRole('header')).toHaveTextContent(title);
   for (const name of TABS) expect(screen.queryByRole('button', { name })).toBeNull();
 }
 
@@ -175,7 +176,7 @@ test('« Je m’y mets » ouvre le détail, sans barre d’onglets, avec son ide
   const ref = await start();
   await fireEvent.press(screen.getByRole('button', { name: OPEN_TASK }));
 
-  expectDetail();
+  expectDetail('exemple');
   expect(ref.getCurrentRoute()).toMatchObject({
     name: 'TaskDetail',
     params: { taskId: 'exemple' },
@@ -231,7 +232,7 @@ test('deux touchers rapides sur Revenir ne changent pas d’onglet', async () =>
 test('deux touchers rapides sur « Je m’y mets » n’empilent pas deux détails', async () => {
   await start();
   await tapTwice(OPEN_TASK);
-  expectDetail();
+  expectDetail('exemple');
   await fireEvent.press(screen.getByRole('button', { name: 'Revenir' }));
   expectTab('Aujourd’hui');
 });

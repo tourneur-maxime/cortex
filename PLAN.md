@@ -5,10 +5,10 @@
 1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27).
 2. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
 3. Répondre à 6 (B3 part sur son défaut), valider les textes (26, 31), décider du sort des brouillons (32).
-4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36), le chrono resté lancé (37).
+4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `580c4d3` après la PR 24, CI verte, 480 tests de l'app et 24 des scripts (4 sautés sans JDK). Tout le code écrit est fusionné, rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `2c36a47` après la PR 26, 527 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a est fusionné, B3b est en PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -30,7 +30,7 @@ Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.
 2. B2, coupé en deux (entrées 4 et 7) :
    - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 33) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
-3. B3 : tâches, micro-étapes, chronométrage, en cinq PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 37)
+3. B3 : tâches, micro-étapes, chronométrage, en cinq PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 38)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
 5. B5 : onboarding en 3 questions (entrée 9)
 6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
@@ -110,13 +110,13 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 24 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». La PR 24 est fusionnée, `main` à `580c4d3`. B3 est conçu en cinq PR (« Conception de B3 »). Prochain numéro libre de `QUESTIONS.md` : 38 ; 38 et 39 sont réservés à B3a. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 26 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3) et 26 (B3a, étapes : requêtes et état) sont fusionnées, `main` à `2c36a47`. B3b (détail, statuts, suppression, patron d'écriture) est en PR ; B3c à B3e suivent. Prochain numéro libre de `QUESTIONS.md` : 39. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
 **A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel, et le propriétaire n'a pas de téléphone Android (2027-01-01, journal). Une autre voie d'essai est à trouver (`QUESTIONS.md` 20). A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
-**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule, avec B2a ChampTexte (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg`, chargement d'image compris, est compilée dans l'APK (`QUESTIONS.md` 11). Les écrans sont provisoires, sauf l'Inbox et Aujourd'hui, qui reste vide tant que rien ne crée de tâche (B2b, ou B3c). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
+**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule, avec B2a ChampTexte (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg`, chargement d'image compris, est compilée dans l'APK (`QUESTIONS.md` 11). Réglages est provisoire ; le détail d'une tâche ne l'est plus (B3b). Aujourd'hui reste vide tant que rien ne crée de tâche (B2b, ou B3c). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
 ### Avant le premier APK distribué
 
@@ -166,7 +166,8 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - à savoir : le vidage du champ pendant une composition au clavier (correction automatique, saisie asiatique) n'est pas prouvable sous Jest (`QUESTIONS.md` 20) ;
   - le 2027-01-01, au premier `npm test` d'une vérification, deux tests ont dépassé 5 s (`app/App.test.tsx`, `app/src/tokens.test.tsx`) pendant que d'autres suites tournaient ; pas revus en quatre relances.
 - B2b : garé (`QUESTIONS.md` 27). Jusque-là, rien n'est trié automatiquement : ce qui est capturé reste dans l'Inbox, et n'arrivera sur Aujourd'hui que par ton geste, avec le bouton de B3c (`QUESTIONS.md` 35).
-- B3, B6 : remplacer le contenu provisoire du détail d'une tâche et de Réglages. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
+- B3b, aucun essai sur appareil : la place exacte des boutons sous le doigt et la lecture à voix haute ne sont prouvées que par les réglages (`QUESTIONS.md` 20).
+- B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
 - B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 170). Laissés tels quels : ils deviendront exacts avec B6.
@@ -240,6 +241,8 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01, interprétation de la session (pas ses mots) : la suite de la Phase 1 part, sur le défaut écrit de chaque entrée ouverte. L'entrée 21 est fermée et retirée de `QUESTIONS.md` ; les autres restent ouvertes. Borne de la séance : « Ordre de travail ».
 - 2027-01-01 : PR 24 fusionnée (décision de continuer), `main` à `580c4d3`.
 - 2027-01-01 : conception de B3 écrite (« Conception de B3 ») ; entrées 34 à 37 ouvertes.
+- 2027-01-01 : PR 25 (cette conception) et PR 26 (B3a) fusionnées, `main` à `2c36a47`.
+- 2027-01-01 : B3b en PR ; entrée 38 ouverte (textes de l'écran absents de la 36).
 
 ## Rétrospective de la Phase 0
 
