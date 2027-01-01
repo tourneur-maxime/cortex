@@ -147,6 +147,16 @@ Base : `cortex.db` (SQLite via expo-sqlite), WAL activé, `foreign_keys = ON`.
 - Migrations additives uniquement ; ne jamais modifier une migration publiée.
 - Export JSON = dump de toutes les tables (l'utilisateur possède tout), réimportable intégralement.
 
+### 4.9 `timer` — chrono en cours (migration 002)
+
+| Colonne | Type | Contraintes | Rôle |
+| --- | --- | --- | --- |
+| `id` | INTEGER | PRIMARY KEY, CHECK ∈ (1) | Une ligne au plus : un seul chrono à la fois |
+| `task_id` | TEXT | NOT NULL REFERENCES tasks(id) ON DELETE CASCADE | Tâche mesurée, pas l'étape |
+| `started_at` | TEXT | NOT NULL | ISO 8601 UTC |
+
+Pas de ligne : aucun chrono ne tourne. À l'arrêt, la ligne part et son temps s'ajoute à `tasks.actual_min`, dans la même transaction.
+
 ## 5. Couche IA
 
 ```typescript

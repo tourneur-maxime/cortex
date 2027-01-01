@@ -4,7 +4,7 @@ import { type NodeDatabase, openNodeDatabase } from './testing/nodeDatabase';
 
 const NOW = '2027-01-04T08:00:00.000Z';
 
-// Recopié de docs/architecture.md (4.1 à 4.7), pas du SQL : [colonne, type, NOT NULL, défaut].
+// Recopié de docs/architecture.md (4.1 à 4.7, et 4.9), pas du SQL : [colonne, type, NOT NULL, défaut].
 type Column = [name: string, type: string, notNull: boolean, defaultValue: string | null];
 const COLUMNS: Record<string, Column[]> = {
   tasks: [
@@ -66,6 +66,11 @@ const COLUMNS: Record<string, Column[]> = {
     ['key', 'TEXT', false, null],
     ['value', 'TEXT', true, null],
   ],
+  timer: [
+    ['id', 'INTEGER', false, null],
+    ['task_id', 'TEXT', true, null],
+    ['started_at', 'TEXT', true, null],
+  ],
 };
 
 const INDEXES: Record<string, Record<string, string[]>> = {
@@ -76,6 +81,7 @@ const INDEXES: Record<string, Record<string, string[]>> = {
   memories: { idx_memories_kind: ['kind'] },
   rewards: {},
   settings: {},
+  timer: {},
 };
 
 let db: NodeDatabase;
@@ -109,6 +115,7 @@ function insert(table: string, values: Record<string, string> = {}): Promise<voi
     },
     rewards: { id: "'r1'", label: "'15 min de jeu'", week_key: "'2027-W01'" },
     settings: { key: "'tone_level'", value: "'1'" },
+    timer: { id: '1', task_id: "'t1'", started_at: `'${NOW}'` },
   };
   const row = { ...valid[table], ...values };
   return db.exec(
@@ -116,12 +123,12 @@ function insert(table: string, values: Record<string, string> = {}): Promise<voi
   );
 }
 
-test('v0 → v1 crée exactement les 7 tables et passe la version à 1', async () => {
+test('v0 → v2 crée exactement les 8 tables et passe la version à 2', async () => {
   const tables = await db.getAll<{ name: string }>(
     "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
   );
   expect(tables.map((table) => table.name)).toEqual(Object.keys(COLUMNS).sort());
-  expect(await db.getAll('PRAGMA user_version')).toEqual([{ user_version: 1 }]);
+  expect(await db.getAll('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
 });
 
 test.each(Object.keys(COLUMNS))(
@@ -164,6 +171,7 @@ test('les clés étrangères sont celles du document', async () => {
   expect(keys).toEqual([
     { source: 'captures', via: 'task_id', target: 'tasks', column: 'id', on_delete: 'NO ACTION' },
     { source: 'steps', via: 'task_id', target: 'tasks', column: 'id', on_delete: 'CASCADE' },
+    { source: 'timer', via: 'task_id', target: 'tasks', column: 'id', on_delete: 'CASCADE' },
   ]);
 });
 
@@ -176,15 +184,16 @@ const ALLOWED: [table: string, column: string, accepted: string[], refused: stri
   ['captures', 'source', ["'voice'", "'keyboard'", "'share'", "'emergency'"], ["'email'"]],
   ['energy_logs', 'level', ['1', '5'], ['0', '6']],
   ['memories', 'kind', ["'object'", "'person'", "'procedure'", "'note'"], ["'place'"]],
+  ['timer', 'id', ['1'], ['0', '2', '-1']],
 ];
 
 test.each(ALLOWED)('%s.%s : valeurs acceptées et refusées', async (table, column, ok, refused) => {
-  if (table === 'steps') await insert('tasks');
+  if (table === 'steps' || table === 'timer') await insert('tasks');
   for (const value of refused) {
     await expect(insert(table, { [column]: value })).rejects.toThrow('CHECK constraint failed');
   }
   for (const [index, value] of ok.entries()) {
-    await insert(table, { id: `'ok${index}'`, [column]: value });
+    await insert(table, { ...(column !== 'id' && { id: `'ok${index}'` }), [column]: value });
   }
   expect(await db.getAll(`SELECT id FROM ${table}`)).toHaveLength(ok.length);
 });
@@ -237,6 +246,29 @@ test('supprimer une tâche supprime ses étapes, et seulement les siennes', asyn
   await insert('steps', { id: "'s2'", task_id: "'t2'" });
   await db.exec("DELETE FROM tasks WHERE id = 't1'");
   expect(await db.getAll('SELECT id FROM steps')).toEqual([{ id: 's2' }]);
+});
+
+test('un seul chrono : la base refuse une seconde ligne, avec ou sans identifiant', async () => {
+  await insert('tasks');
+  await insert('tasks', { id: "'t2'" });
+  await expect(insert('timer', { task_id: "'absente'" })).rejects.toThrow('FOREIGN KEY');
+  await insert('timer');
+  await expect(insert('timer', { task_id: "'t2'" })).rejects.toThrow('UNIQUE constraint failed');
+  for (const id of ['2', 'NULL'])
+    await expect(insert('timer', { id, task_id: "'t2'" })).rejects.toThrow('CHECK constraint');
+  expect(await db.getAll('SELECT * FROM timer')).toEqual([
+    { id: 1, task_id: 't1', started_at: NOW },
+  ]);
+});
+
+test('supprimer une tâche retire son chrono, pas celui d’une autre', async () => {
+  await insert('tasks');
+  await insert('tasks', { id: "'t2'" });
+  await insert('timer');
+  await db.exec("DELETE FROM tasks WHERE id = 't2'");
+  expect(await db.getAll('SELECT task_id FROM timer')).toEqual([{ task_id: 't1' }]);
+  await db.exec("DELETE FROM tasks WHERE id = 't1'");
+  expect(await db.getAll('SELECT * FROM timer')).toEqual([]);
 });
 
 // Comportement du document tel quel (captures.task_id sans ON DELETE) : voir QUESTIONS.md 4.
