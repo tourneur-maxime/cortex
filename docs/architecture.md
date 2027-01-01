@@ -30,7 +30,7 @@ cortex/
 │   │   ├── navigation/         # Tabs : Aujourd'hui, Inbox, Réglages (+ Énergie, Jardin en V1.5+)
 │   │   ├── screens/            # 1 fichier par écran (15 écrans des esquisses)
 │   │   ├── components/         # Carte, Anneau, Jauge, Pilule, Case, BoutonDoux…
-│   │   ├── stores/             # Zustand : useTasks, useEnergy, useSettings
+│   │   ├── stores/             # Zustand : useTasks, useCaptures, useEnergy, useSettings
 │   │   ├── db/                 # schema.sql, migrations/, queries/
 │   │   ├── ai/                 # SEULE couche autorisée à importer llama.rn/whisper.rn
 │   │   │   ├── engine.ts       # interface AiEngine unique

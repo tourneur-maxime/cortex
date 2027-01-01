@@ -4,11 +4,12 @@ import { BackHandler, Linking, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { taskRow } from '../db/testing/tasks';
+import { useCaptures } from '../stores/useCaptures';
 import { useTasks } from '../stores/useTasks';
 import { Navigation } from './Navigation';
 import type { StackParams, TabParams } from './routes';
 
-// Les tâches sont déjà lues : la navigation seule est à l'essai, la base n'est pas ouverte.
+// Les tâches et les captures sont déjà lues : la navigation seule est à l'essai, la base n'est pas ouverte.
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
 
 const OPEN_TASK = 'Je m’y mets →';
@@ -33,6 +34,7 @@ beforeEach(() => {
     doNotFake: ['nextTick', 'setImmediate', 'performance'],
   });
   useTasks.setState({ ...useTasks.getInitialState(), tasks: [taskRow('exemple')], loaded: true });
+  useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   // Le bouton d'Android : React Navigation s'y abonne, le test appelle ce qu'il a abonné.
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
     pressBack = () => handler({} as never);

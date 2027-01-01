@@ -15,6 +15,7 @@ import { SLOW_MS } from '../lib/useReading';
 import { SAME_TAP_MS } from '../lib/useToday';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
+import { useCaptures } from '../stores/useCaptures';
 import { useTasks } from '../stores/useTasks';
 
 /** Ce que rend l'ouverture de la base. La vraie file de `storage`, sur un vrai SQLite. */
@@ -50,6 +51,8 @@ beforeEach(async () => {
   db = await openMigrated();
   mockOpen.mockReset().mockImplementation(async () => db);
   useTasks.setState(useTasks.getInitialState(), true);
+  // L'Inbox, où ces tests font un détour, n'a rien à lire : les appels à la base sont ceux d'ici.
+  useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
   // Déjà un faux dans le réglage de Jest, que `restoreAllMocks` ne vide pas.
   announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
@@ -679,7 +682,10 @@ test('aller et venir n’accumule pas d’abonnés, quitter l’app n’en laiss
   const { unmount } = await show();
   for (let i = 0; i < 3; i++) {
     expect(watching()).toBe(1);
+    // L'Inbox a le sien, Réglages n'en a pas : celui d'Aujourd'hui est bien parti.
     await tap('Inbox');
+    expect(watching()).toBe(1);
+    await tap('Réglages');
     expect(watching()).toBe(0);
     await tap('Aujourd’hui');
   }

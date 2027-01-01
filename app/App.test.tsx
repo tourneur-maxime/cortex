@@ -1,10 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { get } from 'node:http';
+import { Socket } from 'node:net';
 import { StatusBar, useColorScheme } from 'react-native';
 
 import App from './App';
 import { openDatabase } from './src/db/open';
 import { openMigrated } from './src/db/testing/appDatabase';
 import type { NodeDatabase } from './src/db/testing/nodeDatabase';
+import { useCaptures } from './src/stores/useCaptures';
 import { useSettings } from './src/stores/useSettings';
 import { useTasks } from './src/stores/useTasks';
 
@@ -25,6 +28,7 @@ beforeEach(async () => {
   mockDb = await openMigrated();
   useSettings.setState(useSettings.getInitialState(), true);
   useTasks.setState(useTasks.getInitialState(), true);
+  useCaptures.setState(useCaptures.getInitialState(), true);
 });
 
 afterEach(() => {
@@ -48,6 +52,13 @@ test.each([
   // La démo vit dans Réglages : sept titres de plus que celui de l'écran, en développement seulement.
   await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
   expect(screen.getAllByRole('header')).toHaveLength(headings);
+});
+
+test('dans les tests, fetch et les connexions TCP échouent (jest.setup.ts)', () => {
+  expect(() => fetch('http://localhost')).toThrow('Connexion coupée');
+  expect(() => new Socket().connect(80)).toThrow('Connexion coupée');
+  expect(() => get('http://localhost')).toThrow('Connexion coupée');
+  expect(typeof XMLHttpRequest).toBe('undefined');
 });
 
 test('téléphone en mode sombre : les icônes de la barre d’état restent sombres', async () => {
@@ -89,17 +100,20 @@ test('base refusée : l’accueil s’affiche, le refus est journalisé, aucun r
 });
 
 test.each([
-  ['Aujourdhui', [true]],
-  ['Inbox', []],
+  ['Aujourdhui', ['tâches, réglages lus : true']],
+  ['Inbox', ['captures, réglages lus : true']],
+  ['Reglages', []],
 ])(
-  'reprise sur %s : les tâches ne se lisent qu’après les réglages, si l’écran sert',
+  'reprise sur %s : seul l’écran ouvert lit sa liste, et après les réglages',
   async (tab, reads) => {
     const value = JSON.stringify({ version: 1, tab, taskId: null });
     await mockDb.getAll('INSERT INTO settings VALUES (?, ?)', ['navigation', value]);
-    const settingsRead: boolean[] = [];
-    const load = async () => void settingsRead.push(useSettings.getState().loaded);
-    useTasks.setState({ load });
+    const seen: string[] = [];
+    const load = (list: string) => async () =>
+      void seen.push(`${list}, réglages lus : ${useSettings.getState().loaded}`);
+    useTasks.setState({ load: load('tâches') });
+    useCaptures.setState({ load: load('captures') });
     await render(<App />);
-    expect(settingsRead).toEqual(reads);
+    expect(seen).toEqual(reads);
   },
 );

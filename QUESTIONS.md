@@ -90,7 +90,7 @@ Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, 
 - Garder ces valeurs : A3b et les écrans suivants partent dessus.
 - Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
 
-Défaut : les valeurs livrées. L'APK actuel ne montre que les couleurs, les textes et le bouton des écrans provisoires ; les cartes, pilules, cases, jauge et anneau n'y sont pas (question 16).
+Défaut : les valeurs livrées. Un APK construit après B2a montre les couleurs, les textes, les boutons, le champ de texte et les cartes ; ceux d'essai existants (`v0.0.0-test.1` à `.4`) n'ont que les écrans provisoires. Dans tous, les pilules et les cases attendent des tâches, la jauge et l'anneau n'y sont pas (question 16).
 
 ## 10
 
@@ -208,7 +208,7 @@ Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bout
 
 Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
 
-Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Il ne voit ni carte, ni pilule, ni case : Aujourd'hui (B1) les affiche, mais seulement quand il y a des tâches, donc à partir de B2. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Il ne voit ni pilule ni case : Aujourd'hui (B1) les affiche, mais seulement quand il y a des tâches, donc à partir de B2b ou de B3. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
 
 - Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
 - Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : la personne qui a le téléphone les juge dès maintenant. Il faut un travail de plus sur la construction de l'APK.
@@ -298,7 +298,7 @@ Défaut : continuer, sur la foi de ta consigne « continue d'avancer » (2027-01
 
 Quelles tâches ont leur place sur Aujourd'hui, et que devient celle que tu n'as pas faite ?
 
-Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'à la capture (B2), rien dans l'app ne crée de tâche : tu ne verras que l'écran vide.
+Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'au tri (B2b) ou à B3, rien dans l'app ne crée de tâche : tu ne verras que l'écran vide.
 
 - Seulement « maintenant » : la liste ne contient que ce que tu y as mis.
 - Ajouter ce qui arrive à échéance aujourd'hui : une échéance ne passe pas inaperçue, mais des tâches apparaissent sans que tu les aies choisies.
@@ -376,3 +376,67 @@ Fait du code : `app/src/ai/` n'existe pas.
 Je propose (a) : c'est la seule qui respecte `AGENTS.md` (4.2), et un écran ne doit jamais connaître la différence.
 
 Défaut : le tri (B2b) est garé jusqu'à ta réponse. D'ici là, ce que tu captures reste dans l'Inbox, et Aujourd'hui reste vide.
+
+## 28
+
+Où notes-tu ce qui te passe par la tête ?
+
+Cas concret : tu es sur Aujourd'hui et tu penses au pain. Tu touches l'onglet Inbox, tu touches le champ, tu écris, tu touches « Je pose ça ici ». L'esquisse montre autre chose : un écran « Vide ta tête », avec une bascule Voix / Clavier. Fait du code : l'app n'a que trois onglets, et la voix est prévue en Phase 3 (C4).
+
+- Le champ en haut de l'Inbox : rien de plus à apprendre, et tu vois aussitôt ce que tu viens de noter.
+- Un écran à part, ouvert depuis Aujourd'hui : rien d'autre sous les yeux pendant que tu notes, mais un écran de plus à ouvrir et à fermer.
+
+Défaut : le champ en haut de l'Inbox, sans bascule Voix.
+
+À savoir : la correction et les suggestions du clavier restent celles du téléphone. Certains claviers envoient ce qu'on tape à leur éditeur. Cortex n'envoie rien, mais ne peut pas l'empêcher.
+
+## 29
+
+Que devient un texte en vrac, et peux-tu en retirer une ligne ?
+
+Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides, ou faites de caractères invisibles, sont ignorées ; deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur, tant que B2b ou B3 ne l'apporte pas.
+
+- Une ligne = une capture : chaque idée pourra devenir une tâche. Une phrase coupée par « Entrée » fait deux cartes.
+- Tout le texte = une seule capture : rien n'est découpé, mais trois idées restent collées dans la même carte.
+- En plus, pouvoir retirer une carte dès maintenant : l'erreur s'efface, et il faut décider si elle peut se rattraper.
+
+Défaut : une ligne = une capture, sans retrait. Veux-tu pouvoir en retirer une tout de suite, ou avec B2b et B3 ?
+
+## 30
+
+« Capture en moins de 3 secondes » : de quel moment à quel moment ?
+
+Cas concret : tu penses au pain, tu sors le téléphone. Aucun document ne dit quand le compte commence ; `docs/concept.md` (ligne 38) dit seulement « vider la tête en 3 secondes ».
+
+- De l'Inbox affichée à la capture enregistrée, pour une ligne courte : on mesure ce que l'écran te demande.
+- Du téléphone en main à la capture enregistrée : plus proche de la vraie vie, mais le démarrage de l'app compte, et il faudrait sans doute un raccourci hors de l'app.
+
+Défaut : la première. Elle n'est pas mesurée, faute d'appareil (question 20). Prouvé par les tests : un seul appui après la saisie, une seule écriture en base, et le champ est vide et prêt pour la suivante.
+
+## 31
+
+Ces textes de l'Inbox te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
+
+- En haut : « Tout ce qui te passe par la tête peut se poser ici. » Au-dessus du champ : « Ce que tu as en tête ». Dans le champ vide : « Une idée par ligne ».
+- Le bouton : « Je pose ça ici ». L'esquisse disait « C'est capturé ✓ » : sur un bouton, ce serait dire que c'est fait avant l'appui. Ce texte sert donc de confirmation, sous le bouton, une fois l'écriture finie.
+- L'écriture dure plus d'une seconde : « L'enregistrement prend son temps. Voici ton texte en attendant. », et ton texte dessous. Dès l'appui, le champ est vide et tu peux écrire la suite.
+- Le texte n'est pas enregistré : « Ton texte n'a pas pu s'enregistrer. Il est revenu dans le champ. » Il revient devant ce que tu as écrit entre-temps. Le même bouton réessaie.
+- Aucune capture : « Rien de posé ici pour l'instant. » Plus de 50 : « Voir la suite ».
+- La liste se lit, tarde ou ne s'ouvre pas : les textes d'Aujourd'hui (question 26).
+
+Les options : les garder, ou en changer un. Ils sont en tête d'`app/src/screens/Inbox.tsx`, sauf « Réessayer » et « Voir la suite », plus bas. Les textes de l'esquisse sur le tri de la nuit ne sont pas repris : ce tri n'existe pas.
+
+Défaut : ces textes.
+
+## 32
+
+Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
+
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton.
+
+- Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
+- Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.
+
+Je propose d'enregistrer le brouillon : perdre un texte est ce que cet écran doit éviter.
+
+Défaut : garder ainsi, rien de plus n'est construit sans ta réponse.

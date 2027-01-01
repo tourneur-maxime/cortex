@@ -7,3 +7,12 @@ jest.mock('react-native-safe-area-context', () => ({
     insets: { top: 47, bottom: 34, left: 0, right: 0 },
   },
 }));
+
+// Dans les tests, `fetch` et toute connexion TCP de Node (http, https, http2, net, tls) échouent au lieu
+// de sortir. Ne sont pas coupés : UDP, DNS, processus enfants et workers. Jest n'a pas XMLHttpRequest.
+// La preuve sur l'app elle-même reste le test no-network (B6).
+const offline = () => {
+  throw new Error('Connexion coupée pendant les tests');
+};
+globalThis.fetch = offline;
+jest.requireActual<typeof import('node:net')>('node:net').Socket.prototype.connect = offline;
