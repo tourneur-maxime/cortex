@@ -11,6 +11,7 @@ import { insertSteps } from '../db/queries/steps';
 import { insertTask, setTaskStatus, type TaskStatus } from '../db/queries/tasks';
 import { cutAfter, openMigrated } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
+import { stepsDraft } from '../lib/useTaskDetail';
 import { detailClosed } from '../lib/useToday';
 import { useWrites } from '../lib/writes';
 import { Navigation } from '../navigation/Navigation';
@@ -39,6 +40,14 @@ const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujour
 const ASK = 'Supprimer cette tâche et ses 3 étapes ? Ce sera définitif.';
 const REMOVE = 'Supprimer cette tâche';
 const CONFIRM = 'Je la supprime';
+const NO_STEP = 'Pas encore d’étape. La première peut être toute petite.';
+const NOT_TICKED = 'La case n’a pas pu s’enregistrer. L’étape n’a pas changé.';
+const FIELD = 'Ajouter des étapes';
+const ADD = 'J’ajoute ces étapes';
+const ADDED = 'C’est ajouté.';
+const ADDED_MORE = 'C’est ajouté. La suite est encore dans le champ.';
+const ADDING_SLOWLY = 'L’enregistrement prend son temps. Voici ton texte en attendant.';
+const NOT_ADDED = 'Tes étapes n’ont pas pu s’enregistrer. Le texte est revenu dans le champ.';
 /** Le temps pendant lequel un second appui vise encore l'ancien bouton. En dur : le changer se voit. */
 const SAME_TAP = 500;
 
@@ -58,6 +67,7 @@ beforeEach(async () => {
   mockOpen.mockReset().mockImplementation(async () => db);
   useTasks.setState(useTasks.getInitialState(), true);
   useWrites.setState(useWrites.getInitialState(), true);
+  forgetDrafts();
   detailClosed(-Infinity);
   useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -82,6 +92,12 @@ afterEach(async () => {
   jest.restoreAllMocks();
   db.close();
 });
+
+/** Ce que l'arrêt de l'app efface : le texte pas encore ajouté. */
+function forgetDrafts() {
+  for (const id of ['Ranger', 'Autre'])
+    stepsDraft(id).setState(stepsDraft(id).getInitialState(), true);
+}
 
 /** « Ranger », née d'une capture, avec des étapes, et « Autre », qui ne doit jamais bouger. */
 async function seed(status: TaskStatus = 'open', steps = 3) {
@@ -162,8 +178,10 @@ function silence(at: 'BEGIN' | 'COMMIT' = 'COMMIT') {
     });
 }
 
-const refuse = (what: 'UPDATE' | 'DELETE') =>
-  db.exec(`CREATE TRIGGER refus BEFORE ${what} ON tasks BEGIN SELECT RAISE(ABORT, 'refus'); END`);
+const refuse = (what: 'UPDATE' | 'DELETE' | 'INSERT', table = 'tasks') =>
+  db.exec(
+    `CREATE TRIGGER refus BEFORE ${what} ON ${table} BEGIN SELECT RAISE(ABORT, 'refus'); END`,
+  );
 const accept = () => db.exec('DROP TRIGGER refus');
 
 test.each(['Reglages', 'Inbox', 'Aujourdhui'] as const)(
@@ -173,7 +191,7 @@ test.each(['Reglages', 'Inbox', 'Aujourdhui'] as const)(
     await show('Ranger', tab);
     expect(screen.getByRole('header')).toHaveTextContent('Ranger');
     expect(screen.getByText(OPEN)).toBeOnTheScreen();
-    expect(buttons()).toEqual(['Revenir', 'C’est fait', 'Je la laisse de côté', REMOVE]);
+    expect(buttons()).toEqual(['Revenir', 'C’est fait', 'Je la laisse de côté', ADD, REMOVE]);
     expect(mockOpen).toHaveBeenCalledTimes(1);
     expect(log).not.toHaveBeenCalled();
   },
@@ -258,8 +276,8 @@ test.each(CHANGES)(
     expect(announce.mock.calls).toEqual([[before], [SLOW], [text]]);
     expect(buttons()).toEqual(
       to === 'open'
-        ? ['Revenir', 'C’est fait', 'Je la laisse de côté', REMOVE]
-        : ['Revenir', 'Je la reprends', REMOVE],
+        ? ['Revenir', 'C’est fait', 'Je la laisse de côté', ADD, REMOVE]
+        : ['Revenir', 'Je la reprends', ADD, REMOVE],
     );
   },
 );
@@ -803,6 +821,7 @@ test.each(
     mockOpen.mockImplementation(async () => db);
     useTasks.setState(useTasks.getInitialState(), true);
     useWrites.setState(useWrites.getInitialState(), true);
+    forgetDrafts();
     await show();
     if (limit < 4) {
       expect(await everything()).toEqual(before);
@@ -814,6 +833,498 @@ test.each(
       expect(await status()).toBe('done');
       expect(screen.getByText(DONE)).toBeOnTheScreen();
     }
+    rmSync(folder, { recursive: true });
+  },
+);
+
+const box = (name: string) => screen.getByRole('checkbox', { name });
+const tickNow = (name: string) => fireEvent.press(box(name));
+const tickLater = async (name: string) => {
+  await pass(SAME_TAP);
+  await tickNow(name);
+};
+/** Les cases affichées, et si elles sont cochées. */
+const boxes = () =>
+  screen
+    .queryAllByRole('checkbox')
+    .map((one) => [one.props.accessibilityLabel, one.props.accessibilityState.checked]);
+const field = () => screen.getByLabelText(FIELD);
+const type = (text: string) => fireEvent.changeText(field(), text);
+/** Les étapes de « Ranger » en base : ce qu'un nouveau lancement montrerait. */
+const inBase = async () =>
+  (
+    await db.getAll<{ title: string; status: string }>(
+      "SELECT title, status FROM steps WHERE task_id = 'Ranger' ORDER BY position, rowid",
+    )
+  ).map(({ title, status: one }) => [title, one === 'done']);
+const THREE = [
+  ['Étape 0', false],
+  ['Étape 1', false],
+  ['Étape 2', false],
+];
+const after = (text: string) => texts()[texts().indexOf(text) + 1];
+
+test('les étapes de la tâche, dans leur ordre, cochées comme en base ; sans étape, un texte', async () => {
+  await seed();
+  await db.exec("UPDATE steps SET status = 'done', position = 9 WHERE id = 'e0'");
+  const { open } = await show();
+  expect(boxes()).toEqual([
+    ['Étape 1', false],
+    ['Étape 2', false],
+    ['Étape 0', true],
+  ]);
+  expect(boxes()).toEqual(await inBase());
+  expect(screen.queryByText(NO_STEP)).toBeNull();
+  await open('Autre');
+  expect(boxes()).toEqual([]);
+  expect(screen.getByText(NO_STEP)).toBeOnTheScreen();
+  expect(field().props.placeholder).toBe('Une étape par ligne');
+  expect(announce.mock.calls).toEqual([[OPEN]]);
+});
+
+test('ajouter : une étape par ligne, à la fin, dites après COMMIT seulement', async () => {
+  await seed('open', 1);
+  await show();
+  expect(button(ADD)).toBeDisabled();
+  await type(' \n\u200b');
+  expect(button(ADD)).toBeDisabled();
+  await type('  Trier \n\nJeter');
+  const answer = silence();
+  await tap(ADD);
+  // Les INSERT sont passés, pas le COMMIT : rien n'est encore vrai.
+  await pass(999);
+  expect(boxes()).toEqual([['Étape 0', false]]);
+  expect(screen.queryByText(ADDED)).toBeNull();
+  await answer();
+  const expected = [
+    ['Étape 0', false],
+    ['Trier', false],
+    ['Jeter', false],
+  ];
+  expect(await inBase()).toEqual(expected);
+  expect(boxes()).toEqual(expected);
+  expect(field()).toHaveDisplayValue('');
+  expect(after(ADD)).toBe(ADDED);
+  expect(announce.mock.calls).toEqual([[OPEN], [ADDED]]);
+  await type('E');
+  expect(screen.queryByText(ADDED)).toBeNull();
+});
+
+test('ajout muet : dit après 1 s avec le texte, tout attend sauf Revenir, la suite reste au champ', async () => {
+  await seed();
+  await show();
+  const answer = silence();
+  await type('Trier\nJeter');
+  await tap(ADD);
+  expect(field()).toHaveDisplayValue('');
+  expect(field().props.editable).toBe(true);
+  await pass(999);
+  expect(screen.queryByText(ADDING_SLOWLY)).toBeNull();
+  await pass(1);
+  expect(after(ADD)).toBe(ADDING_SLOWLY);
+  expect(after(ADDING_SLOWLY)).toBe('Trier\nJeter');
+  await type('Essuyer');
+  mockOpen.mockClear();
+  // Supprimer maintenant compterait trois étapes, la base en aurait cinq.
+  for (const name of ['C’est fait', 'Je la laisse de côté', ADD, REMOVE]) {
+    expect(button(name)).toBeDisabled();
+    await tap(name);
+  }
+  expect(button('Revenir')).toBeEnabled();
+  expect(mockOpen).not.toHaveBeenCalled();
+  await answer();
+  expect(await inBase()).toEqual([...THREE, ['Trier', false], ['Jeter', false]]);
+  // « Essuyer » n'est pas en base : la confirmation le dit.
+  expect(after(ADD)).toBe(ADDED_MORE);
+  expect(screen.queryByText('Trier\nJeter')).toBeNull();
+  expect(field()).toHaveDisplayValue('Essuyer');
+  await tap(ADD);
+  expect((await inBase()).at(-1)).toEqual(['Essuyer', false]);
+  expect(after(ADD)).toBe(ADDED);
+});
+
+test.each(['refusé à la seconde étape', 'base qui ne s’ouvre pas'])(
+  'ajout, %s : rien en base, tout le texte revient, le même bouton réessaie',
+  async (kind) => {
+    await seed();
+    await show();
+    const before = await everything();
+    const gate = Promise.withResolvers<void>();
+    answerLate = gate.resolve;
+    if (kind === 'base qui ne s’ouvre pas')
+      mockOpen.mockImplementationOnce(async () => {
+        await gate.promise;
+        throw new Error('disque');
+      });
+    else {
+      mockOpen.mockImplementationOnce(async () => (await gate.promise, db));
+      await db.exec(
+        "CREATE TRIGGER refus BEFORE INSERT ON steps WHEN NEW.title = 'Jeter' BEGIN SELECT RAISE(ABORT, 'refus'); END",
+      );
+    }
+    await type(' Trier\nJeter');
+    await tap(ADD);
+    await type('Essuyer');
+    await act(async () => {
+      gate.resolve();
+      await new Promise((resolve) => setImmediate(resolve));
+    });
+    expect(await everything()).toEqual(before);
+    expect(boxes()).toEqual(THREE);
+    expect(after(ADD)).toBe(NOT_ADDED);
+    expect(field()).toHaveDisplayValue('Trier\nJeter\nEssuyer');
+    expect(announce.mock.calls).toEqual([[OPEN], [NOT_ADDED]]);
+    expect(log.mock.calls.map(([text]) => text)).toEqual(['Étapes non ajoutées']);
+
+    // Le second d'un double appui ne relance pas l'ajout déjà refusé.
+    await pass(SAME_TAP - 1);
+    await tapNow(ADD);
+    expect(log).toHaveBeenCalledTimes(1);
+    if (kind !== 'base qui ne s’ouvre pas') await accept();
+    await pass(1);
+    await tapNow(ADD);
+    expect(await inBase()).toEqual([
+      ...THREE,
+      ['Trier', false],
+      ['Jeter', false],
+      ['Essuyer', false],
+    ]);
+    expect(screen.queryByText(NOT_ADDED)).toBeNull();
+  },
+);
+
+test('deux appuis sur « J’ajoute » dans le même instant : un seul ajout', async () => {
+  await seed();
+  await show();
+  await type('Trier');
+  mockOpen.mockClear();
+  await tapTogether(ADD, ADD);
+  expect(await inBase()).toEqual([...THREE, ['Trier', false]]);
+  expect(mockOpen).toHaveBeenCalledTimes(1);
+});
+
+test('après un ajout, la case arrivée sous le doigt et « J’ajoute » attendent 500 ms', async () => {
+  await seed();
+  await show();
+  await type('Trier');
+  await tap(ADD);
+  await type('Jeter');
+  await pass(SAME_TAP - 1);
+  await tickNow('Trier');
+  await tapNow(ADD);
+  expect(await inBase()).toEqual([...THREE, ['Trier', false]]);
+  await pass(1);
+  await tickNow('Trier');
+  await tapNow(ADD);
+  expect(await inBase()).toEqual([...THREE, ['Trier', true], ['Jeter', false]]);
+});
+
+test('le texte saisi : un par tâche, gardé si on part, jamais en base, perdu si l’app s’arrête', async () => {
+  await seed();
+  const view = await show();
+  const before = await everything();
+  await type('Trier');
+  await tapNow('Revenir');
+  await view.open('Autre');
+  expect(field()).toHaveDisplayValue('');
+  await type('Appeler');
+  await view.open('Ranger');
+  expect(field()).toHaveDisplayValue('Trier');
+  expect(await everything()).toEqual(before);
+  await view.unmount();
+  forgetDrafts();
+  await show();
+  expect(field()).toHaveDisplayValue('');
+});
+
+describe.each(Object.keys(trips))('étapes, retour %s', (trip) => {
+  const { leave, back } = trips[trip]!;
+
+  test.each([
+    [ADDED, false],
+    [NOT_ADDED, true],
+  ])('ajout fini pendant l’absence : « %s » attend le retour', async (text, refused) => {
+    await seed();
+    const view = await show();
+    if (refused) await refuse('INSERT', 'steps');
+    const answer = silence('BEGIN');
+    await type('Trier');
+    await tap(ADD);
+    await leave();
+    await answer();
+    await back(view);
+    expect(after(ADD)).toBe(text);
+    expect(await inBase()).toEqual(refused ? THREE : [...THREE, ['Trier', false]]);
+    expect(field()).toHaveDisplayValue(refused ? 'Trier' : '');
+    await leave();
+    await back(view);
+    // Le refus reste vrai tant que le texte est là, comme dans l'Inbox.
+    expect(screen.queryByText(text) !== null).toBe(refused);
+  });
+
+  test('coche refusée pendant l’absence : dite au retour, effacée au départ suivant', async () => {
+    await seed();
+    const view = await show();
+    await refuse('UPDATE', 'steps');
+    const answer = silence('BEGIN');
+    await tickLater('Étape 1');
+    await leave();
+    await back(view);
+    // Toujours en cours : la case montre ce qui a été demandé.
+    expect(boxes()[1]).toEqual(['Étape 1', true]);
+    await leave();
+    await answer();
+    await back(view);
+    expect(after('Étape 1')).toBe(NOT_TICKED);
+    expect(boxes()).toEqual(THREE);
+    await leave();
+    await back(view);
+    expect(screen.queryByText(NOT_TICKED)).toBeNull();
+  });
+});
+
+test.each([
+  ['cocher', false],
+  ['décocher', true],
+])('%s : montré aussitôt, lenteur dite sous la case, écrit une fois', async (_name, from) => {
+  await seed();
+  if (from) await db.exec("UPDATE steps SET status = 'done'");
+  await show();
+  const answer = silence();
+  const before = await inBase();
+  await tickLater('Étape 1');
+  const expected = THREE.map(([name], i) => [name, i === 1 ? !from : from]);
+  expect(boxes()).toEqual(expected);
+  await pass(999);
+  expect(screen.queryByText(SLOW)).toBeNull();
+  await pass(1);
+  expect(
+    texts()
+      .slice(texts().indexOf('Étape 1'))
+      .find((text) => text !== '✓' && text !== 'Étape 1'),
+  ).toBe(SLOW);
+  expect(announce.mock.calls).toEqual([[OPEN], [SLOW]]);
+  // Un autre appui, longtemps après, n'écrit rien de plus.
+  mockOpen.mockClear();
+  await tickLater('Étape 1');
+  expect(boxes()).toEqual(expected);
+  await answer();
+  expect(before).not.toEqual(expected);
+  expect(await inBase()).toEqual(expected);
+  expect(boxes()).toEqual(expected);
+  expect(screen.queryByText(SLOW)).toBeNull();
+  expect(mockOpen).not.toHaveBeenCalled();
+});
+
+test.each(['refusée', 'qui ne s’ouvre pas'])(
+  'coche, base %s : la case revient, dit dessous, la toucher réessaie',
+  async (kind) => {
+    await seed();
+    await db.exec("UPDATE steps SET status = 'done' WHERE id = 'e2'");
+    await show();
+    const before = await everything();
+    const shown = boxes();
+    if (kind === 'refusée') await refuse('UPDATE', 'steps');
+    else mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await tickLater('Étape 1');
+    expect(await everything()).toEqual(before);
+    expect(boxes()).toEqual(shown);
+    expect(after('Étape 1')).toBe(NOT_TICKED);
+    expect(announce.mock.calls).toEqual([[OPEN], [NOT_TICKED]]);
+    expect(screen.getByText(NOT_TICKED)).toHaveStyle({ minHeight: 48 });
+    if (kind === 'refusée') await accept();
+    // Le texte a poussé la case du dessous.
+    await pass(SAME_TAP - 1);
+    await tickNow('Étape 2');
+    expect(await everything()).toEqual(before);
+    await tickLater('Étape 1');
+    expect(await inBase()).toEqual([
+      ['Étape 0', false],
+      ['Étape 1', true],
+      ['Étape 2', true],
+    ]);
+    expect(screen.queryByText(NOT_TICKED)).toBeNull();
+  },
+);
+
+test('double appui sur une case : elle reste cochée, une autre répond aussitôt, puis elle se décoche', async () => {
+  await seed();
+  await show();
+  await pass(SAME_TAP);
+  mockOpen.mockClear();
+  const { onClick } = box('Étape 1').props;
+  const event = { stopPropagation: () => {}, nativeEvent: {} };
+  await act(async () => [onClick(event), onClick(event)]);
+  await pass(SAME_TAP - 1);
+  await tickNow('Étape 1');
+  expect(mockOpen).toHaveBeenCalledTimes(1);
+  await tickNow('Étape 2');
+  expect(await inBase()).toEqual([
+    ['Étape 0', false],
+    ['Étape 1', true],
+    ['Étape 2', true],
+  ]);
+  await pass(1);
+  await tickNow('Étape 1');
+  expect((await inBase())[1]).toEqual(['Étape 1', false]);
+});
+
+test('l’horloge du téléphone recule : une case répond toujours', async () => {
+  await seed();
+  await show();
+  await tickLater('Étape 1');
+  jest.setSystemTime(new Date(2027, 0, 5, 8));
+  await tickNow('Étape 1');
+  expect(await inBase()).toEqual(THREE);
+});
+
+test('à l’arrivée, l’appui qui a ouvert l’écran ne coche rien', async () => {
+  await seed();
+  await show();
+  await pass(SAME_TAP - 1);
+  await tickNow('Étape 1');
+  expect(await inBase()).toEqual(THREE);
+});
+
+test.each(['relue', 'pas relue'])(
+  'étape disparue, %s : elle quitte la liste, sans texte, et la suppression ne la compte pas',
+  async (then) => {
+    await seed();
+    await show();
+    await db.exec("DELETE FROM steps WHERE id = 'e1'");
+    mockOpen.mockImplementationOnce(async () => db);
+    if (then === 'pas relue') mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await tickLater('Étape 1');
+    expect(boxes()).toEqual(await inBase());
+    expect(boxes()).toHaveLength(2);
+    expect(screen.queryByText(NOT_TICKED)).toBeNull();
+    expect(announce.mock.calls).toEqual([[OPEN]]);
+    expect(log.mock.calls.map(([text]) => text)).toEqual(
+      then === 'relue' ? ['Écriture non faite'] : ['Écriture non faite', 'Tâches non relues'],
+    );
+    expect(useTasks.getState().steps.Ranger).toHaveLength(then === 'relue' ? 2 : 3);
+    // « Étape 2 » vient de monter sous le doigt.
+    await tickNow('Étape 2');
+    expect(await inBase()).toEqual([THREE[0], THREE[2]]);
+    await tap(REMOVE);
+    expect(
+      screen.getByText('Supprimer cette tâche et ses 2 étapes ? Ce sera définitif.'),
+    ).toBeOnTheScreen();
+  },
+);
+
+test.each(['relue', 'pas relue'])(
+  'tâche disparue pendant un ajout, %s : rien en base, rien de faux à l’écran',
+  async (then) => {
+    await seed();
+    await show();
+    await db.getAll('DELETE FROM captures');
+    await db.getAll('DELETE FROM tasks WHERE id = ?', ['Ranger']);
+    mockOpen.mockImplementationOnce(async () => db);
+    if (then === 'pas relue') mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await type('Trier');
+    await tap(ADD);
+    expect(await db.getAll('SELECT * FROM steps')).toEqual([]);
+    expect(screen.queryByText(ADDED)).toBeNull();
+    if (then === 'relue') {
+      expect(screen.getByText(GONE)).toBeOnTheScreen();
+      expect(buttons()).toEqual(['Revenir']);
+    } else {
+      // La base n'a pas répondu : le texte est revenu, et c'est ce qui est dit.
+      expect(after(ADD)).toBe(NOT_ADDED);
+      expect(field()).toHaveDisplayValue('Trier');
+      expect(log).toHaveBeenLastCalledWith('Tâches non relues', expect.anything());
+    }
+  },
+);
+
+test.each(['cochée', 'ajoutée'])(
+  'statut refusé, puis étape %s : « n’a pas bougé » ne se dit plus',
+  async (what) => {
+    await seed();
+    await show();
+    await refuse('UPDATE');
+    await tap('C’est fait');
+    expect(screen.getByText(NOT_CHANGED)).toBeOnTheScreen();
+    if (what === 'cochée') await tickLater('Étape 1');
+    else {
+      await type('Trier');
+      await tap(ADD);
+    }
+    expect(await inBase()).not.toEqual(THREE);
+    expect(screen.queryByText(NOT_CHANGED)).toBeNull();
+    expect(screen.getByText(NOT_CHANGED_BUT)).toBeOnTheScreen();
+  },
+);
+
+test('confirmation ouverte, puis étapes ajoutées : elle compte celles qui partiront', async () => {
+  await seed();
+  const { ref } = await show();
+  await tap(REMOVE);
+  await type('Trier\nJeter');
+  const answer = silence();
+  await tap(ADD);
+  expect(button(CONFIRM)).toBeDisabled();
+  expect(screen.getByText(ASK)).toBeOnTheScreen();
+  await answer();
+  const text = 'Supprimer cette tâche et ses 5 étapes ? Ce sera définitif.';
+  expect(screen.getByText(text)).toBeOnTheScreen();
+  expect(announce).toHaveBeenCalledWith(text);
+  await pass(SAME_TAP - 1);
+  await tapNow(CONFIRM);
+  expect(await inBase()).toHaveLength(5);
+  await pass(1);
+  await tapNow(CONFIRM);
+  expect(ref.getCurrentRoute()?.name).toBe('Reglages');
+  expect((await everything()).steps).toEqual([]);
+});
+
+test('étape cochée pendant la suppression : elle part avec la tâche, sans texte faux', async () => {
+  await seed();
+  const { ref } = await show();
+  await tap(REMOVE);
+  const answer = silence();
+  await tap(CONFIRM);
+  await tickLater('Étape 1');
+  await answer();
+  expect((await everything()).steps).toEqual([]);
+  expect(ref.getCurrentRoute()?.name).toBe('Reglages');
+  expect(useWrites.getState().marks).toEqual({});
+});
+
+// Ajouter deux étapes : BEGIN, SELECT, deux INSERT, COMMIT. Cocher : BEGIN, UPDATE, COMMIT.
+test.each([
+  ...[0, 1, 2, 3, 4, 5].map((limit) => ['ajouter', limit, 5] as const),
+  ...[0, 1, 2, 3].map((limit) => ['cocher', limit, 3] as const),
+])(
+  'app arrêtée pendant « %s », après %i appels sur %i : tout ou rien',
+  async (what, limit, all) => {
+    const folder = mkdtempSync(join(tmpdir(), 'cortex-'));
+    db.close();
+    db = await openMigrated(join(folder, 'cortex.db'));
+    await seed();
+    const first = await show();
+    mockOpen.mockImplementation(async () => cutAfter(db, limit).db);
+    if (what === 'cocher') await tickLater('Étape 1');
+    else {
+      await type('Trier\nJeter');
+      await tap(ADD);
+    }
+    await first.unmount();
+    db.close();
+
+    db = await openMigrated(join(folder, 'cortex.db'));
+    mockOpen.mockImplementation(async () => db);
+    useTasks.setState(useTasks.getInitialState(), true);
+    useWrites.setState(useWrites.getInitialState(), true);
+    forgetDrafts();
+    await show();
+    const done =
+      what === 'cocher'
+        ? [THREE[0], ['Étape 1', true], THREE[2]]
+        : [...THREE, ['Trier', false], ['Jeter', false]];
+    expect(boxes()).toEqual(limit === all ? done : THREE);
+    expect(field()).toHaveDisplayValue('');
     rmSync(folder, { recursive: true });
   },
 );
@@ -861,6 +1372,28 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   await tap(CONFIRM);
   seen(NOT_REMOVED);
   await accept();
+  await refuse('UPDATE', 'steps');
+  await tickLater('Étape 1');
+  seen(NOT_TICKED);
+  await accept();
+  await refuse('INSERT', 'steps');
+  await type('Trier');
+  await tap(ADD);
+  seen(NOT_ADDED);
+  await accept();
+  const adding = silence();
+  await tap(ADD);
+  await pass(1000);
+  seen(ADDING_SLOWLY);
+  await type('Jeter');
+  await adding();
+  seen(ADDED_MORE);
+  await tap(ADD);
+  seen(ADDED);
+  await open('Autre');
+  seen(NO_STEP);
+  await open('Ranger');
+  await tap(REMOVE);
   const late = silence();
   await tap(CONFIRM);
   await pass(1000);

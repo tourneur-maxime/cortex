@@ -325,7 +325,7 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, une ligne sous la liste dit « Tu as coché : », le titre, et « Je la remets » la fait revenir à sa place. Sans minuteur : elle part quand tu quittes l'écran ou l'app. Deux exceptions : une coche enregistrée pendant ton absence a sa ligne à ton retour, le jour même ; une remise refusée attend ton retour, même le lendemain. Après plusieurs coches, la ligne les remonte une à une, une remise refusée d'abord. Une tâche terminée depuis son détail n'y est pas : « Je la reprends » la fait revenir tant que tu n'as pas quitté le détail. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, une ligne sous la liste dit « Tu as coché : », le titre, et « Je la remets » la fait revenir à sa place. Sans minuteur : elle part quand tu quittes l'écran ou l'app. Deux exceptions : une coche enregistrée pendant ton absence a sa ligne à ton retour, le jour même ; une remise refusée pendant ton absence attend ton retour, même le lendemain. Après plusieurs coches, la ligne les remonte une à une, une remise refusée d'abord : tant qu'elle est refusée, les coches faites après elle ne se rattrapent pas. Une tâche terminée depuis son détail n'y est pas : « Je la reprends » la fait revenir tant que tu n'as pas quitté le détail. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
 
 - Garder ainsi : l'erreur se rattrape sans se presser, la ligne reste à l'écran tant que tu y es.
 - Ne montrer la ligne que quelques secondes : l'écran redevient calme, mais il faut réagir vite.
@@ -413,7 +413,7 @@ Défaut : la première. Elle n'est pas mesurée, faute d'appareil (question 20).
 Ces textes de l'Inbox te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
 
 - En haut : « Tout ce qui te passe par la tête peut se poser ici. » Au-dessus du champ : « Ce que tu as en tête ». Dans le champ vide : « Une idée par ligne ».
-- Le bouton : « Je pose ça ici ». L'esquisse disait « C'est capturé ✓ » : sur un bouton, ce serait dire que c'est fait avant l'appui. Ce texte sert donc de confirmation, sous le bouton, une fois l'écriture finie.
+- Le bouton : « Je pose ça ici ». L'esquisse disait « C'est capturé ✓ » : sur un bouton, ce serait dire que c'est fait avant l'appui. Ce texte sert donc de confirmation, sous le bouton, une fois l'écriture finie. Si tu as tapé autre chose entre-temps, elle ajoute : « La suite est encore dans le champ. »
 - L'écriture dure plus d'une seconde : « L'enregistrement prend son temps. Voici ton texte en attendant. », et ton texte dessous. Dès l'appui, le champ est vide et tu peux écrire la suite.
 - Le texte n'est pas enregistré : « Ton texte n'a pas pu s'enregistrer. Il est revenu dans le champ. » Il revient devant ce que tu as écrit entre-temps. Le même bouton réessaie.
 - Aucune capture : « Rien de posé ici pour l'instant. » Plus de 50 : « Voir la suite ».
@@ -427,7 +427,7 @@ Défaut : ces textes.
 
 Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
 
-Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton.
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche.
 
 - Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
 - Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.
@@ -483,7 +483,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
-- les étapes : « Pas encore d'étape. La première peut être toute petite. », « J'ajoute ces étapes » ;
+- les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
@@ -518,7 +518,9 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - une écriture dure plus d'une seconde : « L'enregistrement prend son temps. » ;
 - le statut n'est pas enregistré : « Ce changement n'a pas pu s'enregistrer. Ta tâche n'a pas bougé. » Si la tâche a changé autrement depuis ton appui : « Un changement n'a pas pu s'enregistrer. Voici ta tâche telle qu'elle est. » ;
 - le bouton qui ouvre la confirmation : « Supprimer cette tâche ». Sans étape : « Supprimer cette tâche ? Ce sera définitif. » Avec une seule : « Supprimer cette tâche et son étape ? Ce sera définitif. » ;
-- la suppression est refusée : « La suppression n'a pas pu se faire. Ta tâche est toujours là. »
+- la suppression est refusée : « La suppression n'a pas pu se faire. Ta tâche est toujours là. » ;
+- des étapes ajoutées : « C'est ajouté. », ou « C'est ajouté. La suite est encore dans le champ. » Si c'est long : « L'enregistrement prend son temps. Voici ton texte en attendant. » Si c'est refusé : « Tes étapes n'ont pas pu s'enregistrer. Le texte est revenu dans le champ. » ;
+- une étape cochée, mais refusée : « La case n'a pas pu s'enregistrer. L'étape n'a pas changé. »
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 

@@ -6,7 +6,7 @@ import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { ChampTexte } from '../components/ChampTexte';
 import { Page } from '../components/Page';
-import { isBlank, type Notice, useDraft } from '../lib/capture';
+import { hasMore, isBlank, type Notice, useDraft } from '../lib/capture';
 import { cardKey, useInbox } from '../lib/useInbox';
 import { isWriting, useWrites } from '../lib/writes';
 
@@ -19,6 +19,7 @@ const NOTICE: Record<Notice, string> = {
   slow: 'L’enregistrement prend son temps. Voici ton texte en attendant.',
   refused: 'Ton texte n’a pas pu s’enregistrer. Il est revenu dans le champ.',
 };
+const MORE = 'La suite est encore dans le champ.';
 const READING = {
   waiting: 'Ta liste arrive.',
   slow: 'Ta liste prend son temps. Tu peux revenir plus tard, elle s’affichera dès que possible.',
@@ -41,7 +42,8 @@ export function Inbox() {
 }
 
 function Saisie() {
-  const { text, sent, notice, write, save } = useDraft();
+  const draft = useDraft();
+  const { text, sent, notice, write, save } = draft;
   return (
     <>
       <ChampTexte label={FIELD} placeholder={HINT} value={text} onChange={write} />
@@ -55,6 +57,7 @@ function Saisie() {
         />
       </View>
       {notice && <Avis key={notice} text={NOTICE[notice]} />}
+      {hasMore(draft) && <Avis text={MORE} />}
       {notice === 'slow' && (
         <Carte variant="dotted">
           <Text selectable style={styles.onCard}>

@@ -40,6 +40,9 @@ const put = (key: string, mark?: Mark) =>
 /** La base n'a pas encore répondu. */
 export const isWriting = (mark?: Mark) => mark === 'saving' || mark === 'slow';
 
+export const outcomeOf = (error: unknown) =>
+  error instanceof StorageError && error.reason === 'missing' ? 'missing' : 'refused';
+
 /** Ne rejette jamais. `from` : la donnée telle qu'affichée à l'appui. */
 export async function write(
   key: string,
@@ -55,7 +58,7 @@ export async function write(
     await action();
   } catch (error) {
     console.error('Écriture non faite', error);
-    outcome = error instanceof StorageError && error.reason === 'missing' ? 'missing' : 'refused';
+    outcome = outcomeOf(error);
   }
   clearTimeout(slow);
   put(key, outcome === 'saved' ? undefined : outcome);
