@@ -520,8 +520,22 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - le bouton qui ouvre la confirmation : « Supprimer cette tâche ». Sans étape : « Supprimer cette tâche ? Ce sera définitif. » Avec une seule : « Supprimer cette tâche et son étape ? Ce sera définitif. » ;
 - la suppression est refusée : « La suppression n'a pas pu se faire. Ta tâche est toujours là. » ;
 - des étapes ajoutées : « C'est ajouté. », ou « C'est ajouté. La suite est encore dans le champ. » Si c'est long : « L'enregistrement prend son temps. Voici ton texte en attendant. » Si c'est refusé : « Tes étapes n'ont pas pu s'enregistrer. Le texte est revenu dans le champ. » ;
-- une étape cochée, mais refusée : « La case n'a pas pu s'enregistrer. L'étape n'a pas changé. »
+- une étape cochée, mais refusée : « « Trier les papiers » : la case n'a pas pu s'enregistrer. L'étape n'a pas changé. »
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
 Défaut : ces textes.
+
+## 39
+
+Quand une étape cochée n'a pas pu s'enregistrer, où le dire ?
+
+Cas concret : tu coches vite cinq étapes, et le téléphone tarde ou refuse. Jusqu'ici, un texte s'affichait sous chaque case concernée et poussait les suivantes sous ton doigt. L'app ignorait alors tes appuis une demi-seconde, pour ne pas cocher la mauvaise case : sur 30 cases touchées à la suite, 8 à 11 seulement répondaient, sans rien dire.
+
+- Sous la liste, en nommant l'étape : aucune case ne bouge, chaque appui compte. La case revient à son état sous tes yeux, mais sur une longue liste le texte peut être plus bas que l'écran.
+- Sous la case, avec sa place gardée d'avance : le texte est toujours à côté. La liste devient environ deux fois plus haute, même quand tout va bien.
+- Sous la case, comme avant : le texte est à côté, et des appuis rapides se perdent.
+
+Je propose la première : ces textes sont rares, cocher vite ne l'est pas.
+
+Défaut : sous la liste, en nommant l'étape.
