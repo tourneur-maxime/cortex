@@ -95,6 +95,7 @@ const WRITES: Write[] = [
   ['tâche faite', 9, (s) => s.setStatus('t1', 'done'), null, { t1: 5, t2: 10 }],
   ['tâche laissée', 9, (s) => s.setStatus('t1', 'dropped'), null, { t1: 5, t2: 10 }],
   ['supprimer', 4, (s) => s.remove('t1'), null, { t2: 10 }],
+  ['durée prévue', 4, (s) => s.setEstimate('t1', 20), 't1', { t1: null, t2: 10 }],
 ];
 
 test.each(WRITES)('%s : l’état est ce qu’un nouveau lancement lirait', async (...row) => {
