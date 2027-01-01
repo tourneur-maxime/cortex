@@ -6,6 +6,7 @@ import { Anneau } from '../components/Anneau';
 import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { Case } from '../components/Case';
+import { ChampTexte } from '../components/ChampTexte';
 import { Jauge } from '../components/Jauge';
 import { Pilule } from '../components/Pilule';
 
@@ -13,6 +14,7 @@ import { Pilule } from '../components/Pilule';
 export function Demo() {
   const [checked, setChecked] = useState(false);
   const [selected, setSelected] = useState(false);
+  const [note, setNote] = useState('');
   const [energy, setEnergy] = useState<number | null>(null);
 
   return (
@@ -48,6 +50,17 @@ export function Demo() {
       </Text>
       <Case label="Ouvrir le carnet" checked={checked} onChange={setChecked} />
       <Case label="Remplir la gourde" checked={!checked} onChange={(next) => setChecked(!next)} />
+
+      <Text accessibilityRole="header" style={styles.title}>
+        ChampTexte
+      </Text>
+      <ChampTexte
+        label="Un champ à remplir"
+        placeholder="Ce que tu veux"
+        value={note}
+        onChange={setNote}
+      />
+      <ChampTexte label="Un champ au repos" value="Rien à faire" disabled onChange={() => {}} />
 
       <Text accessibilityRole="header" style={styles.title}>
         Jauge

@@ -197,6 +197,22 @@ function seenTabs() {
   };
 }
 
+test('champ de texte : saisie et indication lisibles sur son fond, rempli, vide ou au repos', async () => {
+  await renderDemo();
+  // `walk` ne voit que les textes enfants : la saisie et l'indication sont des propriétés.
+  const fields = ['Un champ à remplir', 'Un champ au repos'].map((name) => {
+    const { style, placeholderTextColor } = screen.getByLabelText(name).props;
+    return { ...StyleSheet.flatten(style), placeholderTextColor };
+  });
+  expect(fields[0].backgroundColor).not.toBe(fields[1].backgroundColor);
+  for (const { color, backgroundColor, borderColor, placeholderTextColor } of fields) {
+    expect(contrast(color, backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(placeholderTextColor, backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(borderColor, backgroundColor)).toBeGreaterThanOrEqual(3);
+    expect(contrast(borderColor, pairs.page.background)).toBeGreaterThanOrEqual(3);
+  }
+});
+
 test('l’onglet actif se voit sans la couleur : un trait à 3:1 et un libellé plus gras', async () => {
   await renderDemo();
   const { bar, tabs } = seenTabs();

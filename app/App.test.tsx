@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 test.each([
-  [true, 7],
+  [true, 8],
   [false, 1],
 ])('__DEV__ = %s : accueil, Réglages a %i titres', async (flag, headings) => {
   dev.__DEV__ = flag;
@@ -45,7 +45,7 @@ test.each([
   expect(screen.getByText(ACCUEIL)).toBeOnTheScreen();
   expect(screen.getAllByRole('header')).toHaveLength(1);
 
-  // La démo vit dans Réglages : six titres de plus que celui de l'écran, en développement seulement.
+  // La démo vit dans Réglages : sept titres de plus que celui de l'écran, en développement seulement.
   await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
   expect(screen.getAllByRole('header')).toHaveLength(headings);
 });

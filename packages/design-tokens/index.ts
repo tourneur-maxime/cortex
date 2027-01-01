@@ -21,6 +21,8 @@ export const pairs = {
   filled: { background: colors.ink, text: colors.white },
   filledPressed: { background: colors.muted, text: colors.white },
   disabled: { background: colors.soft, text: colors.muted },
+  /** Indication d'un champ vide. */
+  placeholder: { background: colors.white, text: colors.muted },
 } as const;
 
 export const typography = {
@@ -42,6 +44,9 @@ export const touchTarget = { minWidth: 48, minHeight: 48 } as const;
 export const tabBar = { indicator: colors.ink, indicatorHeight: 4, activeWeight: '600' } as const;
 
 export const checkboxSize = 24;
+
+/** Champ à plusieurs lignes : trois au départ, puis il grandit et défile, le bouton reste proche. */
+export const textField = { minHeight: 104, maxHeight: 208 } as const;
 
 /** Jauge à 5 niveaux. Remplissage : 3:1 sur la cellule comme contre son bord, au repos et pressée. */
 export const gauge = {
