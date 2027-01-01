@@ -43,6 +43,15 @@ test('double appui : une seule écriture par clé, prise avant toute attente', a
   expect([mark(), mark('a/y')]).toEqual([undefined, undefined]);
 });
 
+test('ce que la personne voyait au premier appui : un appui ignoré ne le remplace pas', async () => {
+  const { action, resolve } = held();
+  const done = write('a/x', action, 'avant');
+  await write('a/x', action, 'après');
+  expect(useWrites.getState().from['a/x']).toBe('avant');
+  resolve();
+  await done;
+});
+
 test('lente après une seconde, pas avant, et la réponse efface la marque', async () => {
   const { action, resolve } = held();
   const done = write('a/x', action);

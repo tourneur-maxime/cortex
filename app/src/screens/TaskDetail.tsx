@@ -5,6 +5,7 @@ import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 import { BoutonDoux } from '../components/BoutonDoux';
 import { Page } from '../components/Page';
 import { useTaskDetail } from '../lib/useTaskDetail';
+import { detailClosed } from '../lib/useToday';
 import type { Mark } from '../lib/writes';
 import type { StackProps } from '../navigation/routes';
 
@@ -19,6 +20,7 @@ const TEXT = {
 };
 const SLOW = 'L’enregistrement prend son temps.';
 const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé.';
+const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
 
 const question = (steps: number) => {
@@ -27,7 +29,12 @@ const question = (steps: number) => {
 };
 
 /** Une tâche, son statut, sa suppression. Les défaillances : `useTaskDetail`. */
-export function TaskDetail({ navigation, route }: StackProps<'TaskDetail'>) {
+export function TaskDetail(props: StackProps<'TaskDetail'>) {
+  // Une autre tâche sur le même écran repart de zéro : une confirmation ouverte ne la viserait pas.
+  return <Detail key={props.route.params.taskId} {...props} />;
+}
+
+function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   const detail = useTaskDetail(route.params.taskId);
   const { state, task, status, removal, busy, confirm, setStatus } = detail;
   const text = TEXT[state];
@@ -39,8 +46,19 @@ export function TaskDetail({ navigation, route }: StackProps<'TaskDetail'>) {
     said.current = text;
   }, [text]);
 
-  // Un second toucher, l'écran déjà quitté, ne demande pas un second retour.
-  const leave = () => navigation.isFocused() && navigation.goBack();
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  // Un second toucher, ou une réponse tardive, l'écran déjà quitté, ne demande pas un second retour.
+  const leave = () => {
+    if (!mounted.current || !navigation.isFocused()) return;
+    detailClosed();
+    navigation.goBack();
+  };
   const remove = async () => {
     if (await detail.remove()) leave();
   };
@@ -74,7 +92,7 @@ export function TaskDetail({ navigation, route }: StackProps<'TaskDetail'>) {
               onPress={() => void setStatus('open')}
             />
           )}
-          <Suite mark={status} refused={NOT_CHANGED} />
+          <Suite mark={status} refused={detail.moved ? NOT_CHANGED_BUT : NOT_CHANGED} />
           {detail.confirming ? (
             <>
               {/* La phrase prend la place du bouton touché, les deux réponses viennent dessous. */}

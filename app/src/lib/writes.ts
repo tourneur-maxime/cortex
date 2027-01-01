@@ -10,7 +10,10 @@
  * - Base lente ou muette plus de `SLOW_WRITE_MS` : `slow`. La clé reste prise, pas de second essai : il
  *   attendrait derrière le premier dans la file de `storage`.
  * - Écran quitté pendant l'écriture : elle va au bout. Sa marque reste, un refus arrivé entre-temps attend
- *   le retour. `leave`, appelé au départ, n'efface que les refus déjà là, donc déjà vus.
+ *   le retour. `leave`, appelé au départ, n'efface que les refus déjà là, donc déjà vus. Rien d'autre ne
+ *   les efface, sauf un nouvel essai : ni une relecture, ni un changement fait ailleurs.
+ * - Donnée changée par une autre écriture, passée devant ou arrivée après : `from` garde ce que la personne
+ *   voyait à l'appui. L'écran compare, et ne dit « rien n'a bougé » que si c'est vrai.
  * - Ligne disparue : `missing`. Journalisé, ni refus ni succès : l'appelant relit puis appelle `found`.
  * - Double appui : la marque est posée avant toute attente, le second est `ignored`.
  * - App arrêtée : la transaction est entière ou absente, les marques repartent vides.
@@ -26,7 +29,9 @@ export type Mark = 'saving' | 'slow' | 'refused' | 'missing';
 export type Outcome = 'saved' | 'refused' | 'missing' | 'ignored';
 type Marks = Record<string, Mark | undefined>;
 
-export const useWrites = create<{ marks: Marks }>()(() => ({ marks: {} }));
+type Writes = { marks: Marks; from: Record<string, string | undefined> };
+
+export const useWrites = create<Writes>()(() => ({ marks: {}, from: {} }));
 
 const put = (key: string, mark?: Mark) =>
   useWrites.setState(({ marks }) => ({ marks: { ...marks, [key]: mark } }));
@@ -34,9 +39,14 @@ const put = (key: string, mark?: Mark) =>
 /** La base n'a pas encore répondu. */
 export const isWriting = (mark?: Mark) => mark === 'saving' || mark === 'slow';
 
-/** Ne rejette jamais. */
-export async function write(key: string, action: () => Promise<unknown>): Promise<Outcome> {
+/** Ne rejette jamais. `from` : la donnée telle qu'affichée à l'appui. */
+export async function write(
+  key: string,
+  action: () => Promise<unknown>,
+  from?: string,
+): Promise<Outcome> {
   if (isWriting(useWrites.getState().marks[key])) return 'ignored';
+  useWrites.setState((all) => ({ from: { ...all.from, [key]: from } }));
   put(key, 'saving');
   const slow = setTimeout(() => put(key, 'slow'), SLOW_WRITE_MS);
   let outcome: 'saved' | 'refused' | 'missing' = 'saved';

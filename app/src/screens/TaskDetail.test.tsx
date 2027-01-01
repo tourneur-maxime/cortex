@@ -11,6 +11,7 @@ import { insertSteps } from '../db/queries/steps';
 import { insertTask, setTaskStatus, type TaskStatus } from '../db/queries/tasks';
 import { cutAfter, openMigrated } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
+import { detailClosed } from '../lib/useToday';
 import { useWrites } from '../lib/writes';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams, TabName } from '../navigation/routes';
@@ -33,6 +34,7 @@ const DONE = 'Tu l’as faite.';
 const DROPPED = 'Tu l’as laissée de côté.';
 const SLOW = 'L’enregistrement prend son temps.';
 const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé.';
+const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
 const ASK = 'Supprimer cette tâche et ses 3 étapes ? Ce sera définitif.';
 const REMOVE = 'Supprimer cette tâche';
@@ -56,6 +58,7 @@ beforeEach(async () => {
   mockOpen.mockReset().mockImplementation(async () => db);
   useTasks.setState(useTasks.getInitialState(), true);
   useWrites.setState(useWrites.getInitialState(), true);
+  detailClosed(-Infinity);
   useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
   announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
@@ -241,6 +244,7 @@ test.each(CHANGES)(
     await show();
     const answer = silence();
     await tap(label);
+    expect(button(label)).toBeDisabled();
     // L'UPDATE est passé, pas le COMMIT : rien n'est encore vrai.
     expect(screen.queryByText(text)).toBeNull();
     await pass(1000);
@@ -421,7 +425,7 @@ describe.each(Object.keys(trips))('retour %s', (trip) => {
   });
 });
 
-test('refus arrivé pendant l’absence, puis tâche faite ailleurs : aucun texte faux au retour', async () => {
+test('refus arrivé pendant l’absence, puis tâche faite ailleurs : le refus se dit sans rien de faux', async () => {
   await seed();
   const { open } = await show();
   await refuse('UPDATE');
@@ -434,8 +438,34 @@ test('refus arrivé pendant l’absence, puis tâche faite ailleurs : aucun text
   await act(async () => void (await useTasks.getState().setStatus('Ranger', 'done')));
   await open('Ranger');
   expect(screen.getByText(DONE)).toBeOnTheScreen();
+  // Pas encore vu, donc dit, sans prétendre que rien n'a bougé. Puis il s'efface au départ.
   expect(screen.queryByText(NOT_CHANGED)).toBeNull();
+  expect(screen.getByText(NOT_CHANGED_BUT)).toBeOnTheScreen();
+  await tapNow('Revenir');
+  await open('Ranger');
+  expect(screen.queryByText(NOT_CHANGED_BUT)).toBeNull();
 });
+
+test.each(['store relu', 'autre tâche changée'])(
+  'refus arrivé pendant l’absence, puis %s : il attend toujours, tel quel',
+  async (what) => {
+    await seed();
+    const { open } = await show();
+    await refuse('UPDATE');
+    const answer = silence('BEGIN');
+    await tap('C’est fait');
+    await tapNow('Revenir');
+    await answer();
+    await accept();
+    await pass(1);
+    await act(async () => {
+      if (what === 'store relu') await useTasks.getState().load();
+      else await useTasks.getState().setStatus('Autre', 'done');
+    });
+    await open('Ranger');
+    expect(screen.getByText(NOT_CHANGED)).toBeOnTheScreen();
+  },
+);
 
 test('un autre changement passé devant : les boutons attendent toujours, et le refus se dit', async () => {
   await seed();
@@ -465,7 +495,9 @@ test('un autre changement passé devant : les boutons attendent toujours, et le 
     await new Promise((resolve) => setImmediate(resolve));
   });
   expect(await status()).toBe('open');
-  expect(screen.getByText(NOT_CHANGED)).toBeOnTheScreen();
+  // Le titre a bougé depuis l'appui : « n'a pas bougé » serait faux.
+  expect(screen.queryByText(NOT_CHANGED)).toBeNull();
+  expect(screen.getByText(NOT_CHANGED_BUT)).toBeOnTheScreen();
 });
 
 test('quitter une tâche n’efface pas le refus qui attend sur une autre', async () => {
@@ -587,6 +619,15 @@ test('suppression refusée : tâche, étapes et capture intactes, le même bouto
   expect(await everything()).toEqual(before);
   expect(ref.getCurrentRoute()?.name).toBe('TaskDetail');
 
+  // Le second d'un double appui ne relance pas la suppression déjà refusée.
+  await pass(SAME_TAP - 1);
+  await tapNow(CONFIRM);
+  expect(log).toHaveBeenCalledTimes(1);
+  // Changer le statut n'efface pas ce refus : il reste vrai.
+  await tap('C’est fait');
+  expect(screen.getByText(DONE)).toBeOnTheScreen();
+  expect(screen.getByText(NOT_REMOVED)).toBeOnTheScreen();
+
   await accept();
   await tap(CONFIRM);
   expect(ref.getCurrentRoute()?.name).toBe('Reglages');
@@ -642,6 +683,61 @@ test('suppression en cours, tâche rouverte : elle devient neutre à la réponse
   await answer();
   expect(screen.getByText(GONE)).toBeOnTheScreen();
 });
+
+test('l’écran passe à une autre tâche : la confirmation se ferme, rien n’est supprimé', async () => {
+  await seed();
+  const { ref, open } = await show();
+  await tap(REMOVE);
+  await open('Autre');
+  expect(ref.getState().routes).toHaveLength(2);
+  expect(screen.getByRole('header')).toHaveTextContent('Autre');
+  expect(screen.queryByRole('button', { name: CONFIRM })).toBeNull();
+  expect(button(REMOVE)).toBeEnabled();
+});
+
+test('l’écran passe à une autre tâche pendant une suppression : la réponse ne le ferme pas', async () => {
+  await seed();
+  const { ref, open } = await show();
+  await tap(REMOVE);
+  const answer = silence();
+  await tap(CONFIRM);
+  await open('Autre');
+  await answer();
+  expect(await status()).toBeUndefined();
+  expect(ref.getCurrentRoute()).toMatchObject({ params: { taskId: 'Autre' } });
+});
+
+const tick = (name: string) => fireEvent.press(screen.getByRole('checkbox', { name }));
+
+test.each([
+  ['C’est fait', 'suppression', 'D'],
+  ['Je la laisse de côté', 'suppression', 'D'],
+  // Rien n'est parti : la 2e case est encore « C ».
+  [null, 'Revenir', 'C'],
+])(
+  'sortie du détail (« %s », puis %s) : l’appui suivant, trop proche, ne coche rien',
+  async (label, exit, box) => {
+    await seed();
+    for (const id of ['C', 'D'])
+      await insertTask(db, { title: id, bucket: 'now' }, id, new Date().toISOString());
+    const { ref } = await show('Ranger', 'Aujourdhui');
+    if (label) await tap(label);
+    if (exit === 'suppression') {
+      await tap(REMOVE);
+      await tap(CONFIRM);
+    } else await tap('Revenir');
+    expect(ref.getCurrentRoute()?.name).toBe('Aujourdhui');
+
+    await pass(50);
+    await tick(box);
+    await pass(SAME_TAP - 51);
+    await tick(box);
+    expect(await status(box)).toBe('open');
+    await pass(1);
+    await tick(box);
+    expect(await status(box)).toBe('done');
+  },
+);
 
 // Un statut : BEGIN, SELECT, UPDATE, COMMIT. Une suppression : BEGIN, UPDATE, DELETE, COMMIT.
 test.each(
@@ -710,7 +806,10 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   await refuse('UPDATE');
   await tap('C’est fait');
   seen(NOT_CHANGED);
+  await act(async () => void (await useTasks.getState().load()));
   await accept();
+  await act(async () => void (await useTasks.getState().update('Ranger', { notes: 'x' })));
+  seen(NOT_CHANGED_BUT);
   await tap('C’est fait');
   seen(DONE);
   await tap('Je la reprends');
