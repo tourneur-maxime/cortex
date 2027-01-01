@@ -49,3 +49,11 @@ test('la jauge de la démo démarre vide, puis suit le dernier toucher', async (
     expect(checked()).toEqual([screen.getByRole('radio', { name })]);
   }
 });
+
+test('le champ de la démo garde ce qu’on y tape, celui au repos ne répond pas', async () => {
+  await render(<Demo />);
+
+  await fireEvent.changeText(screen.getByLabelText('Un champ à remplir'), 'du pain');
+  expect(screen.getByLabelText('Un champ à remplir')).toHaveDisplayValue('du pain');
+  expect(screen.getByLabelText('Un champ au repos').props.editable).toBe(false);
+});
