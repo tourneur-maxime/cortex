@@ -158,6 +158,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 18 fusionnée (rétrospective de la Phase 0, ouverture de la Phase 1), `main` à `000b766`.
 - 2027-01-01 : B1 fusionné (PR 19), puis la structure de ce fichier (PR 20), `main` à `3c1fb09`, 378 tests. Pas encore vu sur un téléphone.
 - 2027-01-01 : B2a fusionné (PR 21 et 22), 480 tests de l'app ; `main` à `91c7aa2`. Pas encore vu sur un téléphone.
+- 2027-01-01 : PR 23 (clôture de la nuit, `PLAN.md` et `QUESTIONS.md` seuls) : corrections de la revue de complétion des PR 17 à 22, verdict MINEUR, aucun défaut dans le code.
 
 ## Rétrospective de la Phase 0
 
