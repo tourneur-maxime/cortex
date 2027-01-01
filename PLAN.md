@@ -5,10 +5,10 @@
 1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27).
 2. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
 3. Répondre à 6 (B3 part sur son défaut), valider les textes (26, 31), décider du sort des brouillons (32).
-4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40).
+4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `4ec576c` après la PR 30, 734 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a à B3c et les deux premières PR de B3d sont fusionnés, la troisième (déplacer et retirer une étape) est en PR. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `8b2368c` après la PR 31, 801 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a à B3c et les trois premières PR de B3d sont fusionnés, la quatrième et dernière (renommer) est en PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -30,7 +30,7 @@ Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.
 2. B2, coupé en deux (entrées 4 et 7) :
    - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 33) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
-3. B3 : tâches, micro-étapes, chronométrage, en huit PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 40)
+3. B3 : tâches, micro-étapes, chronométrage, en huit PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 41)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
 5. B5 : onboarding en 3 questions (entrée 9)
 6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
@@ -73,7 +73,7 @@ B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les test
 
 | Point de défaillance | Ce qui se passe |
 | --- | --- |
-| La base refuse | Tout est annulé ; un message s'affiche sous le contrôle, sous la liste et ses boutons pour une étape cochée, déplacée ou retirée (`QUESTIONS.md` 39) ; le même bouton réessaie |
+| La base refuse | Tout est annulé ; un message s'affiche sous le contrôle, sous la liste et ses boutons pour une étape cochée, déplacée, renommée ou retirée (`QUESTIONS.md` 39) ; le même bouton réessaie |
 | Écriture lente (plus d'1 s) ou muette | « L'enregistrement prend son temps. » ; pas de second essai ; « Revenir » marche |
 | Départ de l'écran | L'écriture va au bout ; un refus arrivé pendant l'absence attend ; un refus déjà vu s'efface au départ |
 | Ligne disparue | L'app relit, puis montre l'écran neutre |
@@ -110,7 +110,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 30 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes) et 30 (B3d, deuxième PR : les restes de la vérification de la 29) sont fusionnées, `main` à `4ec576c`. La troisième PR de B3d (mode « Changer les étapes » : déplacer, retirer) est ouverte ; renommer suit, puis B3e. Prochain numéro libre de `QUESTIONS.md` : 41. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 31 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29) et 31 (B3d, troisième PR : déplacer et retirer une étape) sont fusionnées, `main` à `8b2368c`. La quatrième PR de B3d (renommer une étape et la tâche, nettoyer les titres) est ouverte : une fois fusionnée, B3d est terminé côté code, fusionné, pas fait. B3e suit. Prochain numéro libre de `QUESTIONS.md` : 42. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -169,12 +169,14 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - après « Je la remets », « + N choses cachées » et « Je m'y mets → » répondent tout de suite, seules les cases attendent : à juger sur un appareil (20) ;
   - « Tu as coché : » apparaît sans annonce à voix haute : un lecteur d'écran ne la trouve qu'en parcourant l'écran ;
   - une tâche terminée ou laissée de côté depuis son détail ne se retrouve plus une fois le détail quitté (`QUESTIONS.md` 25).
-- B3d, trois premières PR, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
+- B3d, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
   - sur une longue liste, le texte d'une coche refusée peut être hors de l'écran (39) ;
   - un statut lent, refusé ou changé pousse les cases : elles ne répondent pas pendant 500 ms, sans le dire (20) ;
   - page qui ne rétrécit pas, et texte dont la hauteur ne change pas : seuls les réglages sont prouvés (20) ;
   - la plus grande hauteur atteinte par la page reste acquise jusqu'à la sortie (`app/src/screens/TaskDetail.tsx`, `Contenu`) : un blanc peut rester en bas, petit après « Je la garde », grand après « J'ai fini de changer » ou de nombreux refus réessayés ; à juger sur un appareil (20) ;
-  - quatrième PR : renommer (étape, tâche), nettoyer les titres dans `create` et `update`, dire un refus (« Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. »), garder le texte saisi en mémoire (32), montrer le titre rendu par l'action, et prouver que « Ta tâche n'a pas bougé. » ne se dit plus après un renommage ;
+  - renommer : le clavier ne s'ouvre pas tout seul, il faut toucher le champ ; clavier ouvert, les deux réponses et le texte d'un refus peuvent être cachés : à juger sur un appareil (20) ;
+  - « Renommer cette tâche » est en bas et le titre en haut : sur une longue liste, le nouveau titre peut être hors de l'écran, et rien ne le dit à voix haute (20) ;
+  - un champ « Renommer » laissé ouvert l'est encore au retour, même sans rien y avoir changé : à juger sur un appareil (20) ;
   - sur une longue liste, l'étape choisie peut être hors de l'écran quand « Monter » ou « Retirer » se touchent (40) ;
   - après une réponse lente ou un refus, « Monter », « Descendre » et « Je la retire » sont actifs mais ignorent les appuis pendant 500 ms, sans le dire : à juger sur un appareil (20) ;
   - après « Monter » ou « Descendre », la nouvelle place n'est pas dite à voix haute ; dans ce mode, une étape faite ne se distingue pas d'une autre (20) ;
@@ -261,6 +263,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 28 (B3c) fusionnée, `main` à `996fceb`. B3d coupé en deux, première moitié en PR.
 - 2027-01-01 : PR 29 (B3d, première PR) fusionnée, `main` à `3111be8`. Les six points mineurs de sa vérification font une PR à part : B3d en compte trois, B3 sept. Entrée 39 ouverte.
 - 2027-01-01 : PR 30 (B3d, deuxième PR) fusionnée, `main` à `4ec576c`. La moitié restante est coupée pour tenir la taille : déplacer et retirer en PR, renommer ensuite. B3d compte quatre PR, B3 huit. Entrée 40 ouverte.
+- 2027-01-01 : PR 31 (B3d, troisième PR) fusionnée, `main` à `8b2368c`, 801 tests. Renommer en PR, entrée 41 ouverte.
 
 ## Rétrospective de la Phase 0
 
