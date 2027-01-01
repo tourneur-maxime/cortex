@@ -357,3 +357,22 @@ Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier »
 Les options : les garder, ou en changer un. Ils sont tous en tête de `app/src/screens/Aujourdhui.tsx`. Sans texte propre à « tout est fait », quelqu'un qui vient de finir lirait « Rien ne t'attend ici », comme s'il n'avait rien fait.
 
 Défaut : ces textes.
+
+## 27
+
+Le tri de l'Inbox peut-il être écrit maintenant, et à quel endroit du code ?
+
+Cas concret : tu notes « rappeler maman demain ». B2 prévoit que l'app propose un rangement, dise pourquoi en une ligne, et que « Tout accepter » en fasse des tâches. Deux documents se contredisent :
+
+- `AGENTS.md` (ligne 31) : toute capacité IA a deux implémentations derrière l'interface `AiEngine`, dont `heuristic.ts`, le tri par mots-clés. `docs/architecture.md` (lignes 36 à 38) les place dans `app/src/ai/`.
+- `docs/planification.md` (ligne 91) et `docs/backlog.md` (ligne 68) créent cette interface en Phase 3 (C1). La Phase 1, où se trouve B2, est dite « sans IA » (ligne 65), et `AGENTS.md` (ligne 52) interdit un ticket hors de la phase en cours.
+
+Fait du code : `app/src/ai/` n'existe pas.
+
+- (a) Créer dès maintenant `AiEngine` et `heuristic.ts`, pour le tri seulement : tes captures deviennent des tâches en Phase 1. Une partie de C1 est avancée, et l'IA se branchera en Phase 3 sans que l'écran change.
+- (b) Écrire le tri comme une simple fonction dans `app/src/lib/`, que C1 enveloppera : même résultat pour toi, mais contre la lettre d'`AGENTS.md`.
+- (c) Attendre la Phase 3 : pas de tri dans le MVP, tu crées tes tâches à la main (B3).
+
+Je propose (a) : c'est la seule qui respecte `AGENTS.md` (4.2), et un écran ne doit jamais connaître la différence.
+
+Défaut : le tri (B2b) est garé jusqu'à ta réponse. D'ici là, ce que tu captures reste dans l'Inbox, et Aujourd'hui reste vide.

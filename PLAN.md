@@ -9,7 +9,9 @@ Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de 
 Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.md` citées.
 
 1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 21 et 22 à 26)
-2. B2 : capture clavier et Inbox heuristique (entrées 4 et 7)
+2. B2, coupé en deux (entrées 4 et 7) :
+   - B2a, capture au clavier : le socle (champ de texte, requêtes, store), puis l'écran Inbox, en deux PR pour rester sous 400 lignes ;
+   - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
 3. B3 : tâches, micro-étapes, chronométrage (entrée 6 avant de commencer, puis 4)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
 5. B5 : onboarding en 3 questions (entrée 9)
@@ -21,13 +23,13 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 18 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). La PR 18 (rétrospective) est fusionnée : `main` à `000b766`. 292 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait : il porte l'app à 378 tests. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 20 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). `main` est à `3c1fb09` : 378 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
 **A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel, et le propriétaire n'a pas de téléphone Android (2027-01-01, journal). Une autre voie d'essai est à trouver (`QUESTIONS.md` 20). A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
-**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans sont provisoires, sauf Aujourd'hui, qui reste vide tant que rien ne crée de tâche (B2). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
+**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans sont provisoires, sauf Aujourd'hui, qui reste vide tant que rien ne crée de tâche (B2b ou B3). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
 ### Avant le premier APK distribué
 
@@ -52,8 +54,11 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B1, aucun essai sur appareil. Restes :
   - l'ordre selon l'énergie du créneau, sans données aujourd'hui (`QUESTIONS.md` 23) ;
   - base muette : la file de lectures n'a pas de plafond (11 en file après 10 retours, toutes exécutées, état final correct) ;
+  - la dernière correction (`useToday.ts` : le texte d'une coche refusée s'efface au départ de l'écran) n'a pas eu de vérification indépendante avant la fusion ;
+  - sur iPhone, un passage bref hors de l'app (état « inactive ») compte comme un départ et efface ce texte : non tranché ;
   - une tâche cochée gardée 500 ms s'annonce `checked`, sans `disabled` ;
   - un processus Jest mort une fois en SIGSEGV pendant la mise au point, non reproduit en 24 lancements indépendants, cause inconnue.
+- B2b : garé (`QUESTIONS.md` 27). Jusque-là, ce qui est capturé reste dans l'Inbox et n'arrive pas sur Aujourd'hui.
 - B2, B3, B6 : remplacer le contenu provisoire des trois autres écrans. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
@@ -110,6 +115,7 @@ Inventaire du 2027-01-01, rien n'a été supprimé :
 - 2027-01-01 : mots du propriétaire : « Retrospective, puis on continue, je vais me coucher donc n'attends plus de reponse mon bon Claudio ».
 - 2027-01-01, interprétation de la session (pas ses mots) : la rétrospective s'écrit, puis la Phase 1 s'ouvre avec B1 et suit l'ordre du backlog. Cela vaut accord pour sortir de la Phase 0 au sens d'`AGENTS.md` (6.5).
 - 2027-01-01 : mots du propriétaire : « Je n'ai pas d'android, continue d'avancer ». Il ne peut donc pas installer l'APK. Le critère « installable » d'A5 et l'essai sur appareil réel d'`AGENTS.md` (7) restent non prouvés, et le travail continue sans eux (`QUESTIONS.md` 20).
+- 2027-01-01 : B1 fusionné (PR 19), puis la structure de ce fichier (PR 20), `main` à `3c1fb09`, 378 tests. Pas encore vu sur un téléphone.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. L'essai dépend de `QUESTIONS.md` 20.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
