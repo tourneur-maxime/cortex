@@ -29,51 +29,6 @@ Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « J
 
 **Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans sont provisoires, sauf Aujourd'hui, qui reste vide tant que rien ne crée de tâche (B2). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
-## Rétrospective de la Phase 0
-
-Écrite le 2027-01-01, d'après le journal, `git log` et les PR.
-
-- **Livré** (17 PR : 16 fusionnées, 1 fermée ; 292 tests de l'app, 24 des scripts dont 4 sautés sans JDK)
-  - A1 : le projet s'installe et la CI contrôle lint et typage.
-  - A2 : l'app a une base locale pour les tâches et les réglages.
-  - A3 : six composants et leurs tokens, visibles dans la démo.
-  - A4 : trois onglets, le détail d'une tâche, la reprise au même endroit.
-  - A5 : un tag d'essai construit un APK signé en clé de debug.
-- **Ce qui a marché**
-  - Casser le code exprès pour voir un test tomber (PR 4, 5, 9 à 12).
-  - La vérification indépendante avant fusion, de A3 à A5 : des défauts corrigés à temps.
-  - Le build contrôle les permissions de l'APK lui-même.
-- **Ce qui a coûté**
-  - PR 5 fusionnée dans la branche d'A2a, pas dans `main` : PR 6 de rattrapage.
-  - Détection de secrets sur des valeurs de test : PR 14 refaite en PR 15, fusionnée avec ce contrôle « ignoré ».
-  - Des documents périmés, relevés par la revue de complétion.
-  - Les composants d'A3, sauf `BoutonDoux`, sont absents de l'APK de production.
-- **Non prouvé**
-  - Aucun essai sur appareil : A1 à A5 sont « fusionnés, pas faits ».
-  - Le critère « installable » d'A5.
-  - Personne n'a vu l'app démarrer sur un téléphone.
-- **Calendrier** : le planning place la Phase 0 du 4 au 8 janvier ; elle est fusionnée au 2027-01-01.
-
-Règles que la session s'applique en Phase 1 :
-
-- `PLAN.md` est mis à jour dans la PR de chaque ticket.
-- Aucune valeur qui ressemble à un secret dans les tests.
-- Chaque ticket dit « fusionné, pas fait » tant qu'il n'est pas essayé.
-
-Un ticket est garé avec une entrée de `QUESTIONS.md`, sans forcer. Le suivant ne démarre que s'il n'en dépend pas. Causes liées au contenu :
-
-- une licence, même indirecte, hors de la liste d'`AGENTS.md` (3.5) ;
-- une nouvelle permission système ;
-- un besoin de modifier la migration 001 (écrire une migration 002 additive, sur les défauts des entrées 4 et 7) ;
-- un fichier réservé au mainteneur.
-
-Causes liées à la fusion :
-
-- un `BLOQUANT` après la seconde passe de vérification ;
-- un contrôle qui n'est pas vert.
-
-Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire.
-
 ### Avant le premier APK distribué
 
 À l'agent :
@@ -159,6 +114,52 @@ Inventaire du 2027-01-01, rien n'a été supprimé :
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
 - 2026-12-30 : dépôt GitHub fourni par le propriétaire (« Voici le repo: https://github.com/tourneur-maxime/cortex ») ; la question 2 est close.
+
+## Rétrospective de la Phase 0
+
+Écrite le 2027-01-01, d'après le journal, `git log` et les PR.
+
+- **Livré** (17 PR : 16 fusionnées, 1 fermée ; 292 tests de l'app, 24 des scripts dont 4 sautés sans JDK)
+  - A1 : le projet s'installe et la CI contrôle lint et typage.
+  - A2 : l'app a une base locale pour les tâches et les réglages.
+  - A3 : six composants et leurs tokens, visibles dans la démo.
+  - A4 : trois onglets, le détail d'une tâche, la reprise au même endroit.
+  - A5 : un tag d'essai construit un APK signé en clé de debug.
+- **Ce qui a marché**
+  - Casser le code exprès pour voir un test tomber (PR 4, 5, 9 à 12).
+  - La vérification indépendante avant fusion, de A3 à A5 : des défauts corrigés à temps.
+  - Le build contrôle les permissions de l'APK lui-même.
+- **Ce qui a coûté**
+  - PR 5 fusionnée dans la branche d'A2a, pas dans `main` : PR 6 de rattrapage.
+  - Détection de secrets sur des valeurs de test : PR 14 refaite en PR 15, fusionnée avec ce contrôle « ignoré ».
+  - Des documents périmés, relevés par la revue de complétion.
+  - Les composants d'A3, sauf `BoutonDoux`, sont absents de l'APK de production.
+- **Non prouvé**
+  - Aucun essai sur appareil : A1 à A5 sont « fusionnés, pas faits ».
+  - Le critère « installable » d'A5.
+  - Personne n'a vu l'app démarrer sur un téléphone.
+- **Calendrier** : le planning place la Phase 0 du 4 au 8 janvier ; elle est fusionnée au 2027-01-01.
+
+Règles que la session s'applique en Phase 1 :
+
+- `PLAN.md` est mis à jour dans la PR de chaque ticket.
+- Aucune valeur qui ressemble à un secret dans les tests.
+- Chaque ticket dit « fusionné, pas fait » tant qu'il n'est pas essayé.
+
+Un ticket est garé avec une entrée de `QUESTIONS.md`, sans forcer. Le suivant ne démarre que s'il n'en dépend pas. Causes liées au contenu :
+
+- une nouvelle dépendance dont une licence, même indirecte, sort de la liste d'`AGENTS.md` (3.5) ;
+- une nouvelle permission système ;
+- un fichier réservé au mainteneur.
+
+Schéma : ne jamais modifier la migration 001. Si un ticket a besoin d'un changement, écrire une migration 002 additive. Les entrées 4 et 7 restent à trancher avant le premier APK distribué.
+
+Causes liées à la fusion :
+
+- un `BLOQUANT` après la seconde passe de vérification ;
+- un contrôle qui n'est pas vert.
+
+Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire.
 
 ## Environnement
 
