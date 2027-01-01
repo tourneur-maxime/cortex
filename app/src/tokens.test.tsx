@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import App from '../App';
 import { taskRow } from './db/testing/tasks';
+import { useCaptures } from './stores/useCaptures';
 import { useTasks } from './stores/useTasks';
 
 jest.mock('./db/open', () => ({
@@ -21,6 +22,11 @@ beforeEach(() => {
     taskRow(id, { estimated_min: 25 }),
   );
   useTasks.setState({ ...useTasks.getInitialState(), tasks, loaded: true });
+  const captures = ['Une capture'].map((raw) => ({
+    ...{ id: raw, raw, source: 'keyboard' as const, processed: 0 as const },
+    ...{ task_id: null, created_at: '2027-01-05T08:00:00.000Z' },
+  }));
+  useCaptures.setState({ ...useCaptures.getInitialState(), captures, loaded: true });
 });
 
 afterEach(() => jest.useRealTimers());
@@ -69,10 +75,11 @@ function walk(node: Node, outer: string): Seen[] {
   return [seen, ...nodes.flatMap((child) => walk(child, inner))];
 }
 
-/** L'app ouverte sur Réglages, où vit la démo. L'écran quitté reste monté, donc vérifié aussi. */
+/** L'app ouverte sur Réglages, où vit la démo. Les écrans quittés restent montés, donc vérifiés aussi. */
 async function renderDemo() {
   await render(<App />);
   await fireEvent.press(screen.getByRole('button', { name: '+ 2 choses cachées' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Inbox' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
 }
 
@@ -268,6 +275,9 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
         'Quatre',
         'Tes préférences se régleront ici.',
         'Inbox',
+        'Ce que tu as en tête',
+        'Je pose ça ici',
+        'Une capture',
         '✓',
         'Au repos pour l’instant',
         '12:00',
@@ -320,8 +330,8 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
       ['button', 'checkbox', 'radio'].includes(role ?? ''),
     );
 
-    // 12 dans la démo, 5 dans Aujourd'hui (le bouton, 3 cases, le repli), 3 onglets.
-    expect(controls).toHaveLength(20);
+    // 12 dans la démo, 5 dans Aujourd'hui (le bouton, 3 cases, le repli), 1 dans l'Inbox, 3 onglets.
+    expect(controls).toHaveLength(21);
     for (const { style } of controls) {
       expect(style).toMatchObject(touchTarget);
       for (const key of ['height', 'maxHeight', 'width', 'maxWidth'])

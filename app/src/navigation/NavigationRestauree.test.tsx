@@ -11,6 +11,7 @@ import { createStorage } from '../db/storage';
 import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { taskRow } from '../db/testing/tasks';
+import { useCaptures } from '../stores/useCaptures';
 import { createSettingsStore, type SettingsState } from '../stores/useSettings';
 import { useTasks } from '../stores/useTasks';
 import { NavigationRestauree } from './NavigationRestauree';
@@ -65,8 +66,9 @@ beforeEach(() => {
     now: new Date(2027, 0, 5, 9),
     doNotFake: ['nextTick', 'setImmediate', 'performance'],
   });
-  // Les tâches sont déjà lues : seuls les réglages passent par la base de ces tests.
+  // Les tâches et les captures sont déjà lues : seuls les réglages passent par la base de ces tests.
   useTasks.setState({ ...useTasks.getInitialState(), tasks: [taskRow('exemple')], loaded: true });
+  useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   folder = mkdtempSync(join(tmpdir(), 'cortex-'));
   path = join(folder, 'cortex.db');
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
