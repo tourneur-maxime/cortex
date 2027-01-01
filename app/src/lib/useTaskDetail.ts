@@ -43,6 +43,7 @@
  *     qu'elle visait. Le texte attend : rechoisir l'étape rouvre son champ. Le refus nomme donc l'étape.
  *   - Étape disparue : comme une coche, son champ s'en va. Tâche disparue : écran neutre, même si la relecture
  *     est refusée. Le texte reste en mémoire, hors d'atteinte.
+ *   - Le même nom, aux bords près : rien n'est écrit, le champ se ferme, comme « Je garde ce nom ».
  *   - Rien de visible dans le champ : bouton inactif, rien n'est écrit. Double appui : le second est ignoré.
  *   - App arrêtée : l'ancien nom ou le nouveau, jamais entre les deux. Le texte saisi est perdu (QUESTIONS.md 32).
  *   - Un nom plus long ou plus court déplace ce qui est dessous : `places` compte les titres.
@@ -67,7 +68,7 @@ import { create, useStore } from 'zustand';
 
 import { type Step, type StepDirection, type TaskStatus, useTasks } from '../stores/useTasks';
 import { createDraft } from './draft';
-import { isBlank } from './lines';
+import { isBlank, oneLine } from './lines';
 import { useReading } from './useReading';
 import { tooSoon } from './useToday';
 import { found, isWriting, leave, lost, type Mark, type Outcome, useWrites, write } from './writes';
@@ -214,6 +215,7 @@ export function useTaskDetail(id: string) {
   const isTask = (key: string) => key === keys.name;
   const placeOf = (key: string) => (isTask(key) ? key : keys.renaming);
   const writeOf = (key: string) => (isTask(key) ? key : keys.change);
+  const titleOf = (key: string) => (isTask(key) ? task?.title : chosen?.title);
   const putName = (key: string, text?: string) => {
     useNames.setState({ [key]: text });
     const refused = isTask(key)
@@ -258,7 +260,7 @@ export function useTaskDetail(id: string) {
     naming: name,
     typeName: putName,
     openName: (key: string) => {
-      if (!sameTap(placeOf(key))) putName(key, isTask(key) ? task?.title : chosen?.title);
+      if (!sameTap(placeOf(key))) putName(key, titleOf(key));
     },
     keepName: (key: string) => {
       // Partie dans le même instant, l'écriture n'a pas encore désactivé ce bouton.
@@ -268,6 +270,7 @@ export function useTaskDetail(id: string) {
     saveName: async (key: string) => {
       const text = useNames.getState()[key] ?? '';
       if (sameTap(placeOf(key)) || isBlank(text)) return;
+      if (oneLine(text) === titleOf(key)) return putName(key);
       const outcome = await rename(key, text);
       const typed = useNames.getState()[key];
       if (outcome === 'saved' && typed === text) putName(key);

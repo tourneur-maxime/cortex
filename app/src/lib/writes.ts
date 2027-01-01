@@ -11,8 +11,9 @@
  * - Base lente ou muette plus de `SLOW_WRITE_MS` : `slow`. La clé reste prise, pas de second essai : il
  *   attendrait derrière le premier dans la file de `storage`.
  * - Écran quitté pendant l'écriture : elle va au bout. Sa marque reste, un refus arrivé entre-temps attend
- *   le retour. `leave`, appelé au départ, n'efface que les refus déjà là, donc déjà vus. Rien d'autre ne
- *   les efface, sauf un nouvel essai : ni une relecture, ni un changement fait ailleurs.
+ *   le retour. `leave` n'efface que les refus déjà là, donc déjà vus : au départ, ou quand la personne renonce
+ *   au texte refusé (un nom). Rien d'autre ne les efface, sauf un nouvel essai : ni une relecture, ni un
+ *   changement fait ailleurs.
  * - Donnée changée par une autre écriture, passée devant ou arrivée après : `from` garde ce que la personne
  *   voyait à l'appui. L'écran compare, et ne dit « rien n'a bougé » que si c'est vrai.
  * - Ligne disparue : `missing`. Journalisé, ni refus ni succès : l'appelant relit puis appelle `found`.

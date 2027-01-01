@@ -2470,6 +2470,48 @@ describe.each(KINDS)('renommer, %s', (kind) => {
     expect(nameField(of)).toBeNull();
   });
 
+  test('enregistrer et garder dans le même instant, base muette : le champ reste ouvert', async () => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    const answer = silence();
+    await tapTogether(SAVE, KEEP);
+    expect(nameField(of)).toHaveDisplayValue('Trier');
+    await pass(1000);
+    expect(nameField(of)).toHaveDisplayValue('Trier');
+    await answer();
+    expect(await nameInBase(kind)).toBe('Trier');
+    expect(nameField(of)).toBeNull();
+  });
+
+  test.each(['tel quel', 'avec des bords vides'])(
+    'le même nom, %s : aucune écriture, aucun refus, le champ se ferme',
+    async (how) => {
+      await seed();
+      await show();
+      const before = await everything();
+      await open();
+      await refuse('UPDATE', table);
+      // Un refus déjà affiché s'en va aussi : il n'y a plus rien à enregistrer.
+      await typeName(of, 'Trier');
+      await tap(SAVE);
+      expect(screen.getByText(refused)).toBeOnTheScreen();
+      await typeName(of, how === 'tel quel' ? old : ` \u200b${old} \n`);
+      await accept();
+      mockOpen.mockClear();
+      await tap(SAVE);
+      expect(mockOpen).not.toHaveBeenCalled();
+      // `updated_at` compris.
+      expect(await everything()).toEqual(before);
+      expect(nameField(of)).toBeNull();
+      expect(screen.queryByText(refused)).toBeNull();
+      expect(seen()).toBe(old);
+      await tap(rename);
+      expect(nameField(of)).toHaveDisplayValue(old);
+    },
+  );
+
   test('champ vidé dans l’instant de l’appui : rien n’est écrit', async () => {
     await seed();
     await show();
@@ -2901,12 +2943,14 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   await tap(UP);
   seen(NOT_MOVED);
   await tap(RENAME);
+  await typeName('l’étape', 'Trier');
   await tap(saveName('l’étape'));
   seen(NAMES.étape.refused);
   await tap(keepName('l’étape'));
   await accept();
   await refuse('UPDATE');
   await tap(RENAME_TASK);
+  await typeName('la tâche', 'Bureau');
   await tap(saveName('la tâche'));
   seen(NAMES.tâche.refused);
   await accept();
