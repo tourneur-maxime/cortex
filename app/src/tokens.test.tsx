@@ -1,5 +1,5 @@
 import { colors, pairs, ring, tabBar, touchTarget, typography } from '@cortex/design-tokens';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import App from '../App';
@@ -248,15 +248,24 @@ test('un onglet pressé garde un texte et un trait lisibles', async () => {
   expect(contrast(line!.inner, tab!.inner)).toBeGreaterThanOrEqual(3);
 });
 
-test('détail d’une tâche : textes et fonds forment des paires permises, cible à 48', async () => {
+test('détail d’une tâche : textes et fonds forment des paires permises, cibles à 48', async () => {
   await render(<App />);
   await fireEvent.press(screen.getByRole('button', { name: 'Je m’y mets →' }));
+  // Un appui trop proche de l'ouverture est ignoré.
+  await act(async () => jest.advanceTimersByTime(500));
+  await fireEvent.press(screen.getByRole('button', { name: 'Supprimer cette tâche' }));
   const texts = walk(screen.root!, 'aucun fond').filter(({ text }) => text);
 
-  expect(texts.map(({ text }) => text)).toContain('Le détail de cette tâche s’affichera ici.');
+  expect(texts.map(({ text }) => text)).toEqual(
+    expect.arrayContaining([
+      'Tu peux t’arrêter quand tu veux.',
+      'Supprimer cette tâche ? Ce sera définitif.',
+    ]),
+  );
   for (const { style, inner } of texts)
     expect(Object.values(pairs)).toContainEqual({ background: inner, text: style.color });
-  expect(screen.getByRole('button', { name: 'Revenir' })).toHaveStyle(touchTarget);
+  const names = ['Revenir', 'C’est fait', 'Je la laisse de côté', 'Je la garde', 'Je la supprime'];
+  for (const name of names) expect(screen.getByRole('button', { name })).toHaveStyle(touchTarget);
 });
 
 describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %s', (filled) => {

@@ -153,8 +153,9 @@ function expectTab(name: string) {
   expect(screen.getByRole('button', { selected: true })).toHaveAccessibleName(name);
 }
 
-function expectDetail() {
-  expect(screen.getByRole('header')).toHaveTextContent('Une tâche');
+/** Sans titre donné : une tâche absente, donc l'écran neutre. */
+function expectDetail(title = 'Une tâche') {
+  expect(screen.getByRole('header')).toHaveTextContent(title);
   expect(screen.queryByRole('button', { name: 'Inbox' })).toBeNull();
 }
 
@@ -189,7 +190,7 @@ test('détail ouvert : rouvert au lancement suivant, et Revenir retrouve son ong
   await first.quit();
 
   const second = await launch();
-  expectDetail();
+  expectDetail('exemple');
   await tap('Revenir');
   expectTab('Aujourd’hui');
   expect(await inBase(second.db)).toEqual([at('Aujourdhui')]);
@@ -220,6 +221,7 @@ test.each(['bouton', 'matériel'])(
 
     expect(await db.getAll('SELECT id FROM tasks')).toEqual([]);
     expectDetail();
+    expect(screen.getByText('Cette tâche n’est plus ici.')).toBeOnTheScreen();
     if (way === 'bouton') await tap('Revenir');
     else await act(async () => expect(pressBack()).toBe(true));
     expectTab('Inbox');
