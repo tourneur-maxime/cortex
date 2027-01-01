@@ -242,7 +242,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 24 fusionnée (décision de continuer), `main` à `580c4d3`.
 - 2027-01-01 : conception de B3 écrite (« Conception de B3 ») ; entrées 34 à 37 ouvertes.
 - 2027-01-01 : PR 25 (cette conception) et PR 26 (B3a) fusionnées, `main` à `2c36a47`.
-- 2027-01-01 : B3b en PR ; entrée 38 ouverte (trois textes).
+- 2027-01-01 : B3b en PR ; entrée 38 ouverte (textes de l'écran absents de la 36).
 
 ## Rétrospective de la Phase 0
 

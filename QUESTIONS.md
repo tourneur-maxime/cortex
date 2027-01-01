@@ -325,7 +325,7 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où rien ne permet encore de terminer. Le ticket qui l'apportera n'est pas établi : B3 apporte les statuts (ouverte, faite, abandonnée), et « Pause/Fini » est dans B4 (`docs/backlog.md`, ligne 53). À décider avec B3. Jusque-là, elle ne peut pas être terminée : il reste donc toujours au moins une tâche, et le texte « C'est tout pour aujourd'hui » (question 26) ne s'affiche jamais.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
 
 - Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
 - Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
@@ -507,14 +507,19 @@ Défaut : tout garder, avec « Ne pas le compter ».
 
 ## 38
 
-Trois textes du détail d'une tâche n'étaient pas dans la liste de la question 36. Te conviennent-ils ?
+Les autres textes du détail d'une tâche te conviennent-ils ? La question 36 n'en donne qu'une partie, voici tous ceux qui n'y sont pas. Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
 
-Cas concret : tu ouvres « Ranger le bureau » et tu touches « C'est fait ». L'écran doit dire ce que la tâche est devenue. Plus tard, tu veux la supprimer, et elle n'a aucune étape, ou une seule.
+Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, puis tu la supprimes. Selon le moment :
 
-- une fois faite : « Tu l'as faite. », sur le modèle de « Tu l'as laissée de côté. » ;
-- le bouton qui ouvre la confirmation : « Supprimer cette tâche » ;
-- la confirmation : « Supprimer cette tâche ? Ce sera définitif. » sans étape, « Supprimer cette tâche et son étape ? Ce sera définitif. » avec une seule.
+- en haut : le titre de la tâche, ou « Une tâche » tant qu'elle n'est pas lue ou si elle n'existe plus. Le bouton de sortie : « Revenir » ;
+- la lecture dure plus de 5 secondes : « Ta tâche prend son temps. Tu peux revenir plus tard. » ;
+- la lecture est refusée : « Ta tâche n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
+- une fois le statut changé : « Tu l'as faite. » ou « Tu l'as laissée de côté. » ;
+- une écriture dure plus d'une seconde : « L'enregistrement prend son temps. » ;
+- le statut n'est pas enregistré : « Ce changement n'a pas pu s'enregistrer. Ta tâche n'a pas bougé. » Si la tâche a changé autrement depuis ton appui : « Un changement n'a pas pu s'enregistrer. Voici ta tâche telle qu'elle est. » ;
+- le bouton qui ouvre la confirmation : « Supprimer cette tâche ». Sans étape : « Supprimer cette tâche ? Ce sera définitif. » Avec une seule : « Supprimer cette tâche et son étape ? Ce sera définitif. » ;
+- la suppression est refusée : « La suppression n'a pas pu se faire. Ta tâche est toujours là. »
 
-Les options : les garder, ou en changer un. Seuls les mots changent, pas ce que font les boutons.
+Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
 Défaut : ces textes.
