@@ -12,10 +12,12 @@
  * - Suppression refusée : la tâche, ses étapes et sa capture sont intactes, la confirmation reste ouverte.
  *   Elle compte les étapes affichées : un ajout en cours la fait attendre.
  * - Étapes ajoutées : `draft.ts`, un brouillon par tâche. Tâche disparue : dit comme un refus, puis l'écran est
- *   neutre une fois le store relu. Disparue ou supprimée, le texte reste en mémoire, hors d'atteinte.
- * - Étape cochée : la case montre aussitôt ce qui est demandé. Refus : elle revient, un texte le dit dessous.
- *   Lente ou muette : dit au même endroit, la toucher n'écrit rien de plus. Cochée pendant une suppression :
- *   la coche attend derrière, et part avec la tâche.
+ *   neutre une fois le store relu, et le texte reste en mémoire, hors d'atteinte. Supprimée, même l'écran
+ *   quitté : le texte part avec elle, une fois la suppression validée. Refusée, il reste dans le champ.
+ * - Étape cochée : la case montre aussitôt ce qui est demandé. Refus : elle revient, un texte nomme l'étape.
+ *   Lente ou muette : un texte le dit, la toucher n'écrit rien de plus. Ces textes sont sous la liste, pas
+ *   sous la case : ils pousseraient les suivantes sous le doigt (QUESTIONS.md 39). Cochée pendant une
+ *   suppression : la coche attend derrière, et part avec la tâche.
  * - Étape disparue : elle quitte la liste, sans texte, puis le store est relu. Relecture refusée : journalisée.
  * - Écriture lente : tous les boutons attendent, sauf « Revenir ». Partie, l'écriture ne s'annule pas :
  *   « Je la garde » ne le promet donc pas.
@@ -25,9 +27,13 @@
  * - Tâche disparue : écran neutre aussitôt, puis le store est relu pour les autres écrans. Relecture refusée
  *   ou muette : journalisée, l'écran reste neutre.
  * - Supprimer deux fois : la seconde est sans effet. Supprimer puis changer le statut : tâche disparue.
- * - Double appui : les boutons changent sous le doigt (« C'est fait » devient « Je la reprends »). Après
- *   chaque changement, et à l'arrivée, les appuis sont ignorés `SAME_TAP_MS`. À la sortie, c'est
- *   Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace rien : seule la même case attend.
+ * - Double appui : les boutons changent sous le doigt (« C'est fait » devient « Je la reprends »). Un contrôle
+ *   arrivé, changé ou déplacé ignore les appuis `SAME_TAP_MS` ; les autres répondent (`places`). À la sortie,
+ *   c'est Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace aucune case, même si la base refuse ou
+ *   tarde : seule la même case attend, après l'appui et après un refus, qui la fait changer.
+ * - Ce qui est au-dessus d'un contrôle le déplace, ce qui est dessous jamais : `TaskDetail` ne laisse pas la
+ *   page rétrécir, sinon, défilée en bas, elle glisserait entière. Le texte d'un statut refusé garde sa
+ *   hauteur quand `moved` le change.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -36,9 +42,11 @@ import { type Step, type TaskStatus, useTasks } from '../stores/useTasks';
 import { createDraft } from './draft';
 import { useReading } from './useReading';
 import { tooSoon } from './useToday';
-import { found, isWriting, leave, type Outcome, useWrites, write } from './writes';
+import { found, isWriting, leave, type Mark, type Outcome, useWrites, write } from './writes';
 
 const NO_STEPS: Step[] = [];
+/** `saving` n'affiche rien : il ne déplace rien. */
+const shown = (mark?: Mark) => (mark === 'saving' ? undefined : mark);
 
 const drafts = new Map<string, ReturnType<typeof createDraft>>();
 /** Les étapes en cours de saisie pour cette tâche. */
@@ -54,10 +62,11 @@ export function useTaskDetail(id: string) {
   const scope = `${id}/`;
   const stored = useTasks(({ tasks }) => tasks.find((task) => task.id === id));
   const storedSteps = useTasks(({ steps }) => steps[id]) ?? NO_STEPS;
-  const draft = stepsDraft(id);
+  // Le même jusqu'au départ : une fois purgé, le redemander le recréerait.
+  const [draft] = useState(() => stepsDraft(id));
   const notice = useStore(draft, (state) => state.notice);
   const adding = useStore(draft, ({ sent }) => sent !== null);
-  const keys = { status: `${scope}status`, removal: `${scope}removal` };
+  const keys = { status: `${scope}status`, adding: `${scope}adding`, removal: `${scope}removal` };
   const stepKey = (step: string) => `${scope}steps/${step}`;
   const { marks, from } = useWrites();
   const status = marks[keys.status];
@@ -85,15 +94,29 @@ export function useTaskDetail(id: string) {
   const task = status === 'missing' ? undefined : stored;
   const state = reading === 'done' ? (task?.status ?? ('gone' as const)) : reading;
 
-  const movedAt = useRef(0);
-  const tickedAt = useRef<Record<string, number>>({});
-  // `saving` n'affiche rien sous une case : il ne déplace pas les autres.
-  const rows = steps.map((one) => [one.id, one.mark === 'saving' ? undefined : one.mark]);
-  const layout = [state, status, removal, confirming, notice, ...rows].join();
+  const ticking = steps.some(({ mark }) => mark === 'slow');
+  const unticked = steps.filter(({ mark }) => mark === 'refused');
+
+  // Ce qui place chaque contrôle : ce qui s'affiche au-dessus de lui, et son propre refus.
+  const top = [state, shown(status)];
+  const list = [...top, steps.length, ticking, ...unticked.map((step) => step.id)];
+  const places: Record<string, string> = {
+    [keys.status]: top.join(),
+    // Un succès ajoute des étapes, ce qui le place déjà. Taper efface le texte dessous, sans le déplacer.
+    [keys.adding]: [...list, notice === 'refused'].join(),
+    [keys.removal]: [...list, notice, confirming, shown(removal)].join(),
+  };
+  steps.forEach((step, rank) => {
+    places[stepKey(step.id)] = [...top, rank, step.mark === 'refused'].join();
+  });
+  const placed = useRef<Record<string, string>>({});
+  const movedAt = useRef<Record<string, number>>({});
   useEffect(() => {
-    movedAt.current = Date.now();
-  }, [layout]);
-  const sameTap = (at = -Infinity) => tooSoon(movedAt.current, at);
+    for (const [key, place] of Object.entries(places))
+      if (placed.current[key] !== place) movedAt.current[key] = Date.now();
+    placed.current = places;
+  });
+  const sameTap = (key: string) => tooSoon(movedAt.current[key] ?? -Infinity);
 
   const settle = async (outcome: Outcome) => {
     if (outcome !== 'missing') return;
@@ -110,6 +133,9 @@ export function useTaskDetail(id: string) {
     read,
     task,
     steps,
+    /** Une coche tarde ; les étapes dont la coche est refusée. */
+    ticking,
+    unticked,
     draft,
     status,
     moved,
@@ -117,24 +143,28 @@ export function useTaskDetail(id: string) {
     busy: isWriting(status) || isWriting(removal) || adding,
     confirming,
     confirm: (open: boolean) => {
-      if (!sameTap()) setConfirming(open);
+      if (!sameTap(keys.removal)) setConfirming(open);
     },
     setStatus: async (next: TaskStatus) => {
-      if (sameTap()) return;
+      if (sameTap(keys.status)) return;
       await settle(await write(keys.status, () => useTasks.getState().setStatus(id, next), now));
     },
     addSteps: async () => {
-      if (!sameTap()) await settle(await draft.getState().save());
+      if (!sameTap(keys.adding)) await settle(await draft.getState().save());
     },
     check: async (step: string, done: boolean) => {
-      if (sameTap(tickedAt.current[step])) return;
-      tickedAt.current[step] = Date.now();
+      if (sameTap(stepKey(step))) return;
+      movedAt.current[stepKey(step)] = Date.now();
       const [next, seen] = done ? (['done', 'open'] as const) : (['open', 'done'] as const);
       const { setStepStatus } = useTasks.getState();
       await settle(await write(stepKey(step), () => setStepStatus(step, next), seen));
     },
     /** Vrai si la tâche vient d'être supprimée. */
-    remove: async () =>
-      !sameTap() && (await write(keys.removal, () => useTasks.getState().remove(id))) === 'saved',
+    remove: async () => {
+      if (sameTap(keys.removal)) return false;
+      const removed = (await write(keys.removal, () => useTasks.getState().remove(id))) === 'saved';
+      if (removed) drafts.delete(id);
+      return removed;
+    },
   };
 }

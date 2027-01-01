@@ -1,5 +1,5 @@
 import { pairs, spacing, touchTarget, typography } from '@cortex/design-tokens';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { useStore } from 'zustand';
 
@@ -29,7 +29,8 @@ const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a
 const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
 const NO_STEP = 'Pas encore d’étape. La première peut être toute petite.';
-const NOT_TICKED = 'La case n’a pas pu s’enregistrer. L’étape n’a pas changé.';
+const notTicked = (step: string) =>
+  `« ${step} » : la case n’a pas pu s’enregistrer. L’étape n’a pas changé.`;
 const ADDED = {
   saved: 'C’est ajouté.',
   more: 'C’est ajouté. La suite est encore dans le champ.',
@@ -83,7 +84,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
       <BoutonDoux label="Revenir" onPress={leave} />
       {state === 'refused' && <BoutonDoux label="Réessayer" onPress={() => void detail.read()} />}
       {task && (
-        <>
+        <Contenu>
           {task.status === 'open' ? (
             <>
               <BoutonDoux
@@ -106,23 +107,30 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
               onPress={() => void setStatus('open')}
             />
           )}
-          <Suite mark={status} refused={detail.moved ? NOT_CHANGED_BUT : NOT_CHANGED} />
+          <Suite
+            mark={status}
+            refused={detail.moved ? NOT_CHANGED_BUT : NOT_CHANGED}
+            instead={detail.moved ? NOT_CHANGED : NOT_CHANGED_BUT}
+          />
           {steps.length === 0 ? (
             <Text style={styles.avis}>{NO_STEP}</Text>
           ) : (
             <Carte>
-              {steps.map(({ id, title, checked, mark }) => (
-                <View key={id}>
-                  <Case
-                    label={title}
-                    checked={checked}
-                    onChange={(done) => void detail.check(id, done)}
-                  />
-                  <Suite mark={mark} refused={NOT_TICKED} />
-                </View>
+              {steps.map(({ id, title, checked }) => (
+                <Case
+                  key={id}
+                  label={title}
+                  checked={checked}
+                  onChange={(done) => void detail.check(id, done)}
+                />
               ))}
             </Carte>
           )}
+          {/* Sous la liste : sous une case, ces textes pousseraient les suivantes sous le doigt. */}
+          {detail.ticking && <Avis text={SLOW} />}
+          {detail.unticked.map(({ id, title }) => (
+            <Avis key={id} text={notTicked(title)} />
+          ))}
           <Ajout draft={detail.draft} busy={busy} onAdd={() => void detail.addSteps()} />
           {detail.confirming ? (
             <>
@@ -145,9 +153,24 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
             />
           )}
           <Suite mark={removal} refused={NOT_REMOVED} />
-        </>
+        </Contenu>
       )}
     </Page>
+  );
+}
+
+/** Ne rétrécit jamais : page défilée en bas, elle glisserait, et une case arriverait sous le doigt. */
+function Contenu({ children }: { children: ReactNode }) {
+  const [tallest, setTallest] = useState(0);
+  return (
+    <View
+      style={[styles.content, { minHeight: tallest }]}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setTallest((height) => Math.max(height, layout.height))
+      }
+    >
+      {children}
+    </View>
   );
 }
 
@@ -177,19 +200,33 @@ function Ajout({ draft, busy, onAdd }: AjoutProps) {
   );
 }
 
+type SuiteProps = { mark: Mark | undefined; refused: string; instead?: string };
 /** Ce qu'une écriture devient, sous son bouton. */
-function Suite({ mark, refused }: { mark: Mark | undefined; refused: string }) {
+function Suite({ mark, refused, instead }: SuiteProps) {
   if (mark === 'slow') return <Avis key={mark} text={SLOW} />;
-  return mark === 'refused' && <Avis key={mark} text={refused} />;
+  return mark === 'refused' && <Avis key={mark} text={refused} instead={instead} />;
 }
 
-/** Lu aussi à voix haute à son arrivée. */
-function Avis({ text }: { text: string }) {
+/** Lu aussi à voix haute à son arrivée. `instead` peut le remplacer : la place est déjà celle du plus haut. */
+function Avis({ text, instead }: { text: string; instead?: string }) {
   useEffect(() => AccessibilityInfo.announceForAccessibility(text), [text]);
-  return <Text style={styles.avis}>{text}</Text>;
+  if (instead === undefined) return <Text style={styles.avis}>{text}</Text>;
+  return (
+    <View style={styles.pile}>
+      <Text style={[styles.avis, styles.layer]}>{text}</Text>
+      <View aria-hidden style={[styles.layer, styles.hidden]}>
+        <Text style={styles.avis}>{instead}</Text>
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  content: { gap: spacing.lg },
+  // Deux textes l'un sur l'autre : la ligne prend la hauteur du plus haut.
+  pile: { flexDirection: 'row' },
+  layer: { width: '100%' },
+  hidden: { marginLeft: '-100%', opacity: 0 },
   onCard: { ...typography.body, color: pairs.card.text },
   // Aussi haut qu'un bouton, même sur une ligne : rien d'actif n'arrive sous le doigt.
   avis: {
