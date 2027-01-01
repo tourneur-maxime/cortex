@@ -267,6 +267,24 @@ test('le dernier arrêt se retient, puis s’oublie une fois non compté ou la t
   await expect(stopTimer('t2')).rejects.toMatchObject({ reason: 'missing' });
 });
 
+test('durée prévue hors bornes : `refused`, l’état et la base restent ; aux bornes, elle passe', async () => {
+  await seed();
+  const store = await loadedStore();
+  for (const accepted of [1, 1440]) {
+    const task = await store.getState().setEstimate('t1', accepted);
+    expect(task.estimated_min).toBe(accepted);
+    const before = store.getState();
+    expect(before.tasks[0]).toEqual(task);
+    for (const minutes of [0, 1441, 20.5])
+      await expect(before.setEstimate('t1', minutes)).rejects.toMatchObject({
+        name: 'StorageError',
+        reason: 'refused',
+      });
+    expect(store.getState()).toBe(before);
+    expect(shown(before)).toEqual(await afterRestart());
+  }
+});
+
 test('supprimer une autre tâche laisse le chrono', async () => {
   await seed();
   const store = await loadedStore();
