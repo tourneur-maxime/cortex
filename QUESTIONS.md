@@ -1,5 +1,8 @@
 # Questions au propriétaire
 
+Ordre conseillé : 27, 20, 6, puis 26, 31, 32, puis 4 et 7 avant le premier APK. Pour lancer B3 à B6 : 21.
+Chaque entrée a un défaut : rien ne presse.
+
 ## 1
 
 Avec quel outil écrit-on l'apparence de l'app ? `docs/architecture.md` (section 2) prévoit NativeWind v4, et le `README.md` l'annonçait aussi. A3a utilise `StyleSheet`, livré avec React Native, et les tokens.
@@ -77,7 +80,7 @@ Cas concret : tu perds ton téléphone, ou tu en changes, et tu réinstalles Cor
 - Couper la sauvegarde : rien ne part chez Google. Téléphone perdu : seul un export JSON fait avant (B6) permet de retrouver tes données, puis la synchronisation chiffrée (V3). Avant B6, elles sont perdues. Sur certaines marques, le transfert direct d'un ancien téléphone Android vers le nouveau peut rester actif, sans passer par Google.
 - Garder la sauvegarde : tes données reviennent avec la réinstallation, mais une copie est chez Google, et la promesse du README est à nuancer.
 
-Sur iOS, la base est dans le dossier `Documents`, donc probablement dans la sauvegarde iCloud. Ce n'est pas vérifié.
+Sur iOS, la base est dans le dossier `Documents`, donc probablement dans la sauvegarde iCloud : à vérifier au premier build iOS.
 
 Défaut : sauvegarde Android coupée (`allowBackup: false`). Le cas iOS se traite au premier build iOS.
 
@@ -119,12 +122,12 @@ Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qu
 
 Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). La preuve complète est le test no-network, prévu dans B6 et pas encore écrit.
 
-Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement embarqué par `react-native-svg` ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
+Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement de `react-native-svg` (sa partie native, et son JavaScript quand il reviendra) ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
 
 Les options :
 
-- L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. Le code inutilisé reste visible pour qui inspecte l'app.
-- L'exclure de l'app par la configuration de Metro, l'outil qui assemble l'app : rien ne change à l'écran, et l'inspection ne trouve plus ce code. Le travail est à chiffrer et à revoir à chaque montée de version. Il se ferait avec le test no-network (B6).
+- L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. La partie native inutilisée reste visible pour qui inspecte l'app, et le JavaScript y reviendra avec B4.
+- L'exclure de l'app par la configuration de Metro, l'outil qui assemble l'app : rien ne change à l'écran, et l'inspection ne trouve plus ce JavaScript (la partie native, elle, reste). Le travail est à chiffrer et à revoir à chaque montée de version. Il se ferait avec le test no-network (B6).
 - Dessiner l'anneau sans cette bibliothèque : plus de code de ce genre venant d'elle. L'anneau est à refaire autrement, et son animation (B4) aussi.
 
 Défaut : l'accepter, avec la garde du lint.
@@ -179,7 +182,7 @@ Cas concret : l'agent finit un écran un mardi matin, la CI est verte et la vér
 
 Défaut : `AGENTS.md` (6.4) s'applique, l'agent fusionne. `docs/planification.md` reste tel quel tant que tu n'as pas répondu.
 
-Tu as répondu sur le fond le 2026-12-31 : « Merge toi meme les PRs sur ce repo ». Il reste seulement à aligner `docs/planification.md` (lignes 43, 50 et 154).
+État au 2027-01-01 : tranchée sur le fond par « Merge toi meme les PRs sur ce repo » (2026-12-31). Reste ton accord pour aligner `docs/planification.md` (lignes 43, 50 et 154).
 
 ## 14
 
@@ -294,6 +297,8 @@ Cas concret : l'écran Aujourd'hui (B1) est construit sur une app que personne n
 
 Défaut : continuer, sur la foi de ta consigne « continue d'avancer » (2027-01-01).
 
+État au 2027-01-01 : largement couverte par cette consigne ; confirme-le pour la fermer. La session s'est arrêtée à B2a pour la nuit (sa propre borne) : B3 à B6 partent sur un message de toi.
+
 ## 22
 
 Quelles tâches ont leur place sur Aujourd'hui, et que devient celle que tu n'as pas faite ?
@@ -333,7 +338,7 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « Fini » arrivera avec B3. Jusque-là, elle ne peut pas être terminée : il reste donc toujours au moins une tâche, et le texte « C'est tout pour aujourd'hui » (question 26) ne s'affiche jamais.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où rien ne permet encore de terminer. Le ticket qui l'apportera n'est pas établi : B3 apporte les statuts (ouverte, faite, abandonnée), et « Pause/Fini » est dans B4 (`docs/backlog.md`, ligne 53). À décider avec B3. Jusque-là, elle ne peut pas être terminée : il reste donc toujours au moins une tâche, et le texte « C'est tout pour aujourd'hui » (question 26) ne s'affiche jamais.
 
 - Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
 - Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
@@ -349,12 +354,13 @@ Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier »
 
 - des tâches : « Une seule chose à la fois. Le reste attend sagement. » (esquisse) ;
 - aucune tâche : « Rien ne t'attend ici pour l'instant. Tu peux refermer l'app tranquillement. » ;
-- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (écrit et testé, mais tu ne peux pas le voir avant B3 : question 25) ;
-- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » Limite, jamais observée : si la toute première lecture ne répond jamais, revenir dans l'app n'y change rien, et seul un redémarrage complet de l'app peut aider. Le texte ne le dit pas, et reste ainsi par défaut ;
+- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (écrit et testé, mais tu ne peux pas le voir tant que LA chose du moment ne peut pas être terminée : question 25) ;
+- la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » Limite déduite du code, à constater sur un appareil (question 20) : si la toute première lecture ne répond jamais, revenir dans l'app n'y change rien, et seul un redémarrage complet de l'app peut aider. Le texte ne le dit pas, et reste ainsi par défaut ;
 - la liste ne s'ouvre pas : « Ta liste n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
-- une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. » Ce texte s'efface quand tu reviens sur l'écran ou dans l'app.
+- une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. » Ce texte s'efface quand tu quittes l'écran ou l'app, ou à la première coche d'un nouveau jour. Un refus arrivé pendant ton absence reste affiché à ton retour.
+- les boutons et libellés : « Réessayer », « LA chose du moment » (lu « La chose du moment »), « Je m'y mets → », « + N choses cachées » (ou « + 1 chose cachée »), « Replier », et la durée « N min ».
 
-Les options : les garder, ou en changer un. Ils sont tous en tête de `app/src/screens/Aujourdhui.tsx`. Sans texte propre à « tout est fait », quelqu'un qui vient de finir lirait « Rien ne t'attend ici », comme s'il n'avait rien fait.
+Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/Aujourdhui.tsx` : les phrases et les textes du repli en tête, « Réessayer », « LA chose du moment », « Je m'y mets → » et la durée plus bas. Sans texte propre à « tout est fait », quelqu'un qui vient de finir lirait « Rien ne t'attend ici », comme s'il n'avait rien fait.
 
 Défaut : ces textes.
 
@@ -362,18 +368,20 @@ Défaut : ces textes.
 
 Le tri de l'Inbox peut-il être écrit maintenant, et à quel endroit du code ?
 
-Cas concret : tu notes « rappeler maman demain ». B2 prévoit que l'app propose un rangement, dise pourquoi en une ligne, et que « Tout accepter » en fasse des tâches. Deux documents se contredisent :
+Cas concret : tu notes « rappeler maman demain ». B2 prévoit que l'app propose un rangement, dise pourquoi en une ligne, et que « Tout accepter » en fasse des tâches. Les documents ne s'accordent pas :
 
-- `AGENTS.md` (ligne 31) : toute capacité IA a deux implémentations derrière l'interface `AiEngine`, dont `heuristic.ts`, le tri par mots-clés. `docs/architecture.md` (lignes 36 à 38) les place dans `app/src/ai/`.
-- `docs/planification.md` (ligne 91) et `docs/backlog.md` (ligne 68) créent cette interface en Phase 3 (C1). La Phase 1, où se trouve B2, est dite « sans IA » (ligne 65), et `AGENTS.md` (ligne 52) interdit un ticket hors de la phase en cours.
+- `AGENTS.md` (ligne 31, règle 4.2), mot pour mot : « Toute capacité IA a **deux implémentations** derrière l'interface `AiEngine` : `local.ts` (modèle présent) et `heuristic.ts` (fallback niveau 0). Un écran ne connaît jamais la différence. » `docs/architecture.md` (lignes 36 à 38) les place dans `app/src/ai/`.
+- `docs/planification.md` (ligne 70) place « Capture clavier + Inbox heuristique (B2) » en Phase 1, « MVP cœur sans IA » (ligne 65).
+- `docs/architecture.md` (ligne 7) admet de la logique testable hors des écrans : « la logique (heuristiques, estimations, patterns) vit dans `lib/` et `ai/` ».
+- `docs/planification.md` (ligne 91) et `docs/backlog.md` (ligne 68) créent l'interface `AiEngine` en Phase 3 (C1), et `AGENTS.md` (ligne 52, règle 6.5) interdit un ticket hors de la phase en cours.
 
 Fait du code : `app/src/ai/` n'existe pas.
 
-- (a) Créer dès maintenant `AiEngine` et `heuristic.ts`, pour le tri seulement : tes captures deviennent des tâches en Phase 1. Une partie de C1 est avancée, et l'IA se branchera en Phase 3 sans que l'écran change.
-- (b) Écrire le tri comme une simple fonction dans `app/src/lib/`, que C1 enveloppera : même résultat pour toi, mais contre la lettre d'`AGENTS.md`.
-- (c) Attendre la Phase 3 : pas de tri dans le MVP, tu crées tes tâches à la main (B3).
+- (a) Créer dès maintenant `AiEngine` et `heuristic.ts`, pour le tri seulement : tes captures deviennent des tâches en Phase 1, et arrivent dans Aujourd'hui. L'IA se branchera en Phase 3 sans que l'écran change. Limites : une seule des deux implémentations que 4.2 exige, et une partie de C1 avancée hors phase.
+- (b) Écrire le tri comme une simple fonction dans `app/src/lib/`, que C1 enveloppera : même résultat pour toi. Les lignes 70 du planning et 7 de l'architecture l'appuient ; elle ne suit pas encore la forme de 4.2.
+- (c) Ne pas trier avant la Phase 3 : respecte aussi 4.2. Ce que tu captures n'arrive jamais dans Aujourd'hui avant la Phase 3 ; tes tâches, tu les crées à la main (B3).
 
-Je propose (a) : c'est la seule qui respecte `AGENTS.md` (4.2), et un écran ne doit jamais connaître la différence.
+La session préfère (a), pour que l'écran ne change pas quand l'IA arrivera. C'est une préférence, pas la seule voie défendable.
 
 Défaut : le tri (B2b) est garé jusqu'à ta réponse. D'ici là, ce que tu captures reste dans l'Inbox, et Aujourd'hui reste vide.
 
@@ -440,3 +448,14 @@ Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heur
 Je propose d'enregistrer le brouillon : perdre un texte est ce que cet écran doit éviter.
 
 Défaut : garder ainsi, rien de plus n'est construit sans ta réponse.
+
+## 33
+
+Un passage très bref hors de l'app doit-il effacer le message à l'écran ?
+
+Cas concret, sur iPhone : tu notes « pain », « C'est capturé ✓ » s'affiche, tu ouvres le centre de contrôle ou le volet des notifications, puis tu reviens : le message n'est plus là. Sur Aujourd'hui, le message d'une coche refusée disparaît de la même façon. Fait du code (`app/src/lib/useReading.ts`) : ce passage compte comme un départ. Jamais vu sur un iPhone (question 20).
+
+- Garder : un message vu une fois suffit, l'écran est propre au retour.
+- N'effacer qu'au vrai changement d'écran, ou après un passage complet en arrière-plan : le message est encore là après un coup d'œil ailleurs, au cas où tu ne l'avais pas lu.
+
+Défaut : laissé tel quel, à juger sur un appareil (question 20).
