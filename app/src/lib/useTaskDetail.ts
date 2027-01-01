@@ -29,8 +29,8 @@
  *   - Une seule question à la fois : celle de la tâche ferme celle de l'étape, et l'inverse. Les deux ont le
  *     même « Je la garde ».
  *   - Étape disparue : comme une coche. L'étape choisie n'est plus là : rien n'est choisi.
- *   - Second appui sur « Monter » : ignoré pendant l'écriture ; après, il monte la même étape d'un cran de
- *     plus, exprès. Au bout de la liste, le bouton est inactif : rien n'est écrit.
+ *   - Second appui sur « Monter » : ignoré pendant l'écriture, et `SAME_TAP_MS` après une réponse lente ou un
+ *     refus ; sinon, il monte la même étape d'un cran de plus, exprès. Au bout de la liste, le bouton est inactif : rien n'est écrit.
  *   - Coche en cours : elle passe devant dans la file. App arrêtée : tout ou rien (`db/queries/steps.ts`).
  * - Écriture lente : tous les boutons qui écrivent attendent, « Revenir » marche. Partie, l'écriture ne
  *   s'annule pas : « Je la garde » ne le promet donc pas.

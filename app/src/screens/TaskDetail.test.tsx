@@ -2152,6 +2152,110 @@ test('une seule question à la fois : « Je la garde » ne peut viser que l’un
   expect(buttons().filter((name) => name === KEEP_IT)).toHaveLength(1);
 });
 
+test('étape ajoutée dans le mode : il reste ouvert, le choix aussi', async () => {
+  await seed('open', 1);
+  await show();
+  await choose('Étape 0');
+  await type('Trier');
+  await tap(ADD);
+  expect(pills()).toEqual([
+    ['Étape 0', true],
+    ['Trier', false],
+  ]);
+});
+
+test('étape ajoutée dans le mode : « Monter », poussé vers le bas, attend 500 ms', async () => {
+  await seed();
+  await show();
+  await choose('Étape 1');
+  await type('Trier');
+  await tap(ADD);
+  await pass(SAME_TAP - 1);
+  await tapNow(UP);
+  expect(await order()).toBe('012Trier');
+  await pass(1);
+  await tapNow(UP);
+  expect(await order()).toBe('102Trier');
+});
+
+/** « Supprimer cette tâche » vient de bouger : il ignore les appuis, puis répond. */
+const expectRemoveWaits = async () => {
+  await pass(SAME_TAP - 1);
+  await tapNow(REMOVE);
+  expect(screen.queryByRole('button', { name: CONFIRM })).toBeNull();
+  await pass(1);
+  await tapNow(REMOVE);
+  expect(button(CONFIRM)).toBeOnTheScreen();
+};
+
+test('« Je la garde » referme la question de l’étape : « Supprimer », remonté, attend 500 ms', async () => {
+  await seed();
+  await show();
+  await ready(TAKE_IT);
+  await tap(KEEP_IT);
+  await expectRemoveWaits();
+});
+
+test.each([CHANGE, FINISH])('« %s » déplace « Supprimer », qui attend 500 ms', async (label) => {
+  await seed();
+  await show();
+  if (label === FINISH) await tap(CHANGE);
+  await tap(label);
+  await expectRemoveWaits();
+});
+
+test('« Supprimer » touché trop tôt : la question de l’étape reste ouverte', async () => {
+  await seed();
+  await show();
+  await ready(TAKE_IT);
+  await pass(SAME_TAP - 1);
+  await tapNow(REMOVE);
+  expect(screen.getByText(ASK_TAKE)).toBeOnTheScreen();
+  await pass(1);
+  await tapNow(REMOVE);
+  expect(screen.queryByText(ASK_TAKE)).toBeNull();
+});
+
+test('question de l’étape à peine ouverte : « Monter », au-dessus, répond aussitôt', async () => {
+  await seed();
+  await show();
+  await ready(TAKE_IT);
+  await tapNow(UP);
+  expect(await order()).toBe('102');
+  expect(screen.getByText(ASK_TAKE)).toBeOnTheScreen();
+});
+
+test('retrait refusé, étape disparue, pas relue : « toujours là » ne se dit plus', async () => {
+  await seed();
+  await show();
+  await ready(TAKE_IT);
+  await refuse('DELETE', 'steps');
+  await tap(TAKE_IT);
+  await tap(FINISH);
+  expect(screen.getByText(NOT_TAKEN)).toBeOnTheScreen();
+  await accept();
+  await db.exec("DELETE FROM steps WHERE id = 'e1'");
+  mockOpen.mockImplementationOnce(async () => db).mockRejectedValueOnce(new Error('disque'));
+  await tickLater('Étape 1');
+  expect(useTasks.getState().steps.Ranger).toHaveLength(3);
+  expect(boxes()).toEqual(await inBase());
+  expect(screen.queryByText(NOT_TAKEN)).toBeNull();
+});
+
+test('dernière étape disparue, pas relue : « Descendre » est inactif pour celle d’avant', async () => {
+  await seed();
+  await show();
+  await choose('Étape 2');
+  await db.exec("DELETE FROM steps WHERE id = 'e2'");
+  mockOpen.mockImplementationOnce(async () => db).mockRejectedValueOnce(new Error('disque'));
+  await tap(UP);
+  expect(useTasks.getState().steps.Ranger).toHaveLength(3);
+  await tapNow('Étape 0');
+  expect(button(DOWN)).toBeEnabled();
+  await tapNow('Étape 1');
+  expect(button(DOWN)).toBeDisabled();
+});
+
 // Ajouter deux étapes : BEGIN, SELECT, deux INSERT, COMMIT. Cocher : BEGIN, UPDATE, COMMIT.
 // Déplacer : BEGIN, SELECT, deux UPDATE, COMMIT. Retirer : BEGIN, DELETE, COMMIT.
 test.each([

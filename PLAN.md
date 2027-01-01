@@ -176,6 +176,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - la plus grande hauteur atteinte par la page reste acquise jusqu'à la sortie (`app/src/screens/TaskDetail.tsx`, `Contenu`) : un blanc peut rester en bas, petit après « Je la garde », grand après « J'ai fini de changer » ou de nombreux refus réessayés ; à juger sur un appareil (20) ;
   - quatrième PR : renommer (étape, tâche), nettoyer les titres dans `create` et `update`, dire un refus (« Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. »), garder le texte saisi en mémoire (32), montrer le titre rendu par l'action, et prouver que « Ta tâche n'a pas bougé. » ne se dit plus après un renommage ;
   - sur une longue liste, l'étape choisie peut être hors de l'écran quand « Monter » ou « Retirer » se touchent (40) ;
+  - après une réponse lente ou un refus, « Monter », « Descendre » et « Je la retire » sont actifs mais ignorent les appuis pendant 500 ms, sans le dire : à juger sur un appareil (20) ;
   - après « Monter » ou « Descendre », la nouvelle place n'est pas dite à voix haute ; dans ce mode, une étape faite ne se distingue pas d'une autre (20) ;
   - toucher une case pendant que la base se tait ne fait rien, et `Case` ne l'annonce pas `disabled` : à juger sur un appareil (20) ;
   - toucher « J'ajoute ces étapes » au repos peut fermer le clavier, l'Inbox l'évite : à juger sur un appareil (20) ;
