@@ -51,12 +51,12 @@ const RUNS = 'Le chrono tourne.';
 const RUNS_BACK = `${RUNS} L’heure du téléphone a reculé.`;
 const IDLE = 'Le chrono est arrêté.';
 const runsOn = (title: string) =>
-  `Le chrono tourne sur « ${title} ». Lancé ici, il s’arrête là-bas et garde ce temps.`;
+  `Le chrono tourne sur « ${title} ». Lancé ici, il s’arrête là-bas.`;
 const COUNTED_BACK = 'L’heure du téléphone a reculé. Ce temps n’est pas compté.';
 const DISCARDED = 'Le temps de cet arrêt ne compte plus.';
 const UNSAVED = {
-  start: 'Le chrono n’a pas pu démarrer. Rien n’a changé.',
-  stop: 'Le chrono n’a pas pu s’arrêter. Il tourne toujours, et ce temps compte.',
+  start: 'Le chrono n’a pas pu démarrer sur cette tâche.',
+  stop: 'Le chrono n’a pas pu s’arrêter. Il tourne toujours.',
   discard: 'Le temps de cet arrêt n’a pas pu s’enlever. Il compte toujours.',
 };
 const ADDED = {

@@ -37,12 +37,12 @@ const RUNS_BACK = 'Le chrono tourne. L’heure du téléphone a reculé.';
 const kept = (minutes: number) => `Temps gardé : ${minutes} min.`;
 const spent = (minutes: number) => `Temps passé : ${minutes} min.`;
 const before = (minutes: number) => `Temps passé avant : ${minutes} min.`;
-const RUNS_ON = 'Le chrono tourne sur « Ranger ». Lancé ici, il s’arrête là-bas et garde ce temps.';
+const RUNS_ON = 'Le chrono tourne sur « Ranger ». Lancé ici, il s’arrête là-bas.';
 const keptOn = (minutes: number) => `Le chrono de « Ranger » est arrêté. ${kept(minutes)}`;
 const NOT_COUNTED = 'L’heure du téléphone a reculé. Ce temps n’est pas compté.';
 const DISCARDED = 'Le temps de cet arrêt ne compte plus.';
-const NOT_STARTED = 'Le chrono n’a pas pu démarrer. Rien n’a changé.';
-const NOT_STOPPED = 'Le chrono n’a pas pu s’arrêter. Il tourne toujours, et ce temps compte.';
+const NOT_STARTED = 'Le chrono n’a pas pu démarrer sur cette tâche.';
+const NOT_STOPPED = 'Le chrono n’a pas pu s’arrêter. Il tourne toujours.';
 const NOT_DISCARDED = 'Le temps de cet arrêt n’a pas pu s’enlever. Il compte toujours.';
 const SLOW = 'L’enregistrement prend son temps.';
 const GONE = 'Cette tâche n’est plus ici.';
@@ -73,7 +73,12 @@ beforeEach(async () => {
     listeners.add(listener);
     return { remove: () => listeners.delete(listener) } as never;
   });
-  appState = (state) => listeners.forEach((listener) => listener(state));
+  // Comme React Native : `currentState` d'abord, puis ceux qui écoutent.
+  AppState.currentState = 'active';
+  appState = (state) => {
+    AppState.currentState = state;
+    listeners.forEach((listener) => listener(state));
+  };
   process.on('unhandledRejection', unhandled);
   const now = new Date().toISOString();
   for (const id of ['Ranger', 'Autre']) await insertTask(db, { title: id, bucket: 'now' }, id, now);
@@ -166,7 +171,7 @@ function silence(at: 'BEGIN' | 'COMMIT' = 'COMMIT') {
     });
 }
 
-const refuse = (what: 'UPDATE ON tasks' | 'INSERT ON timer') =>
+const refuse = (what: 'UPDATE ON tasks' | 'INSERT ON timer' | 'DELETE ON timer') =>
   db.exec(`CREATE TRIGGER refus BEFORE ${what} BEGIN SELECT RAISE(ABORT, 'refus'); END`);
 const accept = () => db.exec('DROP TRIGGER refus');
 
@@ -290,6 +295,44 @@ test.each(['démonté', 'quitté', 'app en arrière-plan', 'chrono arrêté', 'a
   },
 );
 
+test('réveil posé à une fraction de minute : un seul, à l’instant où le nombre change', async () => {
+  await show();
+  const { made } = watchTimers();
+  await tap(START);
+  await pass(1000);
+  await act(async () => appState('active'));
+  const already = made();
+  await pass(29_000);
+  expect(screen.getByText(runs(1))).toBeOnTheScreen();
+  expect(made() - already).toBe(1);
+});
+
+test.each(['lancement abouti', 'arrêt refusé'])(
+  '%s en arrière-plan : aucun réveil avant le retour, puis le temps est juste',
+  async (what) => {
+    await show();
+    const { waiting, made } = watchTimers();
+    if (what === 'arrêt refusé') {
+      await tap(START);
+      await pass(MINUTE - SAME_TAP);
+      await refuse('UPDATE ON tasks');
+    }
+    const answer = silence('BEGIN');
+    await tap(what === 'arrêt refusé' ? STOP : START);
+    await pass(2000);
+    await act(async () => appState('background'));
+    await answer();
+    expect((await inBase())[0]).toBe('Ranger');
+    expect(waiting()).toBe(0);
+    const already = made();
+    await pass(10 * MINUTE);
+    expect(made() - already).toBe(0);
+    await act(async () => appState('active'));
+    expect(screen.getByText(runs(what === 'arrêt refusé' ? 11 : 10))).toBeOnTheScreen();
+    expect(waiting()).toBe(1);
+  },
+);
+
 test.each(['app', 'écran'])(
   '%s quitté trois jours : le temps est juste au retour',
   async (what) => {
@@ -376,7 +419,7 @@ test('une autre tâche arrêtée à la main, puis le chrono lancé ici : son tem
   expect(await inBase()).toEqual(['Autre', null, null]);
 });
 
-test('lancement refusé, puis l’autre chrono s’arrête ailleurs : « rien n’a changé » ne se dit plus', async () => {
+test('lancement refusé, puis l’autre chrono s’arrête ailleurs : le refus ne se dit plus', async () => {
   const { open } = await show();
   await tap(START);
   await open('Autre');
@@ -477,13 +520,44 @@ test('horloge reculée : dit pendant, puis à l’arrêt ; rien à enlever', asy
   expect(screen.queryByRole('button', { name: DISCARD })).toBeNull();
 });
 
+test('horloge reculée, arrêt refusé puis abouti : rien ne dit que ce temps compte', async () => {
+  await show();
+  await tap(START);
+  jest.setSystemTime(T0 - HOUR);
+  await pass(MINUTE);
+  // Un temps nul ne touche pas à la tâche : c'est la fin du chrono qui est refusée.
+  await refuse('DELETE ON timer');
+  await tap(STOP);
+  expect(block()).toEqual([STOP, RUNS_BACK, NOT_STOPPED]);
+  expect(block().join()).not.toMatch(/compt/);
+  await accept();
+  await tap(STOP);
+  expect(block()).toEqual([START, IDLE, NOT_COUNTED]);
+});
+
+test('horloge reculée, chrono sur une autre tâche : rien ne promet que son temps sera gardé', async () => {
+  const { open } = await show();
+  await tap(START);
+  jest.setSystemTime(T0 - HOUR);
+  await open('Autre');
+  await pass(MINUTE);
+  expect(screen.getByText(RUNS_ON)).toBeOnTheScreen();
+  expect(
+    texts()
+      .filter((text) => /chrono/.test(text))
+      .join(),
+  ).not.toMatch(/gard|compt/);
+  await tap(START);
+  expect(screen.getByText(`Le chrono de « Ranger » est arrêté. ${NOT_COUNTED}`)).toBeOnTheScreen();
+});
+
 test('relancé : le temps de la séance d’avant ne s’affiche jamais, pas même un instant', async () => {
   await store().load();
   const drawn: [boolean, number][] = [];
   const navigation = { isFocused: () => true, addListener: () => () => {} };
   await renderHook(
     () => {
-      const { running, minutes } = useTimer('Ranger', false);
+      const { running, minutes } = useTimer('Ranger');
       useLayoutEffect(() => void drawn.push([running, minutes]));
     },
     {
@@ -605,6 +679,57 @@ test.each([STOP, DONE])('%s muet : le temps affiché est celui qui sera gardé',
   expect(await inBase()).toEqual([null, 5, null]);
 });
 
+test.each([STOP, DONE])(
+  '%s muet, écran quitté puis rouvert : le temps reste celui de l’appui',
+  async (label) => {
+    const { open } = await show();
+    await tap(START);
+    await pass(5 * MINUTE - SAME_TAP);
+    const answer = silence();
+    await tap(label);
+    await pass(2000);
+    await tapNow('Revenir');
+    await pass(10 * MINUTE);
+    await open('Ranger');
+    expect(screen.getByText(runs(5))).toBeOnTheScreen();
+    await pass(10 * MINUTE);
+    expect(screen.getByText(runs(5))).toBeOnTheScreen();
+    await answer();
+    expect(screen.getByText(kept(5))).toBeOnTheScreen();
+  },
+);
+
+test.each([STOP, DONE])(
+  '%s : le temps se fige dès l’appui, sans attendre la lenteur',
+  async (label) => {
+    await show();
+    await tap(START);
+    await pass(MINUTE / 2 - SAME_TAP - 1);
+    const answer = silence();
+    await tap(label);
+    // Une milliseconde de plus ferait 1 min, et rien ne dit encore que la base tarde.
+    await pass(999);
+    expect(screen.queryByText(SLOW)).toBeNull();
+    expect(screen.getByText(runs(0))).toBeOnTheScreen();
+    await answer();
+    expect(screen.getByText(kept(0))).toBeOnTheScreen();
+  },
+);
+
+test('« Ne pas le compter » muet pendant que le chrono tourne : le temps avance', async () => {
+  await show();
+  await session(5 * MINUTE);
+  await tap(START);
+  const answer = silence();
+  await tap(DISCARD);
+  for (const minute of [1, 2, 3]) {
+    await pass(MINUTE);
+    expect(screen.getByText(runs(minute))).toBeOnTheScreen();
+  }
+  await answer();
+  expect(block()).toEqual([STOP, runs(3), DISCARDED]);
+});
+
 test('arrêt muet puis refusé : le temps repart, à jour', async () => {
   await show();
   await tap(START);
@@ -653,6 +778,27 @@ test('refus, puis la tâche change ailleurs : le texte ne devient jamais faux', 
   // Ni place vide, ni annonce vide à la place du refus.
   expect(announce).not.toHaveBeenCalledWith('');
 });
+
+test.each(['renommée', 'laissée de côté puis reprise'])(
+  'lancement refusé, puis tâche %s : le refus s’en va, et ne s’annonce qu’une fois',
+  async (how) => {
+    await show();
+    await refuse('INSERT ON timer');
+    await tap(START);
+    expect(screen.getByText(NOT_STARTED)).toBeOnTheScreen();
+    await accept();
+    if (how === 'renommée') {
+      await pass(1);
+      await act(async () => void (await store().update('Ranger', { title: 'Bureau' })));
+    } else {
+      await tap(DROP);
+      expect(screen.queryByText(NOT_STARTED)).toBeNull();
+      await tap(BACK);
+    }
+    expect(block()).toEqual([START, IDLE]);
+    expect(announce.mock.calls.filter(([text]) => text === NOT_STARTED)).toHaveLength(1);
+  },
+);
 
 test('tâche faite ailleurs, devant dans la file : le lancement est refusé, sans texte faux', async () => {
   await show();
@@ -758,6 +904,22 @@ test('ce qui arrive sous le doigt attend 500 ms ; les cases, au-dessus, jamais',
   await pass(1);
   await tapNow(DISCARD);
   expect((await inBase())[1]).toBeNull();
+});
+
+test('un texte arrivé au-dessus pousse le bouton du chrono : il attend 500 ms', async () => {
+  await show();
+  await pass(SAME_TAP);
+  await db.exec(
+    "CREATE TRIGGER refus BEFORE UPDATE ON steps BEGIN SELECT RAISE(ABORT, 'refus'); END",
+  );
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Trier' }));
+  expect(screen.getByText(/La case n’a pas changé/)).toBeOnTheScreen();
+  await pass(SAME_TAP - 1);
+  await tapNow(START);
+  expect((await inBase())[0]).toBeNull();
+  await pass(1);
+  await tapNow(START);
+  expect((await inBase())[0]).toBe('Ranger');
 });
 
 test('statut refusé, puis chrono lancé : « n’a pas bougé » ne se dit plus', async () => {

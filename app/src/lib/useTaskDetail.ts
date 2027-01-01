@@ -115,12 +115,12 @@ export function useTaskDetail(id: string) {
     discard: `${scope}discard`,
   };
   const stepKey = (step: string) => `${scope}steps/${step}`;
-  const { marks, from } = useWrites();
+  const { marks, from, at } = useWrites();
   const status = marks[keys.status];
   const removal = marks[keys.removal];
   const change = marks[keys.change];
   const name = marks[keys.name];
-  const timer = useTimer(id, isWriting(status));
+  const timer = useTimer(id, isWriting(status) ? at[keys.status] : undefined);
   const [what, target] = from[keys.change]?.split('/') ?? [];
   // Toute la tâche et ce qui se voit de ses étapes : ce qui est relu à l'identique n'a pas bougé.
   const now = JSON.stringify([

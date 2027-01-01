@@ -31,9 +31,14 @@ export type Mark = 'saving' | 'slow' | 'refused' | 'missing';
 export type Outcome = 'saved' | 'refused' | 'missing' | 'ignored';
 type Marks = Record<string, Mark | undefined>;
 
-type Writes = { marks: Marks; from: Record<string, string | undefined> };
+type Writes = {
+  marks: Marks;
+  from: Record<string, string | undefined>;
+  /** L'instant de l'appui. */
+  at: Record<string, number | undefined>;
+};
 
-export const useWrites = create<Writes>()(() => ({ marks: {}, from: {} }));
+export const useWrites = create<Writes>()(() => ({ marks: {}, from: {}, at: {} }));
 
 const put = (key: string, mark?: Mark) =>
   useWrites.setState(({ marks }) => ({ marks: { ...marks, [key]: mark } }));
@@ -54,7 +59,10 @@ export async function write(
   from?: string,
 ): Promise<Outcome> {
   if (isWriting(useWrites.getState().marks[key])) return 'ignored';
-  useWrites.setState((all) => ({ from: { ...all.from, [key]: from } }));
+  useWrites.setState((all) => ({
+    from: { ...all.from, [key]: from },
+    at: { ...all.at, [key]: Date.now() },
+  }));
   put(key, 'saving');
   const slow = setTimeout(() => put(key, 'slow'), SLOW_WRITE_MS);
   let outcome: 'saved' | 'refused' | 'missing' = 'saved';

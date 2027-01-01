@@ -501,7 +501,7 @@ Cas concret : tu lances le chrono sur « Ranger le bureau », tu fermes l'app, t
 - Plafonner (par exemple à quelques heures) : un oubli ne gonfle pas la durée au-delà du plafond, mais une vraie longue séance est coupée.
 - Te demander à l'arrêt combien compter : la durée est la tienne, au prix d'une question de plus.
 
-À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire. « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi.
+À savoir : cocher dans Aujourd'hui une tâche chronométrée arrêterait le chrono et ajouterait le temps sans le dire, mais ce cas ne se présente pas encore (question 44). « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi.
 
 - « Je la remets » et « Je la reprends » ne relancent pas le chrono : le temps déjà compté reste, la suite n'est pas mesurée tant que tu ne le relances pas.
 - « Ne pas le compter » n'est plus possible dans trois cas : l'app s'est arrêtée entre l'arrêt du chrono et ton appui (Android peut la fermer seul, en arrière-plan) ; un autre arrêt a eu lieu depuis ; la durée de la tâche a changé depuis. Le temps reste alors compté, et aucun écran ne permet de le corriger.
@@ -528,10 +528,10 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. » ;
 - pour changer un nom : « Renommer » pour l'étape choisie, « Renommer cette tâche » en bas. Puis « Nouveau nom de l'étape » ou « Nouveau nom de la tâche » au-dessus du champ, « J'enregistre le nouveau nom », « Je garde ce nom » (question 41) ;
 - le nom de la tâche n'est pas enregistré : « Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. » Celui d'une étape : « « Trier les papiers » : le nouveau nom n'a pas pu s'enregistrer. Ton texte est gardé. » Son champ peut être fermé à ce moment : il revient avec ton texte quand tu rechoisis l'étape ;
-- le chrono : « Le chrono est arrêté. », « Le chrono tourne : 12 min. », « Temps passé : 22 min. » (« Temps passé avant : 22 min. » quand il tourne). S'il tourne ailleurs : « Le chrono tourne sur « Ranger ». Lancé ici, il s'arrête là-bas et garde ce temps. » ;
+- le chrono : « Le chrono est arrêté. », « Le chrono tourne : 12 min. », « Temps passé : 22 min. » (« Temps passé avant : 22 min. » quand il tourne). S'il tourne ailleurs : « Le chrono tourne sur « Ranger ». Lancé ici, il s'arrête là-bas. » Au démarrage, lu à voix haute seulement : « Le chrono tourne. » ;
 - le chrono vient de s'arrêter ailleurs : « Le chrono de « Ranger » est arrêté. Temps gardé : 22 min. » Relancé sur la même tâche : « Arrêt précédent. Temps gardé : 22 min. » Après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. » ;
 - l'heure du téléphone a reculé : « Le chrono tourne. L'heure du téléphone a reculé. », puis à l'arrêt « L'heure du téléphone a reculé. Ce temps n'est pas compté. » ;
-- le chrono n'est pas enregistré : « Le chrono n'a pas pu démarrer. Rien n'a changé. », « Le chrono n'a pas pu s'arrêter. Il tourne toujours, et ce temps compte. », « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
+- le chrono n'est pas enregistré : « Le chrono n'a pas pu démarrer sur cette tâche. », « Le chrono n'a pas pu s'arrêter. Il tourne toujours. », « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
@@ -586,6 +586,8 @@ Cas concret : tu lances le chrono trois fois sur « Ranger le bureau », vingt s
 - Garder le temps exact, et n'arrondir qu'à l'affichage : les trois séances font une minute en tout. Chacune, prise seule, s'affiche « 0 min ».
 - Arrondir à la minute à chaque arrêt : le total est toujours la somme de ce que tu as vu, mais ces trois séances comptent pour zéro, et le temps perdu ne se retrouve pas.
 
+À savoir : un temps long s'affiche aussi en minutes, 25 heures donnent « 1500 min. » Aucune règle ne fixe un format en heures.
+
 Défaut : le temps exact, arrondi à l'affichage à la minute la plus proche.
 
 ## 43
@@ -604,14 +606,16 @@ Défaut : un jour.
 
 ## 44
 
-Où proposer « Ne pas le compter » quand le chrono s'arrête sans que tu touches « J'arrête le chrono » ?
+Le jour où Aujourd'hui permettra de cocher une tâche dont le chrono tourne, où proposer « Ne pas le compter » ?
 
-Cas concret : le chrono tourne sur « Ranger le bureau » depuis hier, par oubli. Tu coches « Ranger le bureau » dans Aujourd'hui, ou tu lances le chrono sur « Appeler le dentiste ». Le temps d'hier compte. Fait du code : une tâche cochée dans Aujourd'hui ne s'ouvre plus, sauf si tu touches « Je la remets ».
+Cela n'arrive pas encore. Fait du code : Aujourd'hui n'ouvre que la première tâche, elle n'a pas de case, et l'ordre ne change pas. Lancer son chrono, c'est donc le lancer sur la seule tâche qui ne se coche pas là. Tant qu'il y tourne, aucune autre tâche ne s'ouvre pour y lancer le sien. Seule exception trouvée : une base qui tarde pendant « Je la remets ».
 
-- Dans le détail des tâches seulement : chez « Ranger le bureau », et chez « Appeler le dentiste » tant que le chrono y tourne. Aujourd'hui reste court, mais après une coche il faut « Je la remets » puis ouvrir la tâche pour voir ce temps et l'enlever.
+Cas concret, ce jour-là : le chrono tourne sur « Ranger le bureau » depuis hier, par oubli. Tu coches « Ranger le bureau » dans Aujourd'hui, et le temps d'hier compte.
+
+- Dans le détail des tâches seulement, comme maintenant : Aujourd'hui reste court, mais il faut toucher « Je la remets » puis ouvrir la tâche pour voir ce temps et l'enlever.
 - Aussi dans Aujourd'hui, à côté de « Tu as coché : » : tu vois ce temps tout de suite, et l'écran porte un texte et un bouton de plus.
 
-Je propose la seconde, dans une PR à part.
+Je propose la seconde, avec le changement qui rendra ce cas possible.
 
 Défaut : dans le détail seulement.
 

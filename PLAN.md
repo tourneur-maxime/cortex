@@ -8,7 +8,7 @@
 4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `255d611` après la PR 33, 988 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). B3a à B3d et les données de B3e sont fusionnés ; la PR en cours montre le chrono. Il reste à B3 un écran pour la durée prévue, pas commencé. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `255d611` après la PR 33, 1001 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). B3a à B3d et les données de B3e sont fusionnés ; la PR en cours montre le chrono. Il reste à B3 un écran pour la durée prévue, pas commencé. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -188,7 +188,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B3e, pour la PR de la durée prévue : la fixer, la changer, l'effacer dans le détail. Hors bornes, ou tâche non ouverte : ne pas dire « réessaie ». Texte saisi gardé après un refus. `ChampTexte` n'a pas de clavier numérique.
 - B3e, chrono, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
   - à juger sur un appareil : les minutes au retour d'arrière-plan et après la fermeture de l'app par le système ; le lecteur d'écran, qui doit lire le temps quand on le parcourt, sans l'annoncer chaque minute ; « C'est fait » avec un chrono en cours, qui fait deux annonces de suite ;
-  - une coche dans Aujourd'hui arrête le chrono sans le dire (37 et 44) ;
+  - cocher dans Aujourd'hui une tâche chronométrée arrêterait le chrono sans le dire : hors d'atteinte par le parcours ordinaire, seule la première tâche s'ouvre et elle n'a pas de case (44) ; à reprendre si Aujourd'hui change ;
   - `lastStop` ne garde que le dernier arrêt, en mémoire : ensuite, aucun écran ne permet de corriger la durée comptée (37) ;
   - sur une longue liste d'étapes, le chrono est plus bas que l'écran (45).
 - B6 : remplacer le contenu provisoire de Réglages.

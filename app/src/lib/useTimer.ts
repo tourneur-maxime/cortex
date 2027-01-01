@@ -7,10 +7,11 @@
  * - Chrono et statut dans le même instant : le premier part, l'autre est ignoré, dans les deux sens
  *   (`useTaskDetail`). Deux clés, pas une : un refus du chrono ne se dit pas comme celui d'un statut.
  * - Refus : dit tant que le même geste reste possible (`aims`), sinon « il tourne toujours » deviendrait faux.
- *   Le même bouton réessaie ; un arrêt réessayé compte jusqu'au nouvel appui. Tâche faite entre-temps
- *   ailleurs : le bouton n'est plus là, le texte non plus.
- * - Lent ou muet : dit après 1 s, tout attend sauf « Revenir ». Le temps affiché s'arrête à l'appui : c'est
- *   lui qui sera compté. Il repart si l'arrêt est refusé.
+ *   Le même bouton réessaie ; un arrêt réessayé compte jusqu'au nouvel appui. Tâche changée depuis un
+ *   lancement refusé, même laissée de côté puis reprise : le texte s'en va et ne revient pas.
+ * - Lent ou muet : dit après 1 s, tout attend sauf « Revenir ». Un arrêt ou un statut fige le temps à
+ *   l'instant de l'appui (`at` de `writes.ts`), même l'écran quitté puis rouvert : c'est lui qui sera compté.
+ *   Il repart si l'arrêt est refusé. « Ne pas le compter » ne fige rien : le chrono tourne toujours.
  * - Écran quitté, autre tâche ouverte : l'écriture va au bout pour la tâche visée, un refus attend le retour.
  * - `missing` à l'arrêt : le chrono ne tourne plus ici, la tâche est peut-être là. Relu, sans texte. Relecture
  *   refusée : il se montre arrêté. `missing` au lancement : tâche disparue, écran neutre.
@@ -21,6 +22,7 @@
  *
  * La minuterie ne fait qu'afficher. Un réveil par minute, à l'instant où le nombre change :
  * - Écran démonté, chrono arrêté, tâche changée, app en arrière-plan : annulée, aucune ne reste.
+ * - Réponse de la base arrivée en arrière-plan : le temps se recalcule, sans réveil avant le retour.
  * - Retour des heures après, ou minuterie en retard : tout se recalcule depuis le départ, rien ne s'additionne.
  * - Horloge reculée sous le départ : dit, sans nombre. Avancée, ou reculée sans passer dessous : le nombre suit
  *   au réveil d'après, au plus une minute plus tard.
@@ -34,24 +36,25 @@ import { type TimerStop, useTasks } from '../stores/useTasks';
 import { elapsed, MINUTE_MS, wholeMinutes } from './timer';
 import { isWriting, useWrites, write } from './writes';
 
-const look = (startedAt = '') => ({
+const look = (startedAt = '', at = Date.now()) => ({
   startedAt,
-  ...elapsed(startedAt, new Date().toISOString()),
+  ...elapsed(startedAt, new Date(at).toISOString()),
 });
 
-/** Le temps depuis `startedAt`, tenu à jour à la minute. `still` : il ne bouge plus. */
-function useElapsed(startedAt: string | undefined, still: boolean) {
+/** Le temps depuis `startedAt`, tenu à jour à la minute. `end` : il s'arrête là, le temps d'une écriture. */
+function useElapsed(startedAt: string | undefined, end: number | undefined) {
   const [seen, setSeen] = useState(() => look(startedAt));
   // Dès le premier rendu : sinon, l'ancien temps s'afficherait un instant.
   if (seen.startedAt !== (startedAt ?? '')) setSeen(look(startedAt));
   useFocusEffect(
     useCallback(() => {
-      if (startedAt === undefined || still) return;
+      if (startedAt === undefined) return;
       let next: ReturnType<typeof setTimeout>;
       const tick = () => {
         clearTimeout(next);
         const now = look(startedAt);
         setSeen(now);
+        if (AppState.currentState === 'background') return;
         // `wholeMinutes` change à chaque demi-minute passée.
         next = setTimeout(tick, Math.ceil((1 - ((now.minutes + 0.5) % 1)) * MINUTE_MS));
       };
@@ -63,19 +66,20 @@ function useElapsed(startedAt: string | undefined, still: boolean) {
         clearTimeout(next);
         watch.remove();
       };
-    }, [startedAt, still]),
+    }, [startedAt]),
   );
-  return seen;
+  return end === undefined ? seen : look(startedAt, end);
 }
 
 export type TimerAction = 'start' | 'stop' | 'discard';
 
-/** `settling` : un statut est en cours d'écriture, il arrêtera peut-être le chrono. */
-export function useTimer(id: string, settling: boolean) {
+/** `settledAt` : l'appui sur un statut en cours d'écriture, qui arrêtera le chrono. */
+export function useTimer(id: string, settledAt?: number) {
   const key = `${id}/timer`;
   const { tasks, timer, lastStop } = useTasks();
   const mark = useWrites(({ marks }) => marks[key]);
   const aim = useWrites(({ from }) => from[key]);
+  const pressedAt = useWrites(({ at }) => at[key]);
   const [discarded, setDiscarded] = useState<TimerStop | null>(null);
 
   const find = (one?: string) => tasks.find((task) => task.id === one);
@@ -86,7 +90,8 @@ export function useTimer(id: string, settling: boolean) {
   const missing = mark === 'missing' ? aim : undefined;
   const startedAt = stopAim && stopAim !== missing ? timer?.started_at : undefined;
   const running = startedAt !== undefined;
-  const { minutes, clockBack } = useElapsed(startedAt, settling || isWriting(mark));
+  const stoppedAt = isWriting(mark) && aim === stopAim ? pressedAt : settledAt;
+  const { minutes, clockBack } = useElapsed(startedAt, stoppedAt);
 
   const owner = find(lastStop?.taskId);
   const mine = owner?.id === id;
@@ -102,7 +107,7 @@ export function useTimer(id: string, settling: boolean) {
 
   /** Ce que chaque geste vise, tant qu'il est possible. */
   const aims: Record<TimerAction, string | false> = {
-    start: task?.status === 'open' && !running && `start/${timer?.started_at}`,
+    start: task?.status === 'open' && !running && `start/${timer?.started_at}/${task.updated_at}`,
     stop: running && stopAim,
     discard: stop?.removable === true && discardAim,
   };
