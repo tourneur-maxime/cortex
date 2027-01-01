@@ -314,9 +314,11 @@ test('base muette : après 1 s, le message le dit et montre le texte, un autre a
   expect(field().props.editable).toBe(true);
   await pass(SLOW_SAVE_MS - 1);
   expect(screen.queryByText(SAVING_SLOWLY)).toBeNull();
+  // Presque toujours, la base répond avant : la carte ne ferait que clignoter.
+  expect(screen.queryByText('du pain\nmaman')).toBeNull();
   await pass(1);
   expect(screen.getByText(SAVING_SLOWLY)).toBeOnTheScreen();
-  expect(screen.getByText('du pain\nmaman')).toBeOnTheScreen();
+  expect(screen.getByText('du pain\nmaman').props.selectable).toBe(true);
 
   await type('du lait');
   expect(screen.getByText('du pain\nmaman')).toBeOnTheScreen();
