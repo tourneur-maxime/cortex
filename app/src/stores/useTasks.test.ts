@@ -604,6 +604,48 @@ test.each(STEP_WRITES)(
   },
 );
 
+test.each(STEP_WRITES)(
+  '%s, base qui ne s’ouvre pas : `unavailable`, rien ne change, puis un nouvel essai passe',
+  async (...row) => {
+    const [, , write] = row;
+    await seedSteps(db);
+    const open = jest.fn(async () => db);
+    let ids = 0;
+    const store = createTasksStore({
+      storage: createStorage(open),
+      now: () => new Date(minute(0)),
+      newId: () => `id-${++ids}`,
+    });
+    await store.getState().load();
+    const before = store.getState();
+    const cause = new Error('dossier inaccessible');
+    open.mockRejectedValueOnce(cause);
+    await expect(write(before)).rejects.toMatchObject({ reason: 'unavailable', cause });
+    expect(store.getState()).toBe(before);
+    expect(await afterRestart()).toEqual({ tasks: before.tasks, steps: before.steps });
+
+    await write(before);
+    const { tasks, steps } = store.getState();
+    expect(steps).not.toEqual(before.steps);
+    expect({ tasks, steps }).toEqual(await afterRestart());
+  },
+);
+
+test('titre où rien ne se voit : aucune ligne écrite, sans erreur, l’ancien titre reste', async () => {
+  await seedSteps(db);
+  const store = await loadedStore();
+  const { tasks, steps, addSteps, renameStep } = store.getState();
+  const written = () => db.getAll('SELECT total_changes() AS count');
+  const count = await written();
+  for (const blank of ['', ' \t\n ', '\u200b']) {
+    expect(await addSteps('t1', [blank, blank])).toEqual([]);
+    expect(await renameStep('a', blank)).toEqual(steps.t1?.[0]);
+  }
+  expect(await written()).toEqual(count);
+  expect(store.getState()).toMatchObject({ tasks, steps });
+  expect(await afterRestart()).toEqual({ tasks, steps });
+});
+
 test('étape ou tâche absente : `missing`, aucune ligne écrite, l’état reste', async () => {
   await seedSteps(db);
   const store = await loadedStore();
@@ -614,6 +656,7 @@ test('étape ou tâche absente : `missing`, aucune ligne écrite, l’état rest
     () => before.addSteps('autre', ['Un']),
     () => before.addSteps('autre', []),
     () => before.renameStep('autre', 'X'),
+    () => before.renameStep('autre', ' '),
     () => before.setStepStatus('autre', 'done'),
     () => before.moveStep('autre', 'up'),
     () => before.removeStep('autre'),
@@ -636,7 +679,6 @@ test('valeur ou identifiant refusé par le schéma : `refused`, aucune étape é
   const before = store.getState();
   for (const write of [
     () => before.addSteps('t1', ['Un', 'Deux']),
-    () => before.renameStep('a', null as never),
     () => before.setStepStatus('a', 'dropped' as never),
   ]) {
     await expect(write()).rejects.toMatchObject({ reason: 'refused' });

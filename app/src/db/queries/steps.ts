@@ -5,6 +5,8 @@
  * Points de défaillance, communs à toutes les écritures (ajouter, renommer, cocher, déplacer, retirer) :
  * - Appelant parti (écran quitté) : rien ne s'annule, l'écriture va au bout et l'état la suit. Un refus
  *   rejette la promesse : l'appelant la traite même parti, comme `useToday`.
+ * - Base qui ne s'ouvre pas : `unavailable` avant BEGIN, rien ne change ni en base ni en mémoire. L'action
+ *   suivante rouvre la base : refaire la même est sûr.
  * - Base qui refuse (verrou, disque plein, contrainte), à n'importe quel appel : ROLLBACK, `refused`, rien
  *   ne change ni en base ni en mémoire. Refaire la même action est sûr.
  * - Base lente ou muette : la promesse attend, l'état garde les anciennes étapes, les actions suivantes
@@ -18,7 +20,13 @@
  * - Déplacer : plusieurs UPDATE, tous ou aucun. Le voisin est celui de la base au moment d'écrire : deux
  *   appuis rapides déplacent de deux places, et une liste affichée en retard ne fausse pas l'ordre.
  * - Retirer : laisse un trou dans les positions, sans effet sur l'ordre. Répéter répond `missing`.
+ *
+ * Titres : une étape tient sur une ligne, avec la règle des captures (`lib/lines.ts`). Les bords vides
+ * partent. Ajouter : une étape par ligne où quelque chose se voit ; aucune, rien n'est écrit et la réponse
+ * est une liste vide. Renommer : plusieurs lignes en font une ; si rien ne se voit, rien n'est écrit et la
+ * réponse est l'étape telle qu'elle est, avec son ancien titre.
  */
+import { splitLines } from '../../lib/lines';
 import type { Database, SqlValue } from '../database';
 import { StorageError } from '../storage';
 import { getTask } from './tasks';
@@ -56,7 +64,7 @@ export function listSteps(db: Database): Promise<Step[]> {
 }
 
 /**
- * Une étape par titre, dans l'ordre donné, après celles de la tâche.
+ * Une étape par ligne des titres, dans l'ordre donné, après celles de la tâche.
  * Plusieurs écritures : à appeler dans une transaction.
  */
 export async function insertSteps(
@@ -69,7 +77,7 @@ export async function insertSteps(
   // Sans cette lecture, la clé étrangère répondrait `refused` pour une tâche absente.
   await getTask(db, taskId);
   const created: Step[] = [];
-  for (const title of titles)
+  for (const title of titles.flatMap(splitLines))
     created.push(
       await getOne(
         db,
@@ -82,8 +90,11 @@ export async function insertSteps(
   return created;
 }
 
-export function renameStep(db: Database, id: string, title: string): Promise<Step> {
-  return getOne(db, 'UPDATE steps SET title = ? WHERE id = ? RETURNING *', [title, id]);
+/** Un titre où rien ne se voit n'écrit rien : rend l'étape telle qu'elle est. */
+export async function renameStep(db: Database, id: string, title: string): Promise<Step> {
+  const line = splitLines(title).join(' ');
+  if (line === '') return getOne(db, 'SELECT * FROM steps WHERE id = ?', [id]);
+  return getOne(db, 'UPDATE steps SET title = ? WHERE id = ? RETURNING *', [line, id]);
 }
 
 export function setStepStatus(db: Database, id: string, status: StepStatus): Promise<Step> {

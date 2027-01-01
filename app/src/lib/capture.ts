@@ -20,25 +20,12 @@
 import { create } from 'zustand';
 
 import { useCaptures } from '../stores/useCaptures';
+import { isBlank, splitLines } from './lines';
+
+export { isBlank, splitLines } from './lines';
 
 /** Le texte n'est plus dans le champ : passé ce délai, l'écran le montre. */
 export const SLOW_SAVE_MS = 1000;
-
-/** Les espaces, et les caractères qui n'affichent rien (largeur nulle, sens d'écriture, remplissage). */
-const BLANK =
-  '\\s\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180e\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\u2800\\u3164\\uffa0';
-/** Un sélecteur de variante n'affiche rien seul, mais il termine des emoji : il ne se coupe pas à la fin. */
-const VISIBLE = new RegExp(`[^${BLANK}\\ufe00-\\ufe0f]`);
-const END = new RegExp(`[${BLANK}]+$`);
-
-export const isBlank = (text: string) => !VISIBLE.test(text);
-
-/** Une ligne où quelque chose se voit = une capture. Deux lignes identiques en font deux. */
-export const splitLines = (text: string): string[] =>
-  text
-    .split(/[\r\n\u2028\u2029]/)
-    .filter((line) => !isBlank(line))
-    .map((line) => line.slice(line.search(VISIBLE)).replace(END, ''));
 
 /** Le champ après un refus : rien d'envoyé ne manque, rien de tapé depuis ne disparaît. */
 export function restore(sent: string, typed: string): string {

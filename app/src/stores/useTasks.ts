@@ -46,8 +46,9 @@ export interface TasksState {
   setStatus(id: string, status: TaskStatus): Promise<Task>;
   /** La tâche et ses étapes. */
   remove(id: string): Promise<void>;
-  /** Une étape par titre, à la fin de la liste, toutes ou aucune. */
+  /** Une étape par ligne non vide, à la fin de la liste, toutes ou aucune. */
   addSteps(taskId: string, titles: string[]): Promise<Step[]>;
+  /** Un titre vide garde l'ancien : rend l'étape inchangée. */
   renameStep(id: string, title: string): Promise<Step>;
   setStepStatus(id: string, status: StepStatus): Promise<Step>;
   /** Rend toute la liste de la tâche. Au bout de la liste, l'ordre ne change pas. */

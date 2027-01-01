@@ -1,6 +1,14 @@
 import { openMigrated } from '../testing/appDatabase';
 import type { NodeDatabase } from '../testing/nodeDatabase';
-import { insertSteps, listSteps, moveStep, type Step, STEP_STATUSES } from './steps';
+import {
+  insertSteps,
+  listSteps,
+  moveStep,
+  renameStep,
+  setStepStatus,
+  type Step,
+  STEP_STATUSES,
+} from './steps';
 import { insertTask } from './tasks';
 
 const NOW = '2027-01-04T08:00:00.000Z';
@@ -104,6 +112,72 @@ test.each([
     ]);
   },
 );
+
+test('déplacer à positions égales : l’ordre de création tranche, pas l’identifiant', async () => {
+  // Créées dans l'ordre d, b, c, a : aucun tri par identifiant, montant ou descendant, ne le donne.
+  for (const [id, direction, expected] of [
+    ['c', 'up', 'dcba'],
+    ['b', 'down', 'dcba'],
+    ['d', 'up', 'dbca'],
+  ] as const) {
+    await db.exec('DELETE FROM steps');
+    await seed('t1', { d: 2, b: 2, c: 2, a: 2 });
+    await moveStep(db, id, direction);
+    expect(await places('t1')).toEqual([...expected].map((step, position) => [step, position]));
+  }
+});
+
+test('renommer, cocher et déplacer gardent les durées, la provenance et la date', async () => {
+  await db.exec(`INSERT INTO steps
+    (id, task_id, title, position, estimated_min, actual_min, status, generated_by, created_at)
+    VALUES ('s0', 't1', 'Avant', 0, NULL, NULL, 'open', 'user', '${NOW}'),
+      ('s1', 't1', 'Trier', 1, 15, 22.5, 'open', 'ai', '${NOW}')`);
+  const full: Step = {
+    id: 's1',
+    task_id: 't1',
+    title: 'Trier',
+    position: 1,
+    estimated_min: 15,
+    actual_min: 22.5,
+    status: 'open',
+    generated_by: 'ai',
+    created_at: NOW,
+  };
+  const stored = async () => (await listSteps(db)).find(({ id }) => id === 's1');
+  expect(await stored()).toEqual(full);
+  for (const [write, changes] of [
+    [() => renameStep(db, 's1', 'Jeter'), { title: 'Jeter' }],
+    [() => setStepStatus(db, 's1', 'done'), { status: 'done' }],
+    [() => setStepStatus(db, 's1', 'open'), { status: 'open' }],
+    [() => moveStep(db, 's1', 'up'), { position: 0 }],
+  ] as const) {
+    await write();
+    Object.assign(full, changes);
+    expect(await stored()).toEqual(full);
+  }
+});
+
+test('ajouter : bords retirés, lignes vides ou invisibles ignorées, une étape par ligne', async () => {
+  let ids = 0;
+  const titles = ['  Trier\t', '', ' \n ', '\u200b', 'Jeter\n\n Essuyer ', 'l’été ❤️', 'Trier'];
+  const created = await insertSteps(db, 't1', titles, () => `s${++ids}`, NOW);
+  expect(created.map(({ title, position }) => [title, position])).toEqual([
+    ['Trier', 0],
+    ['Jeter', 1],
+    ['Essuyer', 2],
+    ['l’été ❤️', 3],
+    ['Trier', 4],
+  ]);
+  expect(await listSteps(db)).toEqual(created);
+});
+
+test('renommer : bords retirés, plusieurs lignes en font une', async () => {
+  await seed('t1', { a: 0 });
+  expect(await renameStep(db, 'a', '  Trier \n\n le tiroir\u200b ')).toMatchObject({
+    title: 'Trier le tiroir',
+  });
+  expect(await listSteps(db)).toMatchObject([{ title: 'Trier le tiroir' }]);
+});
 
 test('déplacer la seule étape d’une tâche : elle reste, en position 0', async () => {
   await seed('t1', { a: 6 });
