@@ -29,6 +29,10 @@ let closedAt = -Infinity;
 export const detailClosed = (at = Date.now()) => {
   closedAt = at;
 };
+/** L'appui visait encore ce qui était là avant : le détail qui vient de se fermer, ou ce qui a bougé à `at`. */
+export const tooSoon = (...at: number[]) =>
+  // `abs` : l'horloge du téléphone peut reculer.
+  [closedAt, ...at].some((one) => Math.abs(Date.now() - one) < SAME_TAP_MS);
 
 type Mark = 'saving' | 'done' | 'refused' | undefined;
 type Marks = Record<string, Mark>;
@@ -76,8 +80,7 @@ export function useToday() {
 
   const check = async (id: string) => {
     const since = slots.current.find((slot) => slot.id === id)?.since ?? -Infinity;
-    const moved = [since, closedAt].some((at) => Math.abs(Date.now() - at) < SAME_TAP_MS);
-    if (moved || ticked(id) || writing.current.has(id)) return;
+    if (tooSoon(since) || ticked(id) || writing.current.has(id)) return;
     writing.current.add(id);
     const today = new Date();
     const newDay = today.toDateString() !== now.toDateString();

@@ -739,6 +739,46 @@ test.each([
   },
 );
 
+test('sortie du détail par le geste : aucun appui ne visait le détail, une case répond aussitôt', async () => {
+  await seed();
+  const { ref } = await show('Ranger', 'Aujourdhui');
+  // Le natif a déjà fermé l'écran et prévient React Navigation.
+  let node = screen.getByRole('header').parent;
+  while (node && node.type !== 'RNSScreen') node = node.parent;
+  await fireEvent(node!, 'dismissed', { nativeEvent: { dismissCount: 1 } });
+  expect(ref.getCurrentRoute()?.name).toBe('Aujourdhui');
+  await tick('Autre');
+  expect(await status('Autre')).toBe('done');
+});
+
+test('l’horloge du téléphone recule juste après « Revenir » : les cases répondent toujours', async () => {
+  await seed();
+  await show('Ranger', 'Aujourdhui');
+  await tap('Revenir');
+  jest.setSystemTime(new Date(2027, 0, 5, 8));
+  await tick('Autre');
+  expect(await status('Autre')).toBe('done');
+});
+
+test('détail fermé au-dessus de l’Inbox : « À faire maintenant » attend aussi 500 ms', async () => {
+  await seed();
+  const capture = { id: 'c2', raw: 'du pain', source: 'keyboard', processed: 0 } as const;
+  const row = { ...capture, task_id: null, created_at: new Date().toISOString() };
+  await db.getAll(
+    "INSERT INTO captures (id, raw, source, created_at) VALUES ('c2', 'du pain', 'keyboard', ?)",
+    [row.created_at],
+  );
+  useCaptures.setState({ captures: [row], loaded: true });
+  await show('Ranger', 'Inbox');
+  await tap('Revenir');
+  await pass(SAME_TAP - 1);
+  await tapNow('À faire maintenant');
+  expect(await db.getAll('SELECT id FROM tasks')).toHaveLength(2);
+  await pass(1);
+  await tapNow('À faire maintenant');
+  expect(await db.getAll('SELECT id FROM tasks')).toHaveLength(3);
+});
+
 // Un statut : BEGIN, SELECT, UPDATE, COMMIT. Une suppression : BEGIN, UPDATE, DELETE, COMMIT.
 test.each(
   ['C’est fait', CONFIRM].flatMap((label) =>

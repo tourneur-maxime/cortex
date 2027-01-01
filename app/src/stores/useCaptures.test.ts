@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { Database } from '../db/database';
-import { deleteTask } from '../db/queries/tasks';
+import { deleteTask, listTasks } from '../db/queries/tasks';
 import { createStorage } from '../db/storage';
 import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { type Capture, createCapturesStore } from './useCaptures';
+import { createTasksStore } from './useTasks';
 
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
 
@@ -38,12 +39,13 @@ afterEach(() => {
 
 let ids = 0;
 beforeEach(() => (ids = 0));
-const newStore = (source: Database = db, newId = () => `id-${++ids}`) =>
-  createCapturesStore({
-    storage: createStorage(async () => source),
-    now: () => new Date(NOW),
-    newId,
-  });
+/** Les deux stores, sur la même file, comme dans l'app. */
+function newStores(source: Database = db, newId = () => `id-${++ids}`) {
+  const shared = { storage: createStorage(async () => source), now: () => new Date(NOW), newId };
+  const tasks = createTasksStore(shared);
+  return { tasks, captures: createCapturesStore({ ...shared, tasks }) };
+}
+const newStore = (...args: Parameters<typeof newStores>) => newStores(...args).captures;
 
 async function loadedStore(source?: Database) {
   const store = newStore(source);
@@ -170,4 +172,145 @@ test('la capture d’une tâche supprimée reste, détachée (QUESTIONS.md 4)', 
   await deleteTask(db, 't');
   await store.getState().load();
   expect(store.getState().captures).toEqual([row('id-1', 'a')]);
+});
+
+/** Une tâche « Avant » et deux captures, « a » puis « b », dans deux stores lus. */
+async function seeded(source: Database = db) {
+  await db.exec(`INSERT INTO tasks (id, title, bucket, created_at, updated_at)
+      VALUES ('avant', 'Avant', 'now', '${NOW}', '${NOW}');
+    INSERT INTO captures (id, raw, source, created_at)
+      VALUES ('a', 'du pain', 'keyboard', '${NOW}'), ('b', 'maman', 'keyboard', '${NOW}')`);
+  const { tasks, captures } = newStores(source);
+  await tasks.getState().load();
+  await captures.getState().load();
+  const state = () => ({
+    tasks: tasks.getState().tasks,
+    steps: tasks.getState().steps,
+    captures: captures.getState().captures,
+  });
+  return { tasks, captures, state, toTask: captures.getState().toTask };
+}
+/** Ce que deux stores neufs liraient. */
+async function afterRestart() {
+  const { tasks, captures } = newStores(await open());
+  await tasks.getState().load();
+  await captures.getState().load();
+  const { steps } = tasks.getState();
+  return { tasks: tasks.getState().tasks, steps, captures: captures.getState().captures };
+}
+
+test('une capture devient une tâche de « maintenant », après les autres, et quitte la liste', async () => {
+  const { toTask, state } = await seeded();
+  const task = await toTask('a');
+  expect(task).toMatchObject({ id: 'id-1', title: 'du pain', bucket: 'now', status: 'open' });
+  expect(state().tasks.map(({ id }) => id)).toEqual(['avant', 'id-1']);
+  expect(state().steps).toEqual({ avant: [], 'id-1': [] });
+  expect(raws(state().captures)).toEqual(['maman']);
+  expect(state()).toEqual(await afterRestart());
+  // Le texte d'origine reste, lié à sa tâche ; l'autre capture n'a pas bougé.
+  expect(await inDatabase()).toEqual([
+    { ...row('b', 'maman') },
+    { ...row('a', 'du pain'), processed: 1, task_id: 'id-1' },
+  ]);
+});
+
+test.each([
+  ['  du pain \u200b', 'du pain'],
+  ['du pain\n\n et du lait ', 'du pain et du lait'],
+])('le titre suit la règle des étapes : %j donne %j', async (raw, title) => {
+  await db.getAll(
+    "INSERT INTO captures (id, raw, source, created_at) VALUES ('c', ?, 'keyboard', '')",
+    [raw],
+  );
+  expect(await newStore().getState().toTask('c')).toMatchObject({ title });
+  expect(raws(await inDatabase())).toEqual([raw]);
+});
+
+test('une capture où rien ne se voit : refusée, aucune tâche sans titre', async () => {
+  await db.exec(
+    "INSERT INTO captures (id, raw, source, created_at) VALUES ('c', ' ', 'voice', '')",
+  );
+  await expect(newStore().getState().toTask('c')).rejects.toMatchObject({ reason: 'refused' });
+  expect(await listTasks(db)).toEqual([]);
+  expect(await inDatabase()).toMatchObject([{ processed: 0, task_id: null }]);
+});
+
+// BEGIN, SELECT, INSERT, UPDATE, COMMIT, après deux lectures de quatre et trois appels.
+test.each([0, 1, 2, 3, 4, 5])(
+  'changer en tâche, coupé après %i appels : tout ou rien, et les deux états suivent',
+  async (limit) => {
+    const { db: cut, calls } = cutAfter(db, 7 + limit);
+    const { toTask, state } = await seeded(cut);
+    expect(calls()).toBe(7);
+    const before = state();
+    const [result] = await Promise.allSettled([toTask('a')]);
+    const done = limit === 5;
+    expect(result.status).toBe(done ? 'fulfilled' : 'rejected');
+    db.close();
+    opened = [];
+    db = await open();
+    expect(state()).toEqual(await afterRestart());
+    if (done) expect(state().tasks).toHaveLength(2);
+    else expect(state()).toEqual(before);
+  },
+);
+
+test.each(['INSERT ON tasks', 'UPDATE ON captures'])(
+  'refusée à %s : rien ne change, puis un nouvel essai passe',
+  async (what) => {
+    const { toTask, state } = await seeded();
+    const before = state();
+    await db.exec(`CREATE TRIGGER refus BEFORE ${what} BEGIN SELECT RAISE(ABORT, 'non'); END`);
+    await expect(toTask('a')).rejects.toMatchObject({ reason: 'refused' });
+    expect(state()).toEqual(before);
+    expect(await afterRestart()).toEqual(before);
+    await db.exec('DROP TRIGGER refus');
+    await toTask('a');
+    expect(state().tasks).toHaveLength(2);
+    expect(state()).toEqual(await afterRestart());
+  },
+);
+
+test('deux fois la même, lancées ensemble, ou une capture absente : `missing`, une seule tâche', async () => {
+  const { toTask, state } = await seeded();
+  const results = await Promise.allSettled([toTask('a'), toTask('a'), toTask('inconnue')]);
+  expect(results).toMatchObject([
+    { status: 'fulfilled' },
+    { status: 'rejected', reason: { reason: 'missing' } },
+    { status: 'rejected', reason: { reason: 'missing' } },
+  ]);
+  expect(state().tasks).toHaveLength(2);
+  expect(state()).toEqual(await afterRestart());
+});
+
+test('changer en tâche avant toute lecture : les deux états restent vides, puis complets', async () => {
+  await seeded();
+  const { tasks, captures } = newStores();
+  await captures.getState().toTask('a');
+  expect(tasks.getState()).toMatchObject({ tasks: [], steps: {}, loaded: false });
+  await tasks.getState().load();
+  await captures.getState().load();
+  expect(tasks.getState().tasks).toHaveLength(2);
+  expect(raws(captures.getState().captures)).toEqual(['maman']);
+});
+
+test('un abonné des tâches qui lève ne laisse pas la capture dans la liste', async () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const { tasks, toTask, state } = await seeded();
+  tasks.subscribe(() => {
+    throw new Error('abonné');
+  });
+  await toTask('a');
+  expect(state()).toEqual(await afterRestart());
+  expect(log).toHaveBeenCalledTimes(1);
+  log.mockRestore();
+});
+
+test('la tâche supprimée ensuite : la capture, détachée, ne revient pas dans la liste', async () => {
+  const { tasks, toTask, state } = await seeded();
+  const { id } = await toTask('a');
+  await tasks.getState().remove(id);
+  expect(raws(state().captures)).toEqual(['maman']);
+  expect(state()).toEqual(await afterRestart());
+  expect(await inDatabase()).toContainEqual({ ...row('a', 'du pain'), processed: 1 });
 });

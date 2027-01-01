@@ -339,8 +339,8 @@ describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %
       ['button', 'checkbox', 'radio'].includes(role ?? ''),
     );
 
-    // 12 dans la démo, 5 dans Aujourd'hui (le bouton, 3 cases, le repli), 1 dans l'Inbox, 3 onglets.
-    expect(controls).toHaveLength(21);
+    // 12 dans la démo, 5 dans Aujourd'hui (le bouton, 3 cases, le repli), 2 dans l'Inbox, 3 onglets.
+    expect(controls).toHaveLength(22);
     for (const { style } of controls) {
       expect(style).toMatchObject(touchTarget);
       for (const key of ['height', 'maxHeight', 'width', 'maxWidth'])

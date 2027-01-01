@@ -94,7 +94,7 @@ Base : `cortex.db` (SQLite via expo-sqlite), WAL activé, `foreign_keys = ON`.
 | `id` | TEXT | PRIMARY KEY | UUID v4 |
 | `raw` | TEXT | NOT NULL | Texte ou transcription vocale |
 | `source` | TEXT | NOT NULL, CHECK ∈ (voice, keyboard, share, emergency) | Origine |
-| `processed` | INTEGER | NOT NULL DEFAULT 0 | 1 = traité par l'IA nocturne |
+| `processed` | INTEGER | NOT NULL DEFAULT 0 | 1 = traité par l'IA nocturne, ou changé en tâche à la main |
 | `task_id` | TEXT | NULL REFERENCES tasks(id) | Lien vers la tâche créée après tri |
 | `created_at` | TEXT | NOT NULL | |
 

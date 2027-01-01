@@ -290,7 +290,7 @@ Défaut : le travail continue sans essai sur appareil. Chaque ticket reste « fu
 
 Quelles tâches ont leur place sur Aujourd'hui, et que devient celle que tu n'as pas faite ?
 
-Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'au tri (B2b) ou à B3, rien dans l'app ne crée de tâche : tu ne verras que l'écran vide.
+Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'au tri (B2b), une tâche n'y entre que par ton geste, depuis l'Inbox (question 35).
 
 - Seulement « maintenant » : la liste ne contient que ce que tu y as mis.
 - Ajouter ce qui arrive à échéance aujourd'hui : une échéance ne passe pas inaperçue, mais des tâches apparaissent sans que tu les aies choisies.
@@ -341,7 +341,7 @@ Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier »
 
 - des tâches : « Une seule chose à la fois. Le reste attend sagement. » (esquisse) ;
 - aucune tâche : « Rien ne t'attend ici pour l'instant. Tu peux refermer l'app tranquillement. » ;
-- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (écrit et testé, mais tu ne peux pas le voir tant que LA chose du moment ne peut pas être terminée : question 25) ;
+- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (tu le vois quand tu termines la dernière tâche du jour depuis son détail : question 25) ;
 - la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » Limite déduite du code, à constater sur un appareil (question 20) : si la toute première lecture ne répond jamais, revenir dans l'app n'y change rien, et seul un redémarrage complet de l'app peut aider. Le texte ne le dit pas, et reste ainsi par défaut ;
 - la liste ne s'ouvre pas : « Ta liste n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
 - une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. » Ce texte s'efface quand tu quittes l'écran ou l'app, ou à la première coche d'un nouveau jour. Un refus arrivé pendant ton absence reste affiché à ton retour.
@@ -389,7 +389,7 @@ Défaut : le champ en haut de l'Inbox, sans bascule Voix.
 
 Que devient un texte en vrac, et peux-tu en retirer une ligne ?
 
-Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides, ou faites de caractères invisibles, sont ignorées ; deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur, tant que B2b ou B3 ne l'apporte pas.
+Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides, ou faites de caractères invisibles, sont ignorées ; deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur. Elle peut seulement devenir une tâche (question 35).
 
 - Une ligne = une capture : chaque idée pourra devenir une tâche. Une phrase coupée par « Entrée » fait deux cartes.
 - Tout le texte = une seule capture : rien n'est découpé, mais trois idées restent collées dans la même carte.
@@ -457,7 +457,7 @@ Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indicatio
 - Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.
 - Dans « inbox », montrée à côté de tes captures : rien n'entre dans Aujourd'hui sans un second geste, et l'Inbox est à modifier.
 
-Défaut : « maintenant ». C'est une constante (`MANUAL_BUCKET`), à revoir avec le tri (question 27).
+Défaut : « maintenant ». C'est une constante (`MANUAL_BUCKET`, `app/src/stores/useCaptures.ts`), à revoir avec le tri (question 27). Le texte « C'est prévu pour maintenant. » est à changer avec elle.
 
 ## 35
 
@@ -469,7 +469,7 @@ Cas concret : tu as noté « appeler le dentiste » dans l'Inbox et tu veux le f
 - Un champ sur Aujourd'hui : tu crées sans passer par l'Inbox, mais il y a deux endroits où écrire, et aucune esquisse ne le montre.
 - Nulle part pour l'instant : Aujourd'hui reste vide, et le détail, les étapes et le chrono ne s'ouvrent pas.
 
-À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut nuance celui de la question 27 (« Aujourd'hui reste vide ») : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique.
+À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut nuance celui de la question 27 (« Aujourd'hui reste vide ») : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique. Après ton appui, la carte reste à sa place, sans bouton, et s'en va quand tu quittes l'écran : un appui par erreur ne se reprend pas dans l'Inbox, seulement depuis la tâche.
 
 Défaut : le bouton sur chaque carte (choix de la session pendant ton absence, réversible : retirer le bouton).
 
@@ -479,7 +479,7 @@ Les textes de l'écran d'une tâche (B3) te conviennent-ils ? Ils suivent `docs/
 
 Cas concret : tu notes « appeler le dentiste », tu touches « À faire maintenant », puis tu ouvres la tâche. Selon le moment :
 
-- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » ;
+- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ce n'est pas enregistré. Ton texte est toujours ici. » ;
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
