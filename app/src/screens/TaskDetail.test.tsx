@@ -56,6 +56,8 @@ const KEEP_IT = 'Je la garde';
 const ASK_TAKE = 'Retirer cette étape ? Ce sera définitif.';
 const NOT_MOVED = 'L’ordre n’a pas pu s’enregistrer. Tes étapes n’ont pas bougé.';
 const NOT_TAKEN = 'L’étape n’a pas pu partir. Elle est toujours là.';
+/** Le chrono a ses tests : `TaskDetail.chrono.test.tsx`. */
+const TIMER = 'Je lance le chrono';
 const RENAME = 'Renommer';
 const RENAME_TASK = 'Renommer cette tâche';
 const FIELD = 'Ajouter des étapes';
@@ -213,6 +215,7 @@ test.each(['Reglages', 'Inbox', 'Aujourdhui'] as const)(
       'C’est fait',
       'Je la laisse de côté',
       CHANGE,
+      TIMER,
       ADD,
       RENAME_TASK,
       REMOVE,
@@ -301,7 +304,7 @@ test.each(CHANGES)(
     expect(announce.mock.calls).toEqual([[before], [SLOW], [text]]);
     expect(buttons()).toEqual(
       to === 'open'
-        ? ['Revenir', 'C’est fait', 'Je la laisse de côté', CHANGE, ADD, RENAME_TASK, REMOVE]
+        ? ['Revenir', 'C’est fait', 'Je la laisse de côté', CHANGE, TIMER, ADD, RENAME_TASK, REMOVE]
         : ['Revenir', 'Je la reprends', CHANGE, ADD, RENAME_TASK, REMOVE],
     );
   },
@@ -1617,6 +1620,8 @@ test('le mode : il s’ouvre et se ferme, choisir n’écrit rien et ne déplace
     DOWN,
     RENAME,
     TAKE,
+    TIMER,
+    'Le chrono est arrêté.',
   ]);
   expect(boxes()).toEqual([]);
   for (const name of [UP, DOWN, RENAME, TAKE]) {

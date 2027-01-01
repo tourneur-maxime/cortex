@@ -484,7 +484,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
 - les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » (les déplacer, les renommer, les retirer : question 38) ;
-- le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
+- le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » (ses autres textes : question 38) ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
 Les options : les garder, ou en changer un. Ils s'écrivent au fil des PR B3b à B3e et peuvent encore bouger.
@@ -527,7 +527,11 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - pour changer l'ordre ou retirer une étape : « Changer les étapes », « Touche une étape pour la changer. », « Monter », « Descendre », « Retirer », puis « J'ai fini de changer ». Avant un retrait : « Retirer cette étape ? Ce sera définitif. », « Je la garde », « Je la retire » ;
 - l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. » ;
 - pour changer un nom : « Renommer » pour l'étape choisie, « Renommer cette tâche » en bas. Puis « Nouveau nom de l'étape » ou « Nouveau nom de la tâche » au-dessus du champ, « J'enregistre le nouveau nom », « Je garde ce nom » (question 41) ;
-- le nom de la tâche n'est pas enregistré : « Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. » Celui d'une étape : « « Trier les papiers » : le nouveau nom n'a pas pu s'enregistrer. Ton texte est gardé. » Son champ peut être fermé à ce moment : il revient avec ton texte quand tu rechoisis l'étape.
+- le nom de la tâche n'est pas enregistré : « Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. » Celui d'une étape : « « Trier les papiers » : le nouveau nom n'a pas pu s'enregistrer. Ton texte est gardé. » Son champ peut être fermé à ce moment : il revient avec ton texte quand tu rechoisis l'étape ;
+- le chrono : « Le chrono est arrêté. », « Le chrono tourne : 12 min. », « Temps passé : 22 min. » (« Temps passé avant : 22 min. » quand il tourne). S'il tourne ailleurs : « Le chrono tourne sur « Ranger ». Lancé ici, il s'arrête là-bas et garde ce temps. » ;
+- le chrono vient de s'arrêter ailleurs : « Le chrono de « Ranger » est arrêté. Temps gardé : 22 min. » Relancé sur la même tâche : « Arrêt précédent. Temps gardé : 22 min. » Après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. » ;
+- l'heure du téléphone a reculé : « Le chrono tourne. L'heure du téléphone a reculé. », puis à l'arrêt « L'heure du téléphone a reculé. Ce temps n'est pas compté. » ;
+- le chrono n'est pas enregistré : « Le chrono n'a pas pu démarrer. Rien n'a changé. », « Le chrono n'a pas pu s'arrêter. Il tourne toujours, et ce temps compte. », « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
@@ -597,3 +601,27 @@ Cas concret : tu veux prévoir 20 minutes pour « Appeler le dentiste », et tu 
 À savoir : la durée se compte en minutes entières. Zéro est refusé : ne rien prévoir, c'est effacer la durée.
 
 Défaut : un jour.
+
+## 44
+
+Où proposer « Ne pas le compter » quand le chrono s'arrête sans que tu touches « J'arrête le chrono » ?
+
+Cas concret : le chrono tourne sur « Ranger le bureau » depuis hier, par oubli. Tu coches « Ranger le bureau » dans Aujourd'hui, ou tu lances le chrono sur « Appeler le dentiste ». Le temps d'hier compte. Fait du code : une tâche cochée dans Aujourd'hui ne s'ouvre plus, sauf si tu touches « Je la remets ».
+
+- Dans le détail des tâches seulement : chez « Ranger le bureau », et chez « Appeler le dentiste » tant que le chrono y tourne. Aujourd'hui reste court, mais après une coche il faut « Je la remets » puis ouvrir la tâche pour voir ce temps et l'enlever.
+- Aussi dans Aujourd'hui, à côté de « Tu as coché : » : tu vois ce temps tout de suite, et l'écran porte un texte et un bouton de plus.
+
+Je propose la seconde, dans une PR à part.
+
+Défaut : dans le détail seulement.
+
+## 45
+
+Où placer le chrono dans le détail d'une tâche ?
+
+Cas concret : « Ranger le bureau » a douze étapes. Tu lances le chrono, puis tu coches les étapes une à une.
+
+- Sous les étapes : aucune case ne bouge sous ton doigt quand un texte du chrono arrive (question 39). Avec douze étapes, il faut descendre pour le lancer, l'arrêter ou lire les minutes.
+- En haut, sous « Je la laisse de côté » : il se voit tout de suite. Quand il démarre, s'arrête ou tarde, les cases peuvent bouger et ne répondent pas pendant une demi-seconde.
+
+Défaut : sous les étapes.

@@ -5,10 +5,10 @@
 1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27).
 2. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
 3. Répondre à 6 (B3 part sur son défaut), valider les textes (26, 31), décider du sort des brouillons (32).
-4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43).
+4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `3e3e8c5` après la PR 32, 866 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a à B3d sont fusionnés ; B3e (chrono et durée prévue) est coupé en deux, la première PR est ouverte : données et état, sans écran. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `255d611` après la PR 33, 986 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). B3a à B3d et les données de B3e sont fusionnés ; la PR en cours montre le chrono. Il reste à B3 un écran pour la durée prévue, pas commencé. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -30,7 +30,7 @@ Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.
 2. B2, coupé en deux (entrées 4 et 7) :
    - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 33) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
-3. B3 : tâches, micro-étapes, chronométrage, en neuf PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 43)
+3. B3 : tâches, micro-étapes, chronométrage, en dix PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 45)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
 5. B5 : onboarding en 3 questions (entrée 9)
 6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
@@ -53,7 +53,7 @@ Faite le 2027-01-01, avant tout code. Les choix de cette section sont ceux de la
 
 B3 remplit l'écran `TaskDetail` existant et ne crée aucun écran.
 
-### Découpage en neuf PR
+### Découpage en dix PR
 
 Tailles estimées, hors tests.
 
@@ -63,7 +63,7 @@ Tailles estimées, hors tests.
 | B3b | Détail d'une tâche, statuts, suppression, patron d'écriture | `lib/writes.ts`, `lib/useTaskDetail.ts`, `screens/TaskDetail.tsx` | ~290 |
 | B3c | Création depuis l'Inbox ; retour arrière d'une coche, dans un commit séparable | `screens/Inbox.tsx`, `screens/Aujourdhui.tsx` | ~250 |
 | B3d | Quatre PR : afficher, ajouter et cocher les étapes ; corriger les restes de leur vérification ; déplacer et retirer ; renommer (tâche, étape) | `lib/draft.ts`, `lib/useTaskDetail.ts`, `screens/TaskDetail.tsx` | ~400, ~250, ~280, ~200 |
-| B3e | Chrono et durée prévue, deux PR : données et état (migration 002) ; écran | `db/queries/timer.ts`, `stores/useTasks.ts` ; `screens/TaskDetail.tsx` | ~300, ~300 |
+| B3e | Chrono et durée prévue, trois PR : données et état (migration 002) ; écran du chrono ; écran de la durée prévue | `db/queries/timer.ts`, `stores/useTasks.ts` ; `lib/useTimer.ts`, `screens/TaskDetail.tsx` | ~300, ~300, ~100 |
 
 B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les tests les prouvent.
 
@@ -96,6 +96,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - Horloge du téléphone reculée : rien n'est compté, et le texte le dit. Horloge avancée : indétectable par l'app, d'où le bouton « Ne pas le compter » (`QUESTIONS.md` 37).
 - « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Plus possible si l'app s'est arrêtée entre-temps, si un autre arrêt a eu lieu ou si cette durée a changé : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
 - L'heure retenue est celle de l'appui, pas celle où la base répond. `actual_min` garde le temps exact, seul l'affichage arrondit (42). Durée prévue : de 1 minute à un jour (43).
+- À l'écran, des minutes, pas des secondes : rien ne défile (`docs/copy-tone.md`, règle 4). Ce nombre est celui que l'arrêt garderait. Aucune écriture tant que le chrono tourne.
 
 ### Retour arrière d'une coche (`QUESTIONS.md` 25)
 
@@ -111,7 +112,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 32 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La première PR de B3e (chrono et durée prévue : données et état) est ouverte ; rien n'en est visible dans l'app. La seconde, l'écran, n'est pas commencée : elle termine B3. Prochain numéro libre de `QUESTIONS.md` : 44. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 33 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La deuxième PR de B3e, l'écran du chrono, est en cours. La troisième, l'écran de la durée prévue, n'est pas commencée : elle a été séparée pour tenir la taille d'une PR, et elle termine B3. Prochain numéro libre de `QUESTIONS.md` : 46. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -184,13 +185,12 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - toucher une case pendant que la base se tait ne fait rien, et `Case` ne l'annonce pas `disabled` : à juger sur un appareil (20) ;
   - toucher « J'ajoute ces étapes » au repos peut fermer le clavier, l'Inbox l'évite : à juger sur un appareil (20) ;
   - dans l'Inbox, « C'est capturé ✓ » et « La suite est encore dans le champ. » font deux annonces de suite : à écouter sur un appareil (20).
-- B3e, pour la PR de l'écran :
-  - après « Je la remets » ou « Je la reprends », le chrono ne repart pas et le temps compté reste : l'écran doit montrer que le chrono est arrêté (`QUESTIONS.md` 37) ;
-  - proposer « Ne pas le compter » aussi après un arrêt implicite : une coche, ou le lancement d'une autre tâche ;
+- B3e, pour la PR de la durée prévue : la fixer, la changer, l'effacer dans le détail. Hors bornes, ou tâche non ouverte : ne pas dire « réessaie ». Texte saisi gardé après un refus. `ChampTexte` n'a pas de clavier numérique.
+- B3e, chrono, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
+  - à juger sur un appareil : les minutes au retour d'arrière-plan et après la fermeture de l'app par le système ; le lecteur d'écran, qui doit lire le temps quand on le parcourt, sans l'annoncer chaque minute ; « C'est fait » avec un chrono en cours, qui fait deux annonces de suite ;
+  - une coche dans Aujourd'hui arrête le chrono sans le dire (37 et 44) ;
   - `lastStop` ne garde que le dernier arrêt, en mémoire : ensuite, aucun écran ne permet de corriger la durée comptée (37) ;
-  - un arrêt refusé puis réessayé plus tard compte le temps jusqu'au nouvel essai ;
-  - `refused` pour une tâche non ouverte ou une durée prévue hors bornes ne doit pas s'afficher comme « réessaie » ;
-  - un arrêt fait avant `load` ne remplit pas `lastStop` : la valeur rendue par l'action le contient.
+  - sur une longue liste d'étapes, le chrono est plus bas que l'écran (45).
 - B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.

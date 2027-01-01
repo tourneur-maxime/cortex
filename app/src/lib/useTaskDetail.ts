@@ -1,6 +1,6 @@
 /**
  * Ce qui fait vivre le détail d'une tâche : la lire, changer son statut, ajouter, cocher, déplacer, renommer
- * et retirer ses étapes, la renommer, la supprimer.
+ * et retirer ses étapes, la renommer, la supprimer. Son chrono, et ses points de défaillance : `useTimer`.
  *
  * La lecture, et ses points de défaillance : `useReading`. L'écran lit lui-même : rouvert au lancement,
  * l'onglet dessous n'a pas le focus et n'a rien lu. « Plus ici » n'est dit qu'après une lecture réussie ou
@@ -70,6 +70,7 @@ import { type Step, type StepDirection, type TaskStatus, useTasks } from '../sto
 import { createDraft } from './draft';
 import { isBlank, oneLine } from './lines';
 import { useReading } from './useReading';
+import { type TimerAction, useTimer } from './useTimer';
 import { tooSoon } from './useToday';
 import { found, isWriting, leave, lost, type Mark, type Outcome, useWrites, write } from './writes';
 
@@ -106,10 +107,12 @@ export function useTaskDetail(id: string) {
     removal: `${scope}removal`,
     change: `${scope}change`,
     name: `${scope}name`,
+    timer: `${scope}timer`,
     // Sans écriture à eux : leur place seulement.
     mode: `${scope}mode`,
     taking: `${scope}taking`,
     renaming: `${scope}renaming`,
+    discard: `${scope}discard`,
   };
   const stepKey = (step: string) => `${scope}steps/${step}`;
   const { marks, from } = useWrites();
@@ -117,9 +120,14 @@ export function useTaskDetail(id: string) {
   const removal = marks[keys.removal];
   const change = marks[keys.change];
   const name = marks[keys.name];
+  const timer = useTimer(id, isWriting(status));
   const [what, target] = from[keys.change]?.split('/') ?? [];
   // Toute la tâche et ce qui se voit de ses étapes : ce qui est relu à l'identique n'a pas bougé.
-  const now = JSON.stringify([stored, storedSteps.map((one) => [one.id, one.title, one.status])]);
+  const now = JSON.stringify([
+    stored,
+    storedSteps.map((one) => [one.id, one.title, one.status]),
+    timer.running,
+  ]);
   const moved = from[keys.status] !== now;
   const steps = storedSteps.flatMap((step) => {
     const mark = marks[stepKey(step.id)];
@@ -162,7 +170,10 @@ export function useTaskDetail(id: string) {
   const naming = [...rows, namingStep, shown(change)];
   const tools = [...naming, asking];
   const list = [...tools, slow, ...unticked.map((step) => step.id)];
-  const end = [...list, notice, namingTask, shown(name)];
+  // Sans les minutes : elles changent seules, sur la même ligne.
+  const still = { minutes: 0, spent: timer.spent === undefined, mark: shown(timer.mark) };
+  const timed = [...list, JSON.stringify({ ...timer, ...still })];
+  const end = [...timed, notice, namingTask, shown(name)];
   const places: Record<string, string> = {
     [keys.status]: top.join(),
     [keys.mode]: [...top, inMode, steps.length > 0].join(),
@@ -170,8 +181,10 @@ export function useTaskDetail(id: string) {
     [keys.change]: [...rows, shown(change)].join(),
     [keys.renaming]: naming.join(),
     [keys.taking]: tools.join(),
+    [keys.timer]: [...list, timer.running, shown(timer.mark)].join(),
+    [keys.discard]: timed.join(),
     // Un succès ajoute des étapes, ce qui le place déjà. Taper efface le texte dessous, sans le déplacer.
-    [keys.adding]: [...list, notice === 'refused'].join(),
+    [keys.adding]: [...timed, notice === 'refused'].join(),
     [keys.name]: end.join(),
     [keys.removal]: [...end, confirming, shown(removal)].join(),
   };
@@ -188,6 +201,8 @@ export function useTaskDetail(id: string) {
     placed.current = places;
   });
   const sameTap = (key: string) => tooSoon(movedAt.current[key] ?? -Infinity);
+  /** Partie dans le même instant, une écriture n'a pas encore désactivé les autres boutons. */
+  const started = (key: string) => isWriting(useWrites.getState().marks[key]);
 
   const settle = async (outcome: Outcome) => {
     if (outcome !== 'missing') return;
@@ -253,7 +268,8 @@ export function useTaskDetail(id: string) {
     status,
     moved,
     removal,
-    busy: [status, removal, change, name].some(isWriting) || adding,
+    timer,
+    busy: [status, removal, change, name, timer.mark].some(isWriting) || adding,
     /** Les noms en cours de saisie : leurs clés dans `useNames`, et où en est celui de la tâche. */
     stepName: chosenKey,
     taskName: keys.name,
@@ -263,8 +279,7 @@ export function useTaskDetail(id: string) {
       if (!sameTap(placeOf(key))) putName(key, titleOf(key));
     },
     keepName: (key: string) => {
-      // Partie dans le même instant, l'écriture n'a pas encore désactivé ce bouton.
-      if (sameTap(placeOf(key)) || isWriting(useWrites.getState().marks[writeOf(key)])) return;
+      if (sameTap(placeOf(key)) || started(writeOf(key))) return;
       putName(key);
     },
     saveName: async (key: string) => {
@@ -284,8 +299,14 @@ export function useTaskDetail(id: string) {
       setChanging(changing && { step: changing.step });
     },
     setStatus: async (next: TaskStatus) => {
-      if (sameTap(keys.status)) return;
+      if (sameTap(keys.status) || started(keys.timer)) return;
       await settle(await write(keys.status, () => useTasks.getState().setStatus(id, next), now));
+    },
+    time: async (action: TimerAction) => {
+      if (sameTap(action === 'discard' ? keys.discard : keys.timer) || started(keys.status)) return;
+      const outcome = await timer.run(action);
+      if (outcome === 'missing' && action === 'start') lost(keys.status);
+      await settle(outcome);
     },
     addSteps: async () => {
       if (sameTap(keys.adding)) return;

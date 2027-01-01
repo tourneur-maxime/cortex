@@ -1,6 +1,6 @@
 /** Le temps d'un chrono et la durée prévue d'une tâche. Sans base ni horloge : l'heure est donnée. */
 
-const MINUTE_MS = 60_000;
+export const MINUTE_MS = 60_000;
 
 /**
  * Les minutes entre deux dates ISO 8601 UTC, sans plafond (QUESTIONS.md 37). Jamais négatif : horloge
