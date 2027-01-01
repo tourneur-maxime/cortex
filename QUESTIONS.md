@@ -159,7 +159,7 @@ Ce qui a été vérifié :
 - Côté natif, `expo` et `react-native-svg` sont compilés dans l'APK. Aucun des paquets en faute n'a de code natif.
 - `npm audit fix`, sans forcer, ne change que `babel-plugin-istanbul` (8.0.0 vers 8.0.2), toujours signalé. Ce changement n'a pas été gardé : il ne retire aucun paquet de la liste.
 - Forcer les versions saines (`overrides`) a été écarté. Ce sont des sauts de version majeure. De ces cinq paquets, dans leurs versions signalées, nos contrôles ne chargent que `glob` 13, pendant les tests (relevé sur le lint, le typage, les tests, le prebuild et l'export, pas sur l'étape Gradle). Ils resteraient donc verts même si le remplacement des autres cassait quelque chose.
-- L'écart entre 28 et 29 vient de npm, pas du projet. `jest-expo` n'est compté que si npm examine `jsdom` avant `@types/jsdom`, et cet ordre change d'un lancement à l'autre.
+- Écart entre 28 et 29 : sur plusieurs lancements, `npm audit` donne tantôt 28, tantôt 29. Le paquet qui fait la différence est `jest-expo`. Le mécanisme n'est pas établi.
 
 Les options :
 
@@ -269,8 +269,10 @@ Cas concret : un tag d'essai produit un APK. Personne ne l'a jamais ouvert. On n
 Les options, qui peuvent se cumuler :
 
 - **Un iPhone avec Expo Go, si tu en as un.** Le Mac et l'iPhone sur le même Wi-Fi, tu scannes un code et Cortex devrait s'ouvrir, écran de démonstration compris. Aucun build n'est nécessaire.
-  - Faits établis le 2027-01-01 : Expo Go 58.0.10 est sur l'App Store français et demande iOS 16.4. L'aide d'Expo dit de l'installer de là pour un projet sur la dernière version d'Expo, ce qui est notre cas (58). Le guide d'installation d'Expo décrit encore un autre chemin : construire Expo Go soi-même et passer par TestFlight, avec un abonnement développeur Apple payant. Ce chemin deviendra le seul quand Expo 59 sortira, tant que Cortex restera en 58.
-  - La documentation déclare inclus dans Expo Go les modules natifs que l'app utilise (`expo-sqlite`, `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`). Elle ne dit rien d'`expo-system-ui`, que notre code n'appelle pas.
+  - Relevé le 2027-01-01 : la fiche App Store français annonce Expo Go 58.0.10, pour iOS 16.4 au minimum.
+  - Lu dans la documentation, pas essayé : l'aide d'Expo dit d'installer Expo Go depuis l'App Store pour un projet sur la dernière version d'Expo, ce qui est notre cas (58). Le guide d'installation d'Expo décrit encore un autre chemin : construire Expo Go soi-même et passer par TestFlight, avec un abonnement développeur Apple payant.
+  - Prévision, pas un fait : ce chemin pourrait devenir le seul quand Expo 59 sortira, tant que Cortex restera en 58.
+  - Lu dans la documentation, pas essayé : elle déclare inclus dans Expo Go les modules natifs que l'app utilise (`expo-sqlite`, `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`). Elle ne dit rien d'`expo-system-ui`, que notre code n'appelle pas.
   - Condition : sur un iPhone, Expo exige un compte Expo, gratuit, le même dans Expo Go et sur le Mac. C'est un compte pour l'outil de développement, pas pour l'app.
   - Ce que cela prouverait : le démarrage, les écrans et la base de données sur iOS. Pas l'APK, ni rien de propre à Android (bouton retour, permissions, barre d'état). Le temps de démarrage mesuré là ne vaudrait pas pour l'APK. Cortex n'y a jamais été essayé.
 - **Un émulateur Android dans GitHub Actions.** À chaque tag, une machine installe l'APK, le lance et vérifie qu'il ne s'arrête pas. Tu n'as rien à faire.
