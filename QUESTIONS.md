@@ -394,7 +394,7 @@ Défaut : le champ en haut de l'Inbox, sans bascule Voix.
 
 Que devient un texte en vrac, et peux-tu en retirer une ligne ?
 
-Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides sont ignorées, deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur, tant que B2b ou B3 ne l'apporte pas.
+Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides, ou faites de caractères invisibles, sont ignorées ; deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur, tant que B2b ou B3 ne l'apporte pas.
 
 - Une ligne = une capture : chaque idée pourra devenir une tâche. Une phrase coupée par « Entrée » fait deux cartes.
 - Tout le texte = une seule capture : rien n'est découpé, mais trois idées restent collées dans la même carte.
@@ -419,8 +419,8 @@ Ces textes de l'Inbox te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu e
 
 - En haut : « Tout ce qui te passe par la tête peut se poser ici. » Au-dessus du champ : « Ce que tu as en tête ». Dans le champ vide : « Une idée par ligne ».
 - Le bouton : « Je pose ça ici ». L'esquisse disait « C'est capturé ✓ » : sur un bouton, ce serait dire que c'est fait avant l'appui. Ce texte sert donc de confirmation, sous le bouton, une fois l'écriture finie.
-- L'écriture dure plus de 5 secondes : « L'enregistrement prend son temps. Ton texte reste dans le champ. »
-- Le texte n'est pas enregistré : « Ton texte n'a pas pu s'enregistrer. Il est toujours dans le champ. » Le même bouton réessaie.
+- L'écriture dure plus d'une seconde : « L'enregistrement prend son temps. Voici ton texte en attendant. », et ton texte dessous. Dès l'appui, le champ est vide et tu peux écrire la suite.
+- Le texte n'est pas enregistré : « Ton texte n'a pas pu s'enregistrer. Il est revenu dans le champ. » Il revient devant ce que tu as écrit entre-temps. Le même bouton réessaie.
 - Aucune capture : « Rien de posé ici pour l'instant. » Plus de 50 : « Voir la suite ».
 - La liste se lit, tarde ou ne s'ouvre pas : les textes d'Aujourd'hui (question 26).
 
@@ -432,7 +432,7 @@ Défaut : ces textes.
 
 Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
 
-Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin.
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte est alors affiché sous le bouton, pas encore gardé.
 
 - Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
 - Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.

@@ -23,7 +23,7 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 20 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). `main` est à `3c1fb09` : 378 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait. B2a sera dans le même état à sa fusion, et porte l'app à 453 tests. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 20 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). `main` est à `3c1fb09` : 378 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait. B2a sera dans le même état à sa fusion, et porte l'app à 480 tests. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -60,7 +60,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - un processus Jest mort une fois en SIGSEGV pendant la mise au point, non reproduit en 24 lancements indépendants, cause inconnue.
 - B2a, aucun essai sur appareil. Restes :
   - au clavier ouvert, l'appui du premier coup et le champ jamais masqué : seuls les réglages sont prouvés ;
-  - une capture ne se modifie pas et ne se retire pas (`QUESTIONS.md` 29) ; le texte en cours de saisie se perd si l'app s'arrête (32) ;
+  - une capture ne se modifie pas et ne se retire pas (`QUESTIONS.md` 29) ; le texte pas encore enregistré se perd si l'app s'arrête (32) ;
   - « moins de 3 s » n'est pas mesuré (30).
 - B2b : garé (`QUESTIONS.md` 27). Jusque-là, ce qui est capturé reste dans l'Inbox et n'arrive pas sur Aujourd'hui.
 - B3, B6 : remplacer le contenu provisoire du détail d'une tâche et de Réglages. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
