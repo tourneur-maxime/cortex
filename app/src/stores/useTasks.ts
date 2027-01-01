@@ -1,6 +1,7 @@
 import { uuid } from 'expo';
 import { create } from 'zustand';
 
+import type { Database } from '../db/database';
 import { storage } from '../db/open';
 import {
   deleteStep,
@@ -18,33 +19,57 @@ import {
   insertTask,
   listTasks,
   type NewTask,
-  setTaskStatus,
+  setEstimate,
   type Task,
   type TaskChanges,
   type TaskStatus,
   updateTask,
 } from '../db/queries/tasks';
+import {
+  discardStop,
+  getTimer,
+  setStatusAndTimer,
+  startTimer,
+  stopTimer,
+  type Timer,
+  type TimerChange,
+  type TimerStop,
+} from '../db/queries/timer';
 import type { AppStorage } from '../db/storage';
 
 export type { Step, StepDirection, StepStatus } from '../db/queries/steps';
 export type { Bucket, NewTask, Task, TaskChanges, TaskStatus } from '../db/queries/tasks';
+export type { Timer, TimerChange, TimerStop } from '../db/queries/timer';
 export { StorageError, type StorageReason } from '../db/storage';
 
 /**
  * Chaque action écrit la base puis l'état. Un refus rejette avec `StorageError`, l'état reste.
- * Points de défaillance des étapes : `db/queries/steps.ts`.
+ * Points de défaillance des étapes : `db/queries/steps.ts` ; du chrono : `db/queries/timer.ts`.
  */
 export interface TasksState {
   /** Toutes les tâches, dans l'ordre de création. Vide tant que `loaded` est faux. */
   tasks: Task[];
   /** Les étapes de chaque tâche, dans l'ordre, par identifiant de tâche. Sans étape : liste vide. */
   steps: Record<string, Step[]>;
+  /** Le chrono en cours, lu avec les tâches. */
+  timer: Timer | null;
+  /** Le dernier chrono arrêté depuis le lancement, tant que son temps peut ne pas compter. */
+  lastStop: TimerStop | null;
   loaded: boolean;
   load(): Promise<void>;
   create(task: NewTask): Promise<Task>;
   update(id: string, changes: TaskChanges): Promise<Task>;
+  /** Une tâche qui n'est plus ouverte arrête son chrono, et son temps compte. */
   setStatus(id: string, status: TaskStatus): Promise<Task>;
-  /** La tâche et ses étapes. */
+  /** En minutes, `null` pour l'effacer. Refusé hors de `isEstimate`. */
+  setEstimate(id: string, minutes: number | null): Promise<Task>;
+  /** Le chrono d'une autre tâche s'arrête, et son temps compte. Déjà lancé : rien ne change. */
+  startTimer(taskId: string): Promise<TimerChange>;
+  /** `missing` si le chrono ne tourne pas sur cette tâche. */
+  stopTimer(taskId: string): Promise<TimerChange>;
+  /** Le temps de cet arrêt ne compte plus. Sans effet si la durée a changé depuis. */
+  discardTimer(stop: TimerStop): Promise<Task>;
+  /** La tâche, ses étapes et son chrono. */
   remove(id: string): Promise<void>;
   /** Une étape par ligne non vide, à la fin de la liste, toutes ou aucune. */
   addSteps(taskId: string, titles: string[]): Promise<Step[]>;
@@ -92,16 +117,34 @@ export function createTasksStore({ storage, now, newId }: TasksDependencies) {
         steps.map((other) => (other.id === step.id ? step : other)),
       );
     const timestamp = () => now().toISOString();
+    const applyTimer = ({ timer, tasks: changed, stop }: TimerChange) =>
+      change(({ tasks, lastStop }) => ({
+        timer,
+        tasks: tasks.map((task) => changed.find(({ id }) => id === task.id) ?? task),
+        lastStop: stop ?? lastStop,
+      }));
+    /** L'heure est prise ici, à l'appui : attendre son tour dans la file ne change pas le temps compté. */
+    const runTimer = (query: (db: Database, at: string) => Promise<TimerChange>) => {
+      const at = timestamp();
+      return storage.run((db) => query(db, at), applyTimer);
+    };
 
     return {
       tasks: [],
       steps: {},
+      timer: null,
+      lastStop: null,
       loaded: false,
       load: async () => {
         await storage.run(
           // Ensemble : jamais les étapes d'un moment avec les tâches d'un autre.
-          async (db) => ({ tasks: await listTasks(db), steps: await listSteps(db) }),
-          ({ tasks, steps }) => set({ tasks, steps: byTask(tasks, steps), loaded: true }),
+          async (db) => ({
+            tasks: await listTasks(db),
+            steps: await listSteps(db),
+            timer: await getTimer(db),
+          }),
+          ({ tasks, steps, timer }) =>
+            set({ tasks, steps: byTask(tasks, steps), timer, loaded: true }),
         );
       },
       create: (task) =>
@@ -111,15 +154,31 @@ export function createTasksStore({ storage, now, newId }: TasksDependencies) {
         ),
       update: (id, changes) =>
         storage.run((db) => updateTask(db, id, changes, timestamp()), replace),
-      setStatus: (id, status) =>
-        storage.run((db) => setTaskStatus(db, id, status, timestamp()), replace),
+      setStatus: async (id, status) => {
+        const { tasks } = await runTimer((db, at) => setStatusAndTimer(db, id, status, at));
+        return tasks[0]!;
+      },
+      setEstimate: (id, minutes) =>
+        storage.run((db) => setEstimate(db, id, minutes, timestamp()), replace),
+      startTimer: (taskId) => runTimer((db, at) => startTimer(db, taskId, at)),
+      stopTimer: (taskId) => runTimer((db, at) => stopTimer(db, taskId, at)),
+      discardTimer: (stop) =>
+        storage.run(
+          (db) => discardStop(db, stop, timestamp()),
+          (task) => {
+            replace(task);
+            change(({ lastStop }) => ({ lastStop: lastStop === stop ? null : lastStop }));
+          },
+        ),
       remove: (id) =>
         storage.run(
           (db) => deleteTask(db, id),
           () =>
-            change(({ tasks, steps: { [id]: _removed, ...steps } }) => ({
+            change(({ tasks, steps: { [id]: _removed, ...steps }, timer, lastStop }) => ({
               tasks: tasks.filter((task) => task.id !== id),
               steps,
+              timer: timer?.task_id === id ? null : timer,
+              lastStop: lastStop?.taskId === id ? null : lastStop,
             })),
         ),
       addSteps: (taskId, titles) =>

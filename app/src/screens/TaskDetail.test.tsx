@@ -822,14 +822,13 @@ test('détail fermé au-dessus de l’Inbox : « À faire maintenant » attend a
   expect(await db.getAll('SELECT id FROM tasks')).toHaveLength(3);
 });
 
-// Un statut : BEGIN, SELECT, UPDATE, COMMIT. Une suppression : BEGIN, UPDATE, DELETE, COMMIT.
-test.each(
-  ['C’est fait', CONFIRM].flatMap((label) =>
-    [0, 1, 2, 3, 4].map((limit) => [label, limit] as const),
-  ),
-)(
-  'app arrêtée pendant « %s », après %i appels : tout ou rien au lancement suivant',
-  async (label, limit) => {
+// Un statut : BEGIN, SELECT du chrono, SELECT, UPDATE, COMMIT. Une suppression : BEGIN, UPDATE, DELETE, COMMIT.
+test.each([
+  ...[0, 1, 2, 3, 4, 5].map((limit) => ['C’est fait', limit, 5] as const),
+  ...[0, 1, 2, 3, 4].map((limit) => [CONFIRM, limit, 4] as const),
+])(
+  'app arrêtée pendant « %s », après %i appels sur %i : tout ou rien au lancement suivant',
+  async (label, limit, length) => {
     const folder = mkdtempSync(join(tmpdir(), 'cortex-'));
     db.close();
     db = await openMigrated(join(folder, 'cortex.db'));
@@ -848,7 +847,7 @@ test.each(
     useWrites.setState(useWrites.getInitialState(), true);
     forgetDrafts();
     await show();
-    if (limit < 4) {
+    if (limit < length) {
       expect(await everything()).toEqual(before);
       expect(screen.getByText(OPEN)).toBeOnTheScreen();
     } else if (label === CONFIRM) {

@@ -412,7 +412,7 @@ test('supprimer une tâche née d’une capture : la capture reste, les étapes 
 });
 
 test('suppression coupée à n’importe quelle étape : tout ou rien, et l’état suit', async () => {
-  const load = 4; // BEGIN, tâches, étapes, COMMIT
+  const load = 5; // BEGIN, tâches, étapes, chrono, COMMIT
   const remove = 4;
   for (let limit = load; limit <= load + remove; limit++) {
     const path = join(directory, `cut-${limit}.db`);
@@ -520,7 +520,7 @@ test.each(STEP_WRITES)(
   '%s, coupé à chaque appel : tout ou rien, et l’état suit',
   async (...row) => {
     const [, length, write] = row;
-    const load = 4; // BEGIN, tâches, étapes, COMMIT
+    const load = 5; // BEGIN, tâches, étapes, chrono, COMMIT
     for (let limit = load; limit <= load + length; limit++) {
       const path = join(directory, `cut-${limit}.db`);
       const connection = await openMigrated(path);
@@ -731,14 +731,14 @@ test('actions sur les étapes lancées sans attendre : toutes, dans l’ordre', 
   expect({ tasks, steps }).toEqual(await afterRestart());
 });
 
-test('tâches et étapes sont lues dans la même transaction, et arrivent ensemble', async () => {
+test('tâches, étapes et chrono sont lus dans la même transaction, et arrivent ensemble', async () => {
   await seedSteps(db);
   const { db: slowDb, log } = slow(db);
   const store = newStore(slowDb);
   const seen: unknown[] = [];
   store.subscribe((state) => seen.push([state.loaded, state.tasks.length, stepIds(state)]));
   await store.getState().load();
-  expect(log).toEqual(['BEGIN', 'SELECT', 'SELECT', 'COMMIT']);
+  expect(log).toEqual(['BEGIN', 'SELECT', 'SELECT', 'SELECT', 'COMMIT']);
   expect(seen).toEqual([[true, 2, { t1: ['a', 'b', 'c'], t2: ['x'] }]]);
 });
 

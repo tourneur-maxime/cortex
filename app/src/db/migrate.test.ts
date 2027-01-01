@@ -8,7 +8,14 @@ import { DatabaseTooRecentError, prepareDatabase } from './migrate';
 import { migrations } from './migrations';
 import { type NodeDatabase, openNodeDatabase } from './testing/nodeDatabase';
 
-const TABLES = ['captures', 'energy_logs', 'memories', 'rewards', 'settings', 'steps', 'tasks'];
+const V1 = ['captures', 'energy_logs', 'memories', 'rewards', 'settings', 'steps', 'tasks'];
+const TABLES = [...V1, 'timer'];
+/** Les seuls états permis : un nombre entier de migrations appliquées. */
+const STATES = [
+  { version: 0, tables: [] as string[] },
+  { version: 1, tables: V1 },
+  { version: 2, tables: TABLES },
+];
 const ADD_TAGS = 'CREATE TABLE tags (id TEXT PRIMARY KEY);';
 
 let directory: string;
@@ -71,7 +78,7 @@ test('relancer ne change ni le schéma, ni la version, ni les données', async (
 
   expect(await db.getAll('SELECT * FROM sqlite_master')).toEqual(before);
   expect(await db.getAll('SELECT * FROM settings')).toEqual([{ key: 'tone_level', value: '1' }]);
-  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+  expect(await state(db)).toEqual(STATES[2]);
 });
 
 test('n’applique que les migrations manquantes, dans l’ordre', async () => {
@@ -81,7 +88,7 @@ test('n’applique que les migrations manquantes, dans l’ordre', async () => {
 
   await prepareDatabase(db, [...migrations, ADD_TAGS, 'ALTER TABLE tags ADD COLUMN label TEXT;']);
 
-  expect(await state(db)).toEqual({ version: 3, tables: [...TABLES, 'tags'].sort() });
+  expect(await state(db)).toEqual({ version: 4, tables: [...TABLES, 'tags'].sort() });
   expect(await db.getAll('SELECT label FROM tags')).toEqual([]);
   expect(await db.getAll('SELECT key FROM settings')).toEqual([{ key: 'tone_level' }]);
 });
@@ -90,11 +97,11 @@ test('une migration refusée au milieu est annulée en entier, les précédentes
   const db = open();
   const broken = `${ADD_TAGS} INSERT INTO tags VALUES ('a'); INSERT INTO absente VALUES (1);`;
   await expect(prepareDatabase(db, [...migrations, broken])).rejects.toThrow('absente');
-  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+  expect(await state(db)).toEqual(STATES[2]);
 
   // La connexion n'est pas restée dans une transaction : la version corrigée passe.
   await prepareDatabase(db, [...migrations, ADD_TAGS]);
-  expect((await state(db)).version).toBe(2);
+  expect((await state(db)).version).toBe(3);
 });
 
 test('disque plein : rien n’est appliqué, la cause est remontée, la relance aboutit', async () => {
@@ -105,7 +112,7 @@ test('disque plein : rien n’est appliqué, la cause est remontée, la relance 
 
   await db.exec('PRAGMA max_page_count = 1000');
   await prepareDatabase(db, migrations);
-  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+  expect(await state(db)).toEqual(STATES[2]);
 });
 
 test('si SQLite a déjà annulé de lui-même, la cause d’origine est remontée', async () => {
@@ -124,7 +131,7 @@ test('base verrouillée par une autre connexion : refus immédiat, la relance ab
   await expect(prepareDatabase(db, migrations)).rejects.toThrow('database is locked');
   await other.exec('ROLLBACK');
   await prepareDatabase(db, migrations);
-  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+  expect(await state(db)).toEqual(STATES[2]);
 
   // Une base déjà à jour ne prend aucun verrou : elle s'ouvre même pendant une écriture.
   await other.exec('BEGIN IMMEDIATE');
@@ -146,7 +153,7 @@ test('une autre connexion migre entre la lecture de version et le verrou : appli
   };
   await prepareDatabase(overtaken, [...migrations, raiseCost]);
   expect(await db.getAll('SELECT cost_tasks FROM rewards')).toEqual([{ cost_tasks: 4 }]);
-  expect(await state(db)).toEqual({ version: 2, tables: TABLES });
+  expect(await state(db)).toEqual({ version: 3, tables: TABLES });
 });
 
 test('fichier illisible : refusé et laissé intact', async () => {
@@ -171,7 +178,7 @@ test('base plus récente que l’app : refusée, fichier inchangé à l’octet 
   expect(await db.getAll('SELECT id FROM tags')).toEqual([{ id: 'a' }]);
 });
 
-test('coupure à n’importe quelle étape : base vide ou complète, et la relance aboutit', async () => {
+test('coupure à n’importe quelle étape : chaque migration entière ou absente, et la relance aboutit', async () => {
   /** À partir de l'appel numéro `limit`, plus rien ne répond, pas même ROLLBACK. */
   const cutAfter = (db: Database, limit: number) => {
     let calls = 0;
@@ -189,6 +196,7 @@ test('coupure à n’importe quelle étape : base vide ou complète, et la relan
   await prepareDatabase(full.cut, migrations);
   expect(full.calls()).toBeGreaterThan(5);
 
+  const seen = new Set<number>();
   for (let limit = 0; limit < full.calls(); limit++) {
     const path = join(directory, `cut-${limit}.db`);
     const interrupted = openNodeDatabase(path);
@@ -198,9 +206,46 @@ test('coupure à n’importe quelle étape : base vide ou complète, et la relan
     interrupted.close();
 
     const db = open(path);
-    expect(await state(db)).toEqual({ version: 0, tables: [] });
+    const found = await state(db);
+    expect(found).toEqual(STATES[found.version ?? -1]);
+    seen.add(found.version ?? -1);
     await prepareDatabase(db, migrations);
-    expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+    expect(await state(db)).toEqual(STATES[2]);
+  }
+  expect([...seen]).toEqual([0, 1]);
+});
+
+test('v1 → v2 : une base déjà remplie garde tout, et reçoit un chrono vide', async () => {
+  const old = open();
+  await prepareDatabase(old, migrations.slice(0, 1));
+  expect(await state(old)).toEqual(STATES[1]);
+  const now = '2027-01-04T08:00:00.000Z';
+  await old.exec(`
+    INSERT INTO tasks VALUES ('t1', 'Ranger', 'now', 'open', 20, 32.5, 3, NULL, NULL, 'note', '${now}', '${now}', NULL);
+    INSERT INTO steps VALUES ('s1', 't1', 'Trier', 0, 5, 6.5, 'done', 'ai', '${now}');
+    INSERT INTO captures VALUES ('c1', 'ranger', 'voice', 1, 't1', '${now}');
+    INSERT INTO energy_logs VALUES ('e1', 3, '${now}');
+    INSERT INTO memories VALUES ('m1', 'note', 'Clés', x'0102', '${now}', '${now}');
+    INSERT INTO rewards VALUES ('r1', 'Jeu', 3, 1, NULL, '2027-W01');
+    INSERT INTO settings VALUES ('tone_level', '1');
+  `);
+  const content = async (db: Database) => ({
+    schema: await db.getAll("SELECT * FROM sqlite_master WHERE tbl_name <> 'timer' ORDER BY name"),
+    rows: await Promise.all(V1.map((table) => db.getAll(`SELECT rowid, * FROM ${table}`))),
+  });
+  const before = await content(old);
+  expect(before.rows.map((rows) => rows.length)).toEqual(V1.map(() => 1));
+
+  // Une nouvelle connexion, comme au lancement qui suit la mise à jour. Puis le lancement d'après.
+  for (let launch = 0; launch < 2; launch++) {
+    const db = open();
+    await prepareDatabase(db, migrations);
+    expect(await state(db)).toEqual(STATES[2]);
+    expect(await content(db)).toEqual(before);
+    expect(await db.getAll('SELECT * FROM timer')).toEqual(
+      launch === 0 ? [] : [{ id: 1, task_id: 't1', started_at: now }],
+    );
+    if (launch === 0) await db.exec(`INSERT INTO timer VALUES (1, 't1', '${now}')`);
   }
 });
 
@@ -218,7 +263,15 @@ test('app tuée juste avant COMMIT : rien n’est appliqué, la relance aboutit'
   const db = open();
   expect(await state(db)).toEqual({ version: 0, tables: [] });
   await prepareDatabase(db, migrations);
-  expect(await state(db)).toEqual({ version: 1, tables: TABLES });
+  expect(await state(db)).toEqual(STATES[2]);
+});
+
+// Une base déjà créée ne rejoue pas la 001 : la changer ici la ferait diverger. Seule exception, avant le
+// premier APK distribué et sur décision du propriétaire : QUESTIONS.md 4 et 7.
+test('la migration 001 est celle publiée, à l’octet près', () => {
+  const bytes = readFileSync(join(__dirname, 'migrations', '001_initial_schema.ts'));
+  const checksum = bytes.reduce((sum, byte) => (sum * 31 + byte) % 1_000_003, 0);
+  expect([bytes.length, checksum]).toEqual([2206, 276928]);
 });
 
 test('aucune migration ne gère elle-même sa transaction ni sa version', () => {

@@ -39,9 +39,9 @@ test('useTasks, useSettings et useCaptures partagent une connexion migrée et un
   expect(useTasks.getState().tasks).toEqual([first, second]);
   expect(useSettings.getState().values).toEqual({ tone_level: 1 });
   expect(await node.getAll('SELECT * FROM tasks ORDER BY rowid')).toEqual([first, second]);
-  // La première transaction est celle de la migration 001.
+  // Les deux premières transactions sont celles des migrations 001 et 002.
   const bounds = log.filter((word) => ['BEGIN', 'COMMIT', 'ROLLBACK'].includes(word));
-  expect(bounds).toEqual(Array(8).fill(['BEGIN', 'COMMIT']).flat());
+  expect(bounds).toEqual(Array(9).fill(['BEGIN', 'COMMIT']).flat());
 
   expect(first.created_at).toBe(NOW);
   expect(first.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);

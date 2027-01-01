@@ -26,7 +26,7 @@ test('rend une connexion déjà migrée', async () => {
   mockOpenDatabaseAsync.mockResolvedValue(connect(openNodeDatabase()));
   const db = await freshOpenDatabase()();
   expect(mockOpenDatabaseAsync).toHaveBeenCalledWith('cortex.db');
-  expect(await db.getAll('PRAGMA user_version')).toEqual([{ user_version: 1 }]);
+  expect(await db.getAll('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
   expect(await db.getAll('SELECT id FROM tasks')).toEqual([]);
 });
 

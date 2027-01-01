@@ -564,12 +564,12 @@ test('tâche disparue et liste non relue : journalisé, la case se décoche, auc
   expect(log.mock.calls.map(([text]) => text)).toEqual(['Tâche non cochée', 'Tâches non relues']);
 });
 
-// Une coche fait quatre appels : BEGIN, SELECT, UPDATE, COMMIT.
+// Une coche fait cinq appels : BEGIN, SELECT du chrono, SELECT, UPDATE, COMMIT.
 test.each([
   [0, 'avant BEGIN', 'open'],
-  [2, 'avant UPDATE', 'open'],
-  [3, 'avant COMMIT', 'open'],
-  [4, 'après COMMIT', 'done'],
+  [3, 'avant UPDATE', 'open'],
+  [4, 'avant COMMIT', 'open'],
+  [5, 'après COMMIT', 'done'],
 ])(
   'app fermée après %i appels, %s : au lancement suivant, la tâche est « %s »',
   async (limit, _when, expected) => {
@@ -1128,8 +1128,8 @@ test.each(['relue', 'pas relue'])(
   },
 );
 
-// BEGIN, SELECT, UPDATE, COMMIT.
-test.each([0, 1, 2, 3, 4])(
+// BEGIN, SELECT du chrono, SELECT, UPDATE, COMMIT.
+test.each([0, 1, 2, 3, 4, 5])(
   'app arrêtée pendant la remise, après %i appels : faite ou ouverte au lancement suivant',
   async (limit) => {
     const folder = mkdtempSync(join(tmpdir(), 'cortex-'));
@@ -1140,7 +1140,7 @@ test.each([0, 1, 2, 3, 4])(
     await tickAndWait('Tâche 2');
     mockOpen.mockImplementation(async () => cutAfter(db, limit).db);
     await tap(UNDO);
-    expect(line()).toEqual(limit === 4 ? [] : ['Tâche 2', UNDO, NOT_BACK]);
+    expect(line()).toEqual(limit === 5 ? [] : ['Tâche 2', UNDO, NOT_BACK]);
     await first.unmount();
     db.close();
 
@@ -1148,8 +1148,8 @@ test.each([0, 1, 2, 3, 4])(
     mockOpen.mockImplementation(async () => db);
     useTasks.setState(useTasks.getInitialState(), true);
     await show();
-    expect(await status('Tâche 2')).toBe(limit === 4 ? 'open' : 'done');
-    expect(visible()).toEqual(limit === 4 ? named(1, 3) : ['Tâche 1', 'Tâche 3']);
+    expect(await status('Tâche 2')).toBe(limit === 5 ? 'open' : 'done');
+    expect(visible()).toEqual(limit === 5 ? named(1, 3) : ['Tâche 1', 'Tâche 3']);
     expect(line()).toEqual([]);
     rmSync(folder, { recursive: true });
   },
