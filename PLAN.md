@@ -173,6 +173,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - sur une longue liste, le texte d'une coche refusée peut être hors de l'écran (39) ;
   - un statut lent, refusé ou changé pousse les cases : elles ne répondent pas pendant 500 ms, sans le dire (20) ;
   - page qui ne rétrécit pas, et texte dont la hauteur ne change pas : seuls les réglages sont prouvés (20) ;
+  - la plus grande hauteur atteinte par la page reste acquise jusqu'à la sortie (`app/src/screens/TaskDetail.tsx`, `Contenu`) : un blanc peut rester en bas, petit après « Je la garde », grand après de nombreux refus réessayés ; à juger sur un appareil (20) ;
   - troisième PR : renommer, déplacer, retirer, et nettoyer les titres dans `create` et `update`. « L'étape n'a pas changé. », après une coche refusée, serait faux si l'étape est renommée ensuite : à traiter avec elle ;
   - toucher une case pendant que la base se tait ne fait rien, et `Case` ne l'annonce pas `disabled` : à juger sur un appareil (20) ;
   - toucher « J'ajoute ces étapes » au repos peut fermer le clavier, l'Inbox l'évite : à juger sur un appareil (20) ;

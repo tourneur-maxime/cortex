@@ -30,7 +30,7 @@
  * - Double appui : les boutons changent sous le doigt (« C'est fait » devient « Je la reprends »). Un contrôle
  *   arrivé, changé ou déplacé ignore les appuis `SAME_TAP_MS` ; les autres répondent (`places`). À la sortie,
  *   c'est Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace aucune case, même si la base refuse ou
- *   tarde : seule la même case attend, après l'appui et après un refus, qui la fait changer.
+ *   tarde : seule la même case attend, après l'appui, puis quand son texte (lenteur, refus) arrive ou part.
  * - Ce qui est au-dessus d'un contrôle le déplace, ce qui est dessous jamais : `TaskDetail` ne laisse pas la
  *   page rétrécir, sinon, défilée en bas, elle glisserait entière. Le texte d'un statut refusé garde sa
  *   hauteur quand `moved` le change.
@@ -97,7 +97,7 @@ export function useTaskDetail(id: string) {
   const ticking = steps.some(({ mark }) => mark === 'slow');
   const unticked = steps.filter(({ mark }) => mark === 'refused');
 
-  // Ce qui place chaque contrôle : ce qui s'affiche au-dessus de lui, et son propre refus.
+  // Ce qui place chaque contrôle : ce qui s'affiche au-dessus de lui, et ce que dit sa propre écriture.
   const top = [state, shown(status)];
   const list = [...top, steps.length, ticking, ...unticked.map((step) => step.id)];
   const places: Record<string, string> = {
@@ -107,7 +107,7 @@ export function useTaskDetail(id: string) {
     [keys.removal]: [...list, notice, confirming, shown(removal)].join(),
   };
   steps.forEach((step, rank) => {
-    places[stepKey(step.id)] = [...top, rank, step.mark === 'refused'].join();
+    places[stepKey(step.id)] = [...top, rank, shown(step.mark)].join();
   });
   const placed = useRef<Record<string, string>>({});
   const movedAt = useRef<Record<string, number>>({});

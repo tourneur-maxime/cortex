@@ -1205,21 +1205,53 @@ describe.each(['rapide', 'lente', 'qui refuse'])(
   },
 );
 
-test('case refusée bien après l’appui : elle vient de changer sous le doigt, elle attend 500 ms', async () => {
+test.each([700, 1200])(
+  'case refusée %i ms après l’appui : elle vient de changer sous le doigt, elle attend 500 ms',
+  async (late) => {
+    await seed();
+    await show();
+    await refuse('UPDATE', 'steps');
+    const answer = silence('BEGIN');
+    await tickLater('Étape 1');
+    await pass(late);
+    await answer();
+    expect(screen.getByText(NOT_TICKED)).toBeOnTheScreen();
+    await pass(SAME_TAP - 1);
+    await tickNow('Étape 1');
+    expect(log).toHaveBeenCalledTimes(1);
+    await pass(1);
+    await tickNow('Étape 1');
+    expect(log).toHaveBeenCalledTimes(2);
+  },
+);
+
+test('coche lente, retouchée dès la réponse de la base : elle reste cochée, puis se décoche à 500 ms', async () => {
   await seed();
   await show();
-  await refuse('UPDATE', 'steps');
-  const answer = silence('BEGIN');
+  const answer = silence();
   await tickLater('Étape 1');
   await pass(1200);
+  expect(screen.getByText(SLOW)).toBeOnTheScreen();
   await answer();
-  expect(screen.getByText(NOT_TICKED)).toBeOnTheScreen();
-  await pass(SAME_TAP - 1);
+  expect(screen.queryByText(SLOW)).toBeNull();
+  await pass(50);
   await tickNow('Étape 1');
-  expect(log).toHaveBeenCalledTimes(1);
-  await pass(1);
+  expect((await inBase())[1]).toEqual(['Étape 1', true]);
+  await pass(SAME_TAP - 50);
   await tickNow('Étape 1');
-  expect(log).toHaveBeenCalledTimes(2);
+  expect((await inBase())[1]).toEqual(['Étape 1', false]);
+});
+
+test('changement de statut parti, rien d’affiché encore : aucune case n’a bougé, elles répondent', async () => {
+  await seed();
+  await show();
+  const answer = silence();
+  await tap('C’est fait');
+  await tickNow('Étape 1');
+  expect(boxes()[1]).toEqual(['Étape 1', true]);
+  await answer();
+  expect(await status()).toBe('done');
+  expect((await inBase())[1]).toEqual(['Étape 1', true]);
 });
 
 test('une coche refusée pousse « Supprimer » et « J’ajoute », pas « C’est fait »', async () => {
