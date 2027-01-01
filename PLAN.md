@@ -1,5 +1,15 @@
 # Cortex — plan
 
+## Ce qui t'attend
+
+1. Dire si la suite (B3 à B6) peut partir : elle attend un message de toi (`QUESTIONS.md` 21).
+2. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (27).
+3. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
+4. Répondre à 6 avant B3, valider les textes (26, 31), décider du sort des brouillons (32).
+5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
+
+**État au 2027-01-01** : `main` à `91c7aa2` avant la PR de clôture, CI verte, 480 tests de l'app et 24 des scripts (4 sautés sans JDK). Tout le code écrit est fusionné, rien n'est « fait » : aucun essai sur appareil.
+
 ## But
 
 Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de `docs/backlog.md`. La Phase 0 (A1 à A5) est fusionnée : voir sa rétrospective.
@@ -8,9 +18,9 @@ Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de 
 
 Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.md` citées.
 
-1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 21 et 22 à 26)
+1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 21, 22 à 26 et 33)
 2. B2, coupé en deux (entrées 4 et 7) :
-   - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 32) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
+   - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 33) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
 3. B3 : tâches, micro-étapes, chronométrage (entrée 6 avant de commencer, puis 4)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
@@ -23,13 +33,13 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 22 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Pointe de `main` : voir `git log`. 480 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (`QUESTIONS.md` 27). La borne de la nuit est atteinte : B2b et B3 à B6 attendent un message du propriétaire. Prochain numéro libre de `QUESTIONS.md` : 33. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 22 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit est atteinte : B2b et B3 à B6 attendent un message de toi. Prochain numéro libre de `QUESTIONS.md` : 34. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
 **A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel, et le propriétaire n'a pas de téléphone Android (2027-01-01, journal). Une autre voie d'essai est à trouver (`QUESTIONS.md` 20). A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
-**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule, avec B2a ChampTexte (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans sont provisoires, sauf l'Inbox et Aujourd'hui, qui reste vide tant que rien ne crée de tâche (B2b ou B3). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
+**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule, avec B2a ChampTexte (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg`, chargement d'image compris, est compilée dans l'APK (`QUESTIONS.md` 11). Les écrans sont provisoires, sauf l'Inbox et Aujourd'hui, qui reste vide tant que rien ne crée de tâche (B2b ou B3). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
 ### Avant le premier APK distribué
 
@@ -39,10 +49,10 @@ Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « J
 - Fait le 2027-01-01, `expo-system-ui` installé : l'avertissement du prebuild a disparu et le projet Android généré porte le réglage « clair ». Le thème du gabarit reste `DayNight` : c'est ce paquet qui le force en clair au démarrage de l'écran. La barre d'état garde des icônes sombres, même si le téléphone est en mode sombre (prouvé par un test). À voir sur un appareil : le résultat à l'écran, et la couleur de l'écran de lancement, affiché avant ce réglage.
 - Ouvert, faute d'appareil (`QUESTIONS.md` 20) : mesurer le temps de lecture au démarrage sur un téléphone. L'app attend une seconde au plus avant de s'ouvrir sur Aujourd'hui (`LOAD_LIMIT_MS`, `app/src/navigation/position.ts`), et cette seconde couvre aussi l'ouverture de la base et ses migrations.
 
-Au propriétaire (mode d'emploi : `docs/release.md`) :
+À toi, avant le premier APK distribué (le reste de ce qui t'attend est en tête du fichier ; mode d'emploi : `docs/release.md`) :
 
 - Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets, puis pousser un tag d'essai neuf. Le chemin « vraie clé » n'a jamais tourné.
-- Trancher `QUESTIONS.md` 4 et 7. La migration 001 ne se corrige plus ensuite.
+- Trancher `QUESTIONS.md` 4 et 7 (règle de la migration 001 : « Schéma », plus bas).
 
 Sans porteur, tant que `QUESTIONS.md` 20 est ouverte : installer l'APK d'un tag d'essai sur un téléphone Android. C'est le critère « installable » d'A5. L'essai dira aussi si l'app démarre sans la permission `INTERNET`, retirée.
 
@@ -54,18 +64,19 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B1, aucun essai sur appareil. Restes :
   - l'ordre selon l'énergie du créneau, sans données aujourd'hui (`QUESTIONS.md` 23) ;
   - base muette : la file de lectures n'a pas de plafond (11 en file après 10 retours, toutes exécutées, état final correct) ;
-  - la dernière correction (aujourd'hui dans `useToday.ts` et `useReading.ts` : le texte d'une coche refusée s'efface au départ de l'écran) n'a pas eu de vérification indépendante avant la fusion ;
-  - sur iPhone, un passage bref hors de l'app (état « inactive ») compte comme un départ et efface ce texte, et aussi « C'est capturé ✓ » (B2a) : non tranché ;
+  - la dernière correction (dans `useToday.ts` et `useReading.ts` : un refus arrivé pendant l'absence reste affiché au retour) a été fusionnée sans contrôle préalable, puis contrôlée après coup (« Écarts de procédure ») ;
+  - sur iPhone, un passage bref hors de l'app (état « inactive ») compte comme un départ et efface le texte d'une coche refusée, et aussi « C'est capturé ✓ » (B2a) (`QUESTIONS.md` 33) ;
   - une tâche cochée gardée 500 ms s'annonce `checked`, sans `disabled` ;
-  - un processus Jest mort une fois en SIGSEGV pendant la mise au point, jamais reproduit depuis (plus de 40 lancements), cause inconnue.
+  - le 2027-01-01, pendant la mise au point, un processus Jest est mort une fois en SIGSEGV : cause inconnue. Aucune récidive en 35 passages sur la branche, 35 sur `main` et 24 lancements indépendants (description de la PR 19).
 - B2a, aucun essai sur appareil. Restes :
   - au clavier ouvert, l'appui du premier coup et le champ jamais masqué : seuls les réglages sont prouvés ;
   - une capture ne se modifie pas et ne se retire pas (`QUESTIONS.md` 29) ; le texte pas encore enregistré se perd si l'app s'arrête (32) ;
-  - « moins de 3 s » n'est pas mesuré (30).
+  - « moins de 3 s » : à mesurer sur un appareil (`QUESTIONS.md` 20), après avoir choisi le point de départ du compte (30) ;
+  - « fonctionne en mode avion » (critère de B2). Prouvé : les tests échouent si `fetch` ou une connexion TCP de Node est tenté (`app/jest.setup.ts`, revérifié après chaque test de l'Inbox), et le code de l'app n'a aucun appel réseau. Pas prouvé : aucun essai sur un téléphone en mode avion (20).
 - B2a, MINEUR de la seconde passe de vérification (2027-01-01), non corrigés, à reprendre avec B2b ou B3 :
-  - confirmation ambiguë : A envoyé, B tapé, l'appui sur B est ignoré tant que A est en cours, puis « C'est capturé ✓ » s'affiche alors que B est encore dans le champ et que seul A est en base (`app/src/lib/capture.ts:92-96`) ; rien n'est perdu ;
+  - confirmation ambiguë : A envoyé, B tapé, l'appui sur B est ignoré tant que A est en cours, puis « C'est capturé ✓ » s'affiche alors que B est encore dans le champ et que seul A est en base (`app/src/lib/capture.ts:92-96`) ; B reste dans le champ, mais si l'app s'arrête à ce moment, B est perdu (`QUESTIONS.md` 32) ;
   - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/capture.ts:28-41`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:3`) ;
-  - la coupe de fin de ligne a un coût quadratique (`app/src/lib/capture.ts:32`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; non mesuré sur téléphone (`QUESTIONS.md` 20) ;
+  - la coupe de fin de ligne a un coût quadratique (`app/src/lib/capture.ts:32`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; la durée sur un téléphone se mesure avec `QUESTIONS.md` 20 ;
   - trou de test : rien ne tombe si le message de lenteur et le texte montré s'effacent en quittant l'écran ;
   - trou de test : rien ne tombe si la carte s'affiche dès l'appui, sans attendre 1 s ;
   - trou de test : `SLOW_SAVE_MS` se modifie sans échec, les tests importent la constante ;
@@ -76,12 +87,12 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - à savoir : l'ordre des lignes peut changer au retour (`a,b,c` envoyé et `b` retapé donnent `a,c,b`) ;
   - à savoir : le champ n'est pas verrouillé pendant l'enregistrement (choix de l'implémenteur, pour ne pas fermer le clavier : déduit, non essayé sur appareil, `QUESTIONS.md` 20) ;
   - à savoir : le vidage du champ pendant une composition au clavier (correction automatique, saisie asiatique) n'est pas prouvable sous Jest (`QUESTIONS.md` 20) ;
-  - sur une machine chargée, deux dépassements de 5 s vus une fois (`app/App.test.tsx`, `app/src/tokens.test.tsx`).
+  - le 2027-01-01, au premier `npm test` d'une vérification, deux tests ont dépassé 5 s (`app/App.test.tsx`, `app/src/tokens.test.tsx`) pendant que d'autres suites tournaient ; pas revus en quatre relances.
 - B2b : garé (`QUESTIONS.md` 27). Jusque-là, ce qui est capturé reste dans l'Inbox et n'arrive pas sur Aujourd'hui.
 - B3, B6 : remplacer le contenu provisoire du détail d'une tâche et de Réglages. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
-- B6 : contrôle réseau complet. Le test no-network devra tenir compte du code de téléchargement que `react-native-svg` embarque dans l'app (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`) et des SVG fournis en texte (`SvgXml`), qui peuvent citer une image distante. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11).
-- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 169). Laissés tels quels : ils deviendront exacts avec B6.
+- B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
+- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 170). Laissés tels quels : ils deviendront exacts avec B6.
 - D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
 
 ### Limites de la garde de style du lint
@@ -104,42 +115,50 @@ Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, qu
 - `CODE_OF_CONDUCT.md` (ligne 19) : adresse de signalement incomplète (`QUESTIONS.md` 17).
 - Licences de dépendances indirectes hors de la liste d'`AGENTS.md` (3.5) (`QUESTIONS.md` 18).
 
+### Écarts de procédure
+
+- PR 19 (B1) : deux passes de vérification, MINEUR puis MINEUR. La dernière correction a été fusionnée sans vérification indépendante préalable ; la vérification de B2a l'a contrôlée après coup et confirmée juste.
+- `ChampTexte` (B2a) a été ajouté sans l'issue avec maquette que demande `CONTRIBUTING.md`. Raison : séance sans toi, et le ticket exigeait une saisie sur plusieurs lignes qu'aucun composant ne faisait. La liste des composants de base vit dans `CONTRIBUTING.md`, section « Design system » : `ChampTexte` est à y ajouter (`Page` y manque aussi).
+
 ### Résidus hors dépôt
 
-Inventaire du 2027-01-01, rien n'a été supprimé :
+Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien supprimé.
 
-- 21 branches distantes de PR, conservées (21 et 22 comprises) ;
-- tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`) ;
-- 17 caches Actions, environ 4,9 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
-- un APK de debug en artefact par tag d'essai, gardé 90 jours.
+- Sur le Mac, environ 8,6 Go laissés sous `/tmp` par la séance : `/tmp/cx` (2,9 Go), `/tmp/verif17`, `verif19`, `verif19b`, `verif22`, `verif22-rep`, `verif22-socle`, `verif22b` et `/tmp/revue-nuit*` (environ 0,7 Go par dossier de travail). Ils disparaissent au redémarrage du Mac, ou se suppriment à la main.
+- Sur GitHub : 21 branches distantes de PR (22 avec celle de la clôture), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
+- 18 caches Actions, environ 5,0 Go, dont 2 caches Gradle d'environ 1,2 Go chacun laissés par les premiers tags d'essai (le workflow n'en crée plus). Chaque PR peut en ajouter.
+- Un APK de debug en artefact par tag d'essai, gardé 90 jours.
+- Descriptions de PR : les PR 17 à 21 finissent par « Generated with Claude Code », pas la 22 (ligne retirée par un agent, sans demande). Aucun commit n'a d'attribution.
 
 ### Journal
 
 - 2026-12-30 : socle documentaire posé (commit initial, seul commit hors PR).
 - 2026-12-30 : document d'architecture fourni par le propriétaire, posé dans `docs/architecture.md` ; A2 suit son schéma (section 4).
+- 2026-12-30 : dépôt GitHub fourni par le propriétaire (« Voici le repo: https://github.com/tourneur-maxime/cortex ») ; la question 2 est close.
 - 2026-12-30 : A1 (PR 1) et liens du dépôt (PR 2) fusionnés, `main` à `d5e29d0`.
+- 2026-12-30 : la base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. L'essai dépend de `QUESTIONS.md` 20.
+- 2026-12-30 : sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
+- 2026-12-30 : l'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
+- 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
 - 2026-12-31 : PR 1 à 6 fusionnées, `main` à `4914c22` (la PR 6 a rattrapé A2b). Aucun écran ne lit encore les stores.
 - 2026-12-31 : A3a fusionné (PR 8), `main` à `495d0d5`. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 1 et 9).
 - 2026-12-31 : A3b (Jauge) fusionné (PR 9), `main` à `a52c4bd`, 158 tests. Pas encore vu sur un téléphone.
-- 2026-12-31 : A3c (Anneau) fusionné (PR 10), `main` à `d9e7609`, 205 tests. L'anneau est fixe. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 10 et 11).
 - 2026-12-31 : à la question « J'installe `react-native-svg` malgré la dépendance `mdn-data` en CC0-1.0 ? », le propriétaire répond « Oui, installe-le ». CC0-1.0 n'est pas dans la liste d'`AGENTS.md` (3.5). Constaté sur npm : `react-native-svg` 15.16.0 (MIT, version prévue par Expo 58) dépend de `css-tree` 1.1.3 (MIT), qui dépend de `mdn-data` 2.0.14 (CC0-1.0). Installé dans A3c, noté dans `docs/licences-dependances.md`.
-- 2026-12-31 : PR 3 fusionnée (documents d'origine : dossier de lancement et concept). En cas de contradiction, `docs/architecture.md` et `docs/planification.md` font foi.
+- 2026-12-31 : A3c (Anneau) fusionné (PR 10), `main` à `d9e7609`, 205 tests. L'anneau est fixe. Pas encore vu sur un téléphone. Deux questions avec défaut appliqué (`QUESTIONS.md` 10 et 11).
 - 2026-12-31 : PR 11 fusionnée, `main` à `4959876`. Le propriétaire demande d'enchaîner les tickets de la Phase 0 : A4 commence (`QUESTIONS.md` 14 et 15).
 - 2026-12-31 : A4a fusionné (PR 12), `main` à `015d38f`, 243 tests. Pas encore vu sur un téléphone.
 - 2026-12-31 : A4b fusionné (PR 13), `main` à `36d4f4e`, 291 tests. Pas encore vu sur un téléphone.
-- 2026-12-31 : A5 fusionné (PR 15, qui remplace la PR 14), `main` à `398691a`, 291 tests de l'app et 24 tests des scripts. Pas encore installé sur un téléphone.
 - 2026-12-31 : identifiant Android définitif. Mots du propriétaire : « A5 utilisera io.github.tourneurmaxime.cortex comme identifiant définitif ». Posé dans `app/app.json`. En changer après une distribution donnerait une autre app, sans les données de la première.
+- 2026-12-31 : A5 fusionné (PR 15, qui remplace la PR 14), `main` à `398691a`, 291 tests de l'app et 24 tests des scripts. Pas encore installé sur un téléphone.
 - 2026-12-31 : PR 16 fusionnée (clôture de la Phase 0), `main` à `9e01603`.
-- 2027-01-01 : PR 17 fusionnée (restes de la Phase 0), `main` à `60e8741`, 292 tests de l'app.
+- 2027-01-01 : mots du propriétaire : « Je n'ai pas d'android, continue d'avancer ». Il ne peut donc pas installer l'APK. Le critère « installable » d'A5 et l'essai sur appareil réel d'`AGENTS.md` (7) restent non prouvés, et le travail continue sans eux (`QUESTIONS.md` 20).
 - 2027-01-01 : mots du propriétaire : « Retrospective, puis on continue, je vais me coucher donc n'attends plus de reponse mon bon Claudio ».
 - 2027-01-01, interprétation de la session (pas ses mots) : la rétrospective s'écrit, puis la Phase 1 s'ouvre avec B1 et suit l'ordre du backlog. Cela vaut accord pour sortir de la Phase 0 au sens d'`AGENTS.md` (6.5).
-- 2027-01-01 : mots du propriétaire : « Je n'ai pas d'android, continue d'avancer ». Il ne peut donc pas installer l'APK. Le critère « installable » d'A5 et l'essai sur appareil réel d'`AGENTS.md` (7) restent non prouvés, et le travail continue sans eux (`QUESTIONS.md` 20).
+- 2027-01-01 : PR 17 fusionnée (restes de la Phase 0), `main` à `60e8741`, 292 tests de l'app.
+- 2027-01-01 : PR 18 fusionnée (rétrospective de la Phase 0, ouverture de la Phase 1), `main` à `000b766`.
 - 2027-01-01 : B1 fusionné (PR 19), puis la structure de ce fichier (PR 20), `main` à `3c1fb09`, 378 tests. Pas encore vu sur un téléphone.
-- 2027-01-01 : B2a fusionné (PR 21 et 22), 480 tests de l'app ; pointe de `main` : voir `git log`. Pas encore vu sur un téléphone.
-- La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. L'essai dépend de `QUESTIONS.md` 20.
-- Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
-- L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
-- 2026-12-30 : dépôt GitHub fourni par le propriétaire (« Voici le repo: https://github.com/tourneur-maxime/cortex ») ; la question 2 est close.
+- 2027-01-01 : B2a fusionné (PR 21 et 22), 480 tests de l'app ; `main` à `91c7aa2`. Pas encore vu sur un téléphone.
+- 2027-01-01 : PR 23 (clôture de la nuit, `PLAN.md` et `QUESTIONS.md` seuls) : corrections de la revue de complétion des PR 17 à 22, verdict MINEUR, aucun défaut dans le code.
 
 ## Rétrospective de la Phase 0
 
@@ -178,7 +197,7 @@ Un ticket est garé avec une entrée de `QUESTIONS.md`, sans forcer. Le suivant 
 - une nouvelle permission système ;
 - un fichier réservé au mainteneur.
 
-Schéma : ne jamais modifier la migration 001. Si un ticket a besoin d'un changement, écrire une migration 002 additive. Les entrées 4 et 7 restent à trancher avant le premier APK distribué.
+Schéma : un agent ne modifie pas la migration 001 sans ta décision sur les entrées 4 et 7 de `QUESTIONS.md`. Elle devient définitivement intouchable au premier APK distribué. Tout besoin de schéma d'un ticket passe par une migration 002 additive.
 
 Causes liées à la fusion :
 
