@@ -1,3 +1,4 @@
+import { oneLine } from '../../lib/lines';
 import type { Database, SqlValue } from '../database';
 import { StorageError } from '../storage';
 
@@ -47,8 +48,12 @@ const BLANK: TaskFields = {
 /**
  * Valeurs à lier, dans l'ordre des colonnes de BLANK, celui des INSERT et UPDATE ci-dessous.
  * Un champ absent ou `undefined` garde sa valeur. Un champ en trop (id, statut…) est ignoré.
+ * Le titre suit la règle des étapes : une ligne, sans bords vides ; si rien ne s'y voit, l'ancien reste.
  */
-function fieldValues(base: TaskFields, changes: TaskChanges): SqlValue[] {
+function fieldValues(base: TaskFields, given: TaskChanges): SqlValue[] {
+  const { title } = given;
+  const clean = typeof title === 'string' ? oneLine(title) || base.title : title;
+  const changes = { ...given, title: clean };
   const names = Object.keys(BLANK) as (keyof TaskFields)[];
   return names.map((name) => (changes[name] === undefined ? base[name] : changes[name]));
 }

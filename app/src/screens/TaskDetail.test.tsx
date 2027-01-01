@@ -11,7 +11,7 @@ import { insertSteps } from '../db/queries/steps';
 import { insertTask, setTaskStatus, type TaskStatus } from '../db/queries/tasks';
 import { cutAfter, openMigrated } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
-import { stepsDraft } from '../lib/useTaskDetail';
+import { stepsDraft, useNames } from '../lib/useTaskDetail';
 import { detailClosed } from '../lib/useToday';
 import { useWrites } from '../lib/writes';
 import { Navigation } from '../navigation/Navigation';
@@ -34,7 +34,8 @@ const OPEN = 'Tu peux t’arrêter quand tu veux.';
 const DONE = 'Tu l’as faite.';
 const DROPPED = 'Tu l’as laissée de côté.';
 const SLOW = 'L’enregistrement prend son temps.';
-const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé.';
+const NOT_CHANGED =
+  'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé depuis ton appui.';
 const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
 const ASK = 'Supprimer cette tâche et ses 3 étapes ? Ce sera définitif.';
@@ -42,7 +43,7 @@ const REMOVE = 'Supprimer cette tâche';
 const CONFIRM = 'Je la supprime';
 const NO_STEP = 'Pas encore d’étape. La première peut être toute petite.';
 const notTicked = (step: string) =>
-  `« ${step} » : la case n’a pas pu s’enregistrer. Elle n’a pas changé.`;
+  `« ${step} » : l’enregistrement n’a pas pu se faire. La case n’a pas changé.`;
 const NOT_TICKED = notTicked('Étape 1');
 const CHANGE = 'Changer les étapes';
 const FINISH = 'J’ai fini de changer';
@@ -55,6 +56,8 @@ const KEEP_IT = 'Je la garde';
 const ASK_TAKE = 'Retirer cette étape ? Ce sera définitif.';
 const NOT_MOVED = 'L’ordre n’a pas pu s’enregistrer. Tes étapes n’ont pas bougé.';
 const NOT_TAKEN = 'L’étape n’a pas pu partir. Elle est toujours là.';
+const RENAME = 'Renommer';
+const RENAME_TASK = 'Renommer cette tâche';
 const FIELD = 'Ajouter des étapes';
 const ADD = 'J’ajoute ces étapes';
 const ADDED = 'C’est ajouté.';
@@ -106,8 +109,9 @@ afterEach(async () => {
   db.close();
 });
 
-/** Ce que l'arrêt de l'app efface : le texte pas encore ajouté. */
+/** Ce que l'arrêt de l'app efface : le texte pas encore ajouté, les noms en cours de saisie. */
 function forgetDrafts() {
+  useNames.setState({}, true);
   for (const id of ['Ranger', 'Autre'])
     stepsDraft(id).setState(stepsDraft(id).getInitialState(), true);
 }
@@ -210,6 +214,7 @@ test.each(['Reglages', 'Inbox', 'Aujourdhui'] as const)(
       'Je la laisse de côté',
       CHANGE,
       ADD,
+      RENAME_TASK,
       REMOVE,
     ]);
     expect(mockOpen).toHaveBeenCalledTimes(1);
@@ -296,8 +301,8 @@ test.each(CHANGES)(
     expect(announce.mock.calls).toEqual([[before], [SLOW], [text]]);
     expect(buttons()).toEqual(
       to === 'open'
-        ? ['Revenir', 'C’est fait', 'Je la laisse de côté', CHANGE, ADD, REMOVE]
-        : ['Revenir', 'Je la reprends', CHANGE, ADD, REMOVE],
+        ? ['Revenir', 'C’est fait', 'Je la laisse de côté', CHANGE, ADD, RENAME_TASK, REMOVE]
+        : ['Revenir', 'Je la reprends', CHANGE, ADD, RENAME_TASK, REMOVE],
     );
   },
 );
@@ -1611,10 +1616,11 @@ test('le mode : il s’ouvre et se ferme, choisir n’écrit rien et ne déplace
     'Étape 2',
     UP,
     DOWN,
+    RENAME,
     TAKE,
   ]);
   expect(boxes()).toEqual([]);
-  for (const name of [UP, DOWN, TAKE]) {
+  for (const name of [UP, DOWN, RENAME, TAKE]) {
     expect(button(name)).toBeDisabled();
     await tap(name);
   }
@@ -2256,13 +2262,544 @@ test('dernière étape disparue, pas relue : « Descendre » est inactif pour ce
   expect(button(DOWN)).toBeDisabled();
 });
 
+/** Renommer une étape ou la tâche : le même patron, mêmes attentes. */
+const NAMES = {
+  étape: {
+    of: 'l’étape',
+    old: 'Étape 1',
+    open: async () => {
+      await choose('Étape 1');
+      await tap(RENAME);
+    },
+    rename: RENAME,
+    table: 'steps',
+    refused: '« Étape 1 » : le nouveau nom n’a pas pu s’enregistrer. Ton texte est gardé.',
+    under: TAKE,
+    /** Ce que l'écran montre. */
+    seen: () => pills().map(([title]) => title)[1],
+  },
+  tâche: {
+    of: 'la tâche',
+    old: 'Ranger',
+    open: () => tap(RENAME_TASK),
+    rename: RENAME_TASK,
+    table: 'tasks',
+    refused: 'Le nom n’a pas pu s’enregistrer. Ton texte est encore dans le champ.',
+    under: 'Je garde ce nom',
+    seen: () => textOf(screen.getByRole('header')),
+  },
+} as const;
+const KINDS = Object.keys(NAMES) as (keyof typeof NAMES)[];
+const nameField = (of: string) => screen.queryByLabelText(`Nouveau nom de ${of}`);
+const typeName = (of: string, text: string) => fireEvent.changeText(nameField(of)!, text);
+const saveName = (of: string) => `J’enregistre le nouveau nom de ${of}`;
+const keepName = (of: string) => `Je garde ce nom pour ${of}`;
+const nameInBase = async (kind: keyof typeof NAMES) => {
+  const [table, id] = kind === 'étape' ? ['steps', 'e1'] : ['tasks', 'Ranger'];
+  return (await db.getAll<{ title: string }>(`SELECT title FROM ${table} WHERE id = ?`, [id]))[0]
+    ?.title;
+};
+
+describe.each(KINDS)('renommer, %s', (kind) => {
+  const { of, old, open, rename, table, refused, under, seen } = NAMES[kind];
+  const [SAVE, KEEP] = [saveName(of), keepName(of)];
+
+  test('champ prérempli, nom nettoyé, vrai après COMMIT seulement, rien d’autre ne change', async () => {
+    await seed();
+    await show();
+    const before = await everything();
+    await open();
+    expect(nameField(of)).toHaveDisplayValue(old);
+    expect(screen.queryByRole('button', { name: rename })).toBeNull();
+    await typeName(of, '  Trier \n\u200b\n les papiers ');
+    const answer = silence();
+    await tap(SAVE);
+    expect(button(SAVE)).toBeDisabled();
+    await pass(999);
+    expect(seen()).toBe(old);
+    expect(screen.queryByText(SLOW)).toBeNull();
+    await answer();
+    expect(seen()).toBe('Trier les papiers');
+    expect(nameField(of)).toBeNull();
+    expect(button(rename)).toBeEnabled();
+    const after = await everything();
+    const untitled = (rows: unknown[]) =>
+      rows.map((row) => ({ ...(row as object), title: '', updated_at: '' }));
+    expect(await nameInBase(kind)).toBe('Trier les papiers');
+    expect(untitled(after.tasks)).toEqual(untitled(before.tasks));
+    expect(untitled(after.steps)).toEqual(untitled(before.steps));
+    expect(after[kind === 'étape' ? 'tasks' : 'steps']).toEqual(
+      before[kind === 'étape' ? 'tasks' : 'steps'],
+    );
+    expect(log).not.toHaveBeenCalled();
+    // Rouvert : le nouveau nom, pas ce qui avait été tapé.
+    await tap(rename);
+    expect(nameField(of)).toHaveDisplayValue('Trier les papiers');
+  });
+
+  test('« Je garde ce nom », ou rien de visible dans le champ : aucune écriture', async () => {
+    await seed();
+    await show();
+    const before = await everything();
+    await open();
+    mockOpen.mockClear();
+    for (const blank of ['', ' \n\u200b']) {
+      await typeName(of, blank);
+      expect(button(SAVE)).toBeDisabled();
+      await tap(SAVE);
+    }
+    expect(nameField(of)).toHaveDisplayValue(' \n\u200b');
+    await typeName(of, 'Trier');
+    await tap(KEEP);
+    expect(nameField(of)).toBeNull();
+    expect(seen()).toBe(old);
+    await tap(rename);
+    expect(nameField(of)).toHaveDisplayValue(old);
+    expect(mockOpen).not.toHaveBeenCalled();
+    expect(await everything()).toEqual(before);
+  });
+
+  test.each(['refusée', 'qui ne s’ouvre pas'])(
+    'base %s : l’ancien nom reste, le champ garde le texte, le même bouton réessaie',
+    async (how) => {
+      await seed();
+      await show();
+      await open();
+      await typeName(of, ' Trier');
+      const before = await everything();
+      if (how === 'refusée') await refuse('UPDATE', table);
+      else mockOpen.mockRejectedValueOnce(new Error('disque'));
+      await tap(SAVE);
+      expect(after(under)).toBe(refused);
+      expect(nameField(of)).toHaveDisplayValue(' Trier');
+      expect(seen()).toBe(old);
+      expect(await everything()).toEqual(before);
+      expect(announce).toHaveBeenLastCalledWith(refused);
+      await pass(SAME_TAP - 1);
+      await tapNow(SAVE);
+      await tapNow(KEEP);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(nameField(of)).toHaveDisplayValue(' Trier');
+      if (how === 'refusée') await accept();
+      await pass(1);
+      await tapNow(SAVE);
+      expect(await nameInBase(kind)).toBe('Trier');
+      expect(seen()).toBe('Trier');
+      expect(screen.queryByText(refused)).toBeNull();
+    },
+  );
+
+  test.each(['champ vidé', '« Je garde ce nom »'])(
+    'refus, puis %s : « ton texte » ne se dit plus, même en retapant',
+    async (how) => {
+      await seed();
+      await show();
+      await open();
+      await typeName(of, 'Trier');
+      await refuse('UPDATE', table);
+      await tap(SAVE);
+      await typeName(of, 'Trier tout');
+      expect(screen.getByText(refused)).toBeOnTheScreen();
+      if (how === 'champ vidé') await typeName(of, ' ');
+      else await tap(KEEP);
+      expect(screen.queryByText(refused)).toBeNull();
+      if (how === 'champ vidé') await typeName(of, 'Jeter');
+      else await tap(rename);
+      expect(screen.queryByText(refused)).toBeNull();
+      expect(nameField(of)).toHaveDisplayValue(how === 'champ vidé' ? 'Jeter' : old);
+    },
+  );
+
+  test('base muette : dit après 1 s, rien d’autre ne s’écrit, et ce qui se tape reste au champ', async () => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    await type('Essuyer');
+    const answer = silence();
+    await tap(SAVE);
+    await pass(1000);
+    expect(screen.getAllByText(SLOW)).toHaveLength(1);
+    expect(after(under)).toBe(SLOW);
+    mockOpen.mockClear();
+    const others = kind === 'étape' ? [UP, DOWN, TAKE, RENAME_TASK] : [CHANGE];
+    for (const name of [SAVE, KEEP, 'C’est fait', ADD, REMOVE, ...others]) {
+      if (name !== CHANGE) expect(button(name)).toBeDisabled();
+      await tap(name);
+    }
+    expect(mockOpen).not.toHaveBeenCalled();
+    expect(button('Revenir')).toBeEnabled();
+    await typeName(of, 'Trier tout');
+    await answer();
+    expect(await nameInBase(kind)).toBe('Trier');
+    expect(nameField(of)).toHaveDisplayValue('Trier tout');
+    await tap(SAVE);
+    expect(await nameInBase(kind)).toBe('Trier tout');
+    expect(nameField(of)).toBeNull();
+  });
+
+  test.each([
+    ['', 'Trier'],
+    ['Jeter', 'Jeter'],
+  ])('refus tardif, « %s » tapé depuis : le champ montre « %s »', async (typed, expected) => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    await refuse('UPDATE', table);
+    const answer = silence('BEGIN');
+    await tap(SAVE);
+    await typeName(of, typed);
+    await answer();
+    expect(nameField(of)).toHaveDisplayValue(expected);
+    expect(screen.getByText(refused)).toBeOnTheScreen();
+  });
+
+  test('enregistrer et garder dans le même instant : le premier gagne, son refus garde le texte', async () => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    await refuse('UPDATE', table);
+    await tapTogether(SAVE, KEEP);
+    expect(nameField(of)).toHaveDisplayValue('Trier');
+    expect(screen.getByText(refused)).toBeOnTheScreen();
+    await accept();
+    await tapTogether(KEEP, SAVE);
+    expect(await nameInBase(kind)).toBe(old);
+    expect(nameField(of)).toBeNull();
+  });
+
+  test('champ vidé dans l’instant de l’appui : rien n’est écrit', async () => {
+    await seed();
+    await show();
+    await open();
+    await pass(SAME_TAP);
+    mockOpen.mockClear();
+    const press = button(SAVE).props.onClick;
+    await act(async () => {
+      useNames.setState({ [`Ranger/${kind === 'étape' ? 'steps/e1' : 'name'}`]: ' ' });
+      press({ stopPropagation: () => {}, nativeEvent: {} });
+    });
+    expect(mockOpen).not.toHaveBeenCalled();
+    expect(await nameInBase(kind)).toBe(old);
+  });
+
+  test('deux appuis sur « J’enregistre » dans le même instant : une seule écriture', async () => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    mockOpen.mockClear();
+    await tapTogether(SAVE, SAVE);
+    expect(mockOpen).toHaveBeenCalledTimes(1);
+    expect(await nameInBase(kind)).toBe('Trier');
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  test('ce qui arrive sous le doigt attend 500 ms : à l’ouverture, et à la fermeture', async () => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    mockOpen.mockClear();
+    await pass(SAME_TAP - 1);
+    await tapNow(SAVE);
+    await tapNow(KEEP);
+    await tapNow(REMOVE);
+    if (kind === 'étape') await tapNow(TAKE);
+    expect(nameField(of)).toHaveDisplayValue('Trier');
+    expect(mockOpen).not.toHaveBeenCalled();
+    await pass(1);
+    await tapNow(KEEP);
+    await pass(SAME_TAP - 1);
+    await tapNow(rename);
+    await tapNow(REMOVE);
+    if (kind === 'étape') await tapNow(TAKE);
+    expect(nameField(of)).toBeNull();
+    for (const text of [ASK, ASK_TAKE]) expect(screen.queryByText(text)).toBeNull();
+    await pass(1);
+    await tapNow(rename);
+    expect(nameField(of)).toBeOnTheScreen();
+  });
+
+  test('écran quitté pendant l’écriture, une autre tâche ouverte : le bon nom change', async () => {
+    await seed();
+    const view = await show();
+    await open();
+    await typeName(of, 'Trier');
+    const answer = silence();
+    await tap(SAVE);
+    await view.open('Autre');
+    expect(nameField(of)).toBeNull();
+    await answer();
+    expect(screen.getByRole('header')).toHaveTextContent('Autre');
+    expect(await nameInBase(kind)).toBe('Trier');
+    expect(useNames.getState()[`Ranger/${kind === 'étape' ? 'steps/e1' : 'name'}`]).toBeUndefined();
+    expect(await db.getAll("SELECT title FROM tasks WHERE id = 'Autre'")).toEqual([
+      { title: 'Autre' },
+    ]);
+  });
+
+  test.each(Object.keys(trips))(
+    'refus pendant l’absence, retour %s : dit une fois, le texte n’est pas perdu',
+    async (trip) => {
+      await seed();
+      const view = await show();
+      await open();
+      await typeName(of, 'Trier');
+      await refuse('UPDATE', table);
+      const answer = silence('BEGIN');
+      await tap(SAVE);
+      await trips[trip]!.leave();
+      await answer();
+      await trips[trip]!.back(view);
+      expect(screen.getByText(refused)).toBeOnTheScreen();
+      await trips[trip]!.leave();
+      await trips[trip]!.back(view);
+      expect(screen.queryByText(refused)).toBeNull();
+      // « Revenir » ferme le mode : rechoisir l'étape rouvre son champ.
+      if (kind === 'étape' && nameField(of) === null) await choose('Étape 1');
+      expect(nameField(of)).toHaveDisplayValue('Trier');
+      await accept();
+      await tap(SAVE);
+      expect(await nameInBase(kind)).toBe('Trier');
+    },
+  );
+
+  test('statut refusé, puis renommage : « n’a pas bougé » ne se dit plus', async () => {
+    await seed();
+    await show();
+    await db.exec(
+      "CREATE TRIGGER refus BEFORE UPDATE OF status ON tasks WHEN NEW.status <> OLD.status BEGIN SELECT RAISE(ABORT, 'refus'); END",
+    );
+    await tap('C’est fait');
+    expect(screen.getByText(NOT_CHANGED)).toBeOnTheScreen();
+    await open();
+    await typeName(of, 'Trier');
+    await tap(SAVE);
+    expect(seen()).toBe('Trier');
+    expect(screen.queryByText(NOT_CHANGED)).toBeNull();
+    expect(screen.getByText(NOT_CHANGED_BUT)).toBeOnTheScreen();
+  });
+
+  test('renommage, puis statut refusé : rien ne prétend que le nom n’a pas bougé', async () => {
+    await seed();
+    await show();
+    await open();
+    await typeName(of, 'Trier');
+    await tap(SAVE);
+    await refuse('UPDATE');
+    await tap('C’est fait');
+    // Vrai : depuis cet appui, et pas depuis toujours.
+    expect(screen.getByText(NOT_CHANGED)).toBeOnTheScreen();
+    expect(NOT_CHANGED).toMatch(/depuis ton appui/);
+    expect(seen()).toBe('Trier');
+    expect(await nameInBase(kind)).toBe('Trier');
+  });
+});
+
+test.each(['avant', 'après'])(
+  'étape renommée %s une coche refusée : le texte porte son nom et ne parle que de la case',
+  async (when) => {
+    await seed();
+    await show();
+    await db.exec(
+      "CREATE TRIGGER refus BEFORE UPDATE OF status ON steps BEGIN SELECT RAISE(ABORT, 'refus'); END",
+    );
+    const rename = async () => {
+      await NAMES.étape.open();
+      await typeName('l’étape', 'Trier');
+      await tap(saveName('l’étape'));
+      await tap(FINISH);
+    };
+    if (when === 'avant') await rename();
+    await tickLater(when === 'avant' ? 'Trier' : 'Étape 1');
+    if (when === 'après') await rename();
+    expect(screen.getByText(notTicked('Trier'))).toBeOnTheScreen();
+    expect(screen.queryByText(NOT_TICKED)).toBeNull();
+    expect(NOT_TICKED).not.toMatch(/Elle/);
+    expect(await inBase()).toEqual([THREE[0], ['Trier', false], THREE[2]]);
+  },
+);
+
+test('étape renommée : déplacer, renommer et retirer partagent leur verrou et leur refus', async () => {
+  await seed();
+  await show();
+  await NAMES.étape.open();
+  await typeName('l’étape', 'Trier');
+  await refuse('UPDATE', 'steps');
+  await tap(UP);
+  expect(screen.getByText(NOT_MOVED)).toBeOnTheScreen();
+  // Le refus de l'ordre n'est pas celui du nom : vider le champ ne l'efface pas.
+  await typeName('l’étape', '');
+  expect(screen.getByText(NOT_MOVED)).toBeOnTheScreen();
+  await typeName('l’étape', 'Trier');
+  await tap(saveName('l’étape'));
+  expect(screen.queryByText(NOT_MOVED)).toBeNull();
+  expect(screen.getByText(NAMES.étape.refused)).toBeOnTheScreen();
+  await accept();
+  await tap(TAKE);
+  mockOpen.mockClear();
+  await pass(SAME_TAP);
+  await tapTogether(saveName('l’étape'), UP, TAKE_IT);
+  expect(mockOpen).toHaveBeenCalledTimes(1);
+  expect(await order()).toBe('0Trier2');
+  expect(screen.queryByText(NAMES.étape.refused)).toBeNull();
+});
+
+test('un nom par étape : en choisir une autre ou fermer le mode ne perd aucun texte', async () => {
+  await seed();
+  await show();
+  await NAMES.étape.open();
+  await typeName('l’étape', 'Trier');
+  await refuse('UPDATE', 'steps');
+  await tap(saveName('l’étape'));
+  await tapNow('Étape 2');
+  expect(nameField('l’étape')).toBeNull();
+  expect(screen.getByText(NAMES.étape.refused)).toBeOnTheScreen();
+  await tap(RENAME);
+  expect(nameField('l’étape')).toHaveDisplayValue('Étape 2');
+  // Le refus parle d'« Étape 1 », dont le texte est toujours gardé.
+  await typeName('l’étape', '');
+  await tap(keepName('l’étape'));
+  expect(screen.getByText(NAMES.étape.refused)).toBeOnTheScreen();
+  await tap(FINISH);
+  expect(screen.getByText(NAMES.étape.refused)).toBeOnTheScreen();
+  await accept();
+  await choose('Étape 1');
+  expect(nameField('l’étape')).toHaveDisplayValue('Trier');
+  // Son champ vient de pousser « Retirer ».
+  await tapNow(TAKE);
+  expect(screen.queryByText(ASK_TAKE)).toBeNull();
+  await tap(saveName('l’étape'));
+  expect(await order()).toBe('0Trier2');
+});
+
+test('l’étape et la tâche se renomment en même temps : chacune son champ', async () => {
+  await seed();
+  await show();
+  await NAMES.étape.open();
+  await tap(RENAME_TASK);
+  await typeName('l’étape', 'Trier');
+  await typeName('la tâche', 'Bureau');
+  await tap(saveName('la tâche'));
+  expect(nameField('l’étape')).toHaveDisplayValue('Trier');
+  await tap(saveName('l’étape'));
+  expect(screen.getByRole('header')).toHaveTextContent('Bureau');
+  expect(await order()).toBe('0Trier2');
+});
+
+test.each(['relue', 'pas relue'])(
+  'renommer une étape disparue, %s : elle quitte la liste et son champ avec, sans texte',
+  async (then) => {
+    await seed();
+    await show();
+    await NAMES.étape.open();
+    await typeName('l’étape', 'Trier');
+    await db.exec("DELETE FROM steps WHERE id = 'e1'");
+    mockOpen.mockImplementationOnce(async () => db);
+    if (then === 'pas relue') mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await tap(saveName('l’étape'));
+    expect(await order()).toBe('02');
+    expect(nameField('l’étape')).toBeNull();
+    expect(button(RENAME)).toBeDisabled();
+    expect(screen.queryByText(NAMES.étape.refused)).toBeNull();
+  },
+);
+
+test.each(['relue', 'pas relue'])(
+  'renommer une tâche disparue, %s : écran neutre, sans texte de refus',
+  async (then) => {
+    await seed();
+    await show();
+    await NAMES.tâche.open();
+    await typeName('la tâche', 'Trier');
+    await db.getAll('DELETE FROM captures');
+    await db.getAll('DELETE FROM tasks WHERE id = ?', ['Ranger']);
+    mockOpen.mockImplementationOnce(async () => db);
+    if (then === 'pas relue') mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await tap(saveName('la tâche'));
+    expect(screen.getByText(GONE)).toBeOnTheScreen();
+    expect(buttons()).toEqual(['Revenir']);
+    expect(screen.queryByText(NAMES.tâche.refused)).toBeNull();
+    // Les autres écrans l'apprennent par la relecture.
+    expect(useTasks.getState().tasks).toHaveLength(then === 'relue' ? 1 : 2);
+  },
+);
+
+test('étape retirée, tâche supprimée : les noms en cours de saisie partent avec, pas ceux d’une autre', async () => {
+  await seed();
+  useNames.setState({ 'Autre/name': 'Sortir' });
+  await show();
+  await NAMES.étape.open();
+  await typeName('l’étape', 'Trier');
+  await refuse('DELETE', 'steps');
+  await tap(TAKE);
+  await tap(TAKE_IT);
+  expect(nameField('l’étape')).toHaveDisplayValue('Trier');
+  await accept();
+  await tap(TAKE_IT);
+  expect(useNames.getState()['Ranger/steps/e1']).toBeUndefined();
+  await tap(RENAME_TASK);
+  await typeName('la tâche', 'Bureau');
+  await refuse('DELETE');
+  await tap(REMOVE);
+  await tap(CONFIRM);
+  expect(nameField('la tâche')).toHaveDisplayValue('Bureau');
+  await accept();
+  await tap(CONFIRM);
+  expect(useNames.getState()).toEqual({ 'Autre/name': 'Sortir' });
+});
+
+test.each(KINDS)(
+  'nom plus long, %s : tout ce qui est dessous a pu bouger et attend 500 ms',
+  async (kind) => {
+    await seed();
+    await show();
+    const answer = silence();
+    await NAMES[kind].open();
+    await typeName(NAMES[kind].of, 'Trier '.repeat(20));
+    await tap(saveName(NAMES[kind].of));
+    if (kind === 'étape') await tap(FINISH);
+    await pass(SAME_TAP);
+    await answer();
+    await pass(SAME_TAP - 1);
+    await tickNow('Étape 2');
+    expect((await inBase())[2]).toEqual(THREE[2]);
+    // Au-dessus de l'étape renommée, rien n'a bougé.
+    await tickNow('Étape 0');
+    expect((await inBase())[0]).toEqual(['Étape 0', kind === 'étape']);
+    await pass(1);
+    await tickNow('Étape 2');
+    expect((await inBase())[2]).toEqual(['Étape 2', true]);
+  },
+);
+
+test('étape renommée : « Monter », poussé par un nom plus long, attend 500 ms', async () => {
+  await seed();
+  await show();
+  await NAMES.étape.open();
+  await typeName('l’étape', 'Trier '.repeat(20));
+  await tap(saveName('l’étape'));
+  await pass(SAME_TAP - 1);
+  await tapNow(UP);
+  expect(pills()[0]).toEqual(['Étape 0', false]);
+  await pass(1);
+  await tapNow(UP);
+  expect(pills()[1]).toEqual(['Étape 0', false]);
+});
+
 // Ajouter deux étapes : BEGIN, SELECT, deux INSERT, COMMIT. Cocher : BEGIN, UPDATE, COMMIT.
 // Déplacer : BEGIN, SELECT, deux UPDATE, COMMIT. Retirer : BEGIN, DELETE, COMMIT.
+// Renommer l'étape : BEGIN, UPDATE, COMMIT. La tâche : BEGIN, SELECT, UPDATE, COMMIT.
 test.each([
   ...[0, 1, 2, 3, 4, 5].map((limit) => ['ajouter', limit, 5] as const),
   ...[0, 1, 2, 3].map((limit) => ['cocher', limit, 3] as const),
   ...[0, 1, 2, 3, 4, 5].map((limit) => ['déplacer', limit, 5] as const),
   ...[0, 1, 2, 3].map((limit) => ['retirer', limit, 3] as const),
+  ...[0, 1, 2, 3].map((limit) => ['renommer', limit, 3] as const),
+  ...[0, 1, 2, 3, 4].map((limit) => ['renommer la tâche', limit, 4] as const),
 ])(
   'app arrêtée pendant « %s », après %i appels sur %i : tout ou rien',
   async (what, limit, all) => {
@@ -2273,10 +2810,15 @@ test.each([
     const first = await show();
     if (what === 'déplacer' || what === 'retirer') await choose('Étape 1');
     if (what === 'retirer') await tap(TAKE);
+    if (what === 'renommer') await NAMES.étape.open();
+    if (what === 'renommer la tâche') await NAMES.tâche.open();
+    const of = what === 'renommer' ? 'l’étape' : 'la tâche';
+    if (what.startsWith('renommer')) await typeName(of, 'Trier');
     mockOpen.mockImplementation(async () => cutAfter(db, limit).db);
     if (what === 'cocher') await tickLater('Étape 1');
     else if (what === 'déplacer') await tap(UP);
     else if (what === 'retirer') await tap(TAKE_IT);
+    else if (what.startsWith('renommer')) await tap(saveName(of));
     else {
       await type('Trier\nJeter');
       await tap(ADD);
@@ -2295,7 +2837,11 @@ test.each([
       ajouter: [...THREE, ['Trier', false], ['Jeter', false]],
       déplacer: [THREE[1], THREE[0], THREE[2]],
       retirer: [THREE[0], THREE[2]],
+      renommer: [THREE[0], ['Trier', false], THREE[2]],
+      'renommer la tâche': THREE,
     }[what];
+    const title = what === 'renommer la tâche' && limit === all ? 'Trier' : 'Ranger';
+    expect(screen.getByRole('header')).toHaveTextContent(title);
     expect(boxes()).toEqual(limit === all ? done : THREE);
     expect(field()).toHaveDisplayValue('');
     rmSync(folder, { recursive: true });
@@ -2354,6 +2900,15 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   seen(CHOOSE);
   await tap(UP);
   seen(NOT_MOVED);
+  await tap(RENAME);
+  await tap(saveName('l’étape'));
+  seen(NAMES.étape.refused);
+  await tap(keepName('l’étape'));
+  await accept();
+  await refuse('UPDATE');
+  await tap(RENAME_TASK);
+  await tap(saveName('la tâche'));
+  seen(NAMES.tâche.refused);
   await accept();
   await refuse('DELETE', 'steps');
   await tap(TAKE);

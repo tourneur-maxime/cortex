@@ -15,3 +15,6 @@ export const splitLines = (text: string): string[] =>
     .split(/[\r\n\u2028\u2029]/)
     .filter((line) => !isBlank(line))
     .map((line) => line.slice(line.search(VISIBLE)).replace(END, ''));
+
+/** Un titre tient sur une ligne. Vide si rien ne se voit. */
+export const oneLine = (text: string) => splitLines(text).join(' ');

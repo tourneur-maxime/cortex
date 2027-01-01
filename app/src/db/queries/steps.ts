@@ -26,7 +26,7 @@
  * est une liste vide. Renommer : plusieurs lignes en font une ; si rien ne se voit, rien n'est écrit et la
  * réponse est l'étape telle qu'elle est, avec son ancien titre.
  */
-import { splitLines } from '../../lib/lines';
+import { oneLine, splitLines } from '../../lib/lines';
 import type { Database, SqlValue } from '../database';
 import { StorageError } from '../storage';
 import { getTask } from './tasks';
@@ -92,7 +92,7 @@ export async function insertSteps(
 
 /** Un titre où rien ne se voit n'écrit rien : rend l'étape telle qu'elle est. */
 export async function renameStep(db: Database, id: string, title: string): Promise<Step> {
-  const line = splitLines(title).join(' ');
+  const line = oneLine(title);
   if (line === '') return getOne(db, 'SELECT * FROM steps WHERE id = ?', [id]);
   return getOne(db, 'UPDATE steps SET title = ? WHERE id = ? RETURNING *', [line, id]);
 }
