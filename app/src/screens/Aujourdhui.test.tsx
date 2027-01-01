@@ -1,11 +1,14 @@
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { AccessibilityInfo, AppState, type AppStateStatus, StyleSheet } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { Database } from '../db/database';
 import { insertTask, type NewTask, setTaskStatus, type TaskStatus } from '../db/queries/tasks';
-import { openMigrated, slow } from '../db/testing/appDatabase';
+import { cutAfter, openMigrated, slow } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { SAME_TAP_MS, SLOW_READ_MS } from '../lib/useToday';
 import { Navigation } from '../navigation/Navigation';
@@ -327,6 +330,35 @@ test('écriture refusée : la case se décoche, un texte le dit, la toucher rée
   expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
   expect(screen.queryByText(NOT_SAVED)).toBeNull();
 });
+
+// Une coche fait quatre appels : BEGIN, SELECT, UPDATE, COMMIT.
+test.each([
+  [0, 'avant BEGIN', 'open'],
+  [2, 'avant UPDATE', 'open'],
+  [3, 'avant COMMIT', 'open'],
+  [4, 'après COMMIT', 'done'],
+])(
+  'app fermée après %i appels, %s : au lancement suivant, la tâche est « %s »',
+  async (limit, _when, expected) => {
+    const folder = mkdtempSync(join(tmpdir(), 'cortex-'));
+    db.close();
+    db = await openMigrated(join(folder, 'cortex.db'));
+    await addMany(3);
+    const first = await show();
+    mockOpen.mockImplementation(async () => cutAfter(db, limit).db);
+    await tick('Tâche 2');
+    await first.unmount();
+    db.close();
+
+    db = await openMigrated(join(folder, 'cortex.db'));
+    mockOpen.mockImplementation(async () => db);
+    useTasks.setState(useTasks.getInitialState(), true);
+    await show();
+    expect(await status('Tâche 2')).toBe(expected);
+    expect(visible()).toEqual(expected === 'open' ? named(1, 3) : ['Tâche 1', 'Tâche 3']);
+    rmSync(folder, { recursive: true });
+  },
+);
 
 test('lecture refusée : texte neutre, et Réessayer affiche la liste', async () => {
   await addMany(2);
