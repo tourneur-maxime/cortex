@@ -266,6 +266,14 @@ test('app tuée juste avant COMMIT : rien n’est appliqué, la relance aboutit'
   expect(await state(db)).toEqual(STATES[2]);
 });
 
+// Une base déjà créée ne rejoue pas la 001 : la changer ici la ferait diverger. Seule exception, avant le
+// premier APK distribué et sur décision du propriétaire : QUESTIONS.md 4 et 7.
+test('la migration 001 est celle publiée, à l’octet près', () => {
+  const bytes = readFileSync(join(__dirname, 'migrations', '001_initial_schema.ts'));
+  const checksum = bytes.reduce((sum, byte) => (sum * 31 + byte) % 1_000_003, 0);
+  expect([bytes.length, checksum]).toEqual([2206, 276928]);
+});
+
 test('aucune migration ne gère elle-même sa transaction ni sa version', () => {
   for (const sql of migrations) {
     expect(sql).not.toMatch(/\b(BEGIN|COMMIT|ROLLBACK|SAVEPOINT|PRAGMA)\b/i);

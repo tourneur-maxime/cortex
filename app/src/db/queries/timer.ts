@@ -18,7 +18,7 @@
  * - Lancer une tâche faite ou laissée de côté entre-temps : `refused`, l'autre chrono n'est pas touché.
  * - Arrêter deux fois, ou une tâche dont le chrono est passé à une autre : `missing`, l'autre continue.
  * - Tâche faite ou laissée de côté : son chrono s'arrête et compte, dans la même transaction que le statut.
- * - « Ne pas le compter » touché deux fois, ou après un autre temps compté : sans effet, rien d'autre ne part.
+ * - « Ne pas le compter » deux fois, ou après un autre temps compté : sans effet. App arrêtée avant : il compte.
  * - Horloge reculée sous l'heure de départ : rien n'est compté, `clockBack` le dit. Reculée sans passer sous
  *   le départ, ou avancée, même de plusieurs jours : indétectable, compté tel quel (37).
  * - Fuseau ou heure d'été : sans effet, les deux heures sont en UTC.
