@@ -94,7 +94,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - Unité mesurée : la tâche, pas l'étape (B3e).
 - Lancer un chrono pendant qu'un autre tourne arrête l'autre.
 - Horloge du téléphone reculée : rien n'est compté, et le texte le dit. Horloge avancée : indétectable par l'app, d'où le bouton « Ne pas le compter » (`QUESTIONS.md` 37).
-- « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Sans effet si cette durée a changé depuis, et perdu si l'app s'arrête : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
+- « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Plus possible si l'app s'est arrêtée entre-temps, si un autre arrêt a eu lieu ou si cette durée a changé : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
 - L'heure retenue est celle de l'appui, pas celle où la base répond. `actual_min` garde le temps exact, seul l'affichage arrondit (42). Durée prévue : de 1 minute à un jour (43).
 
 ### Retour arrière d'une coche (`QUESTIONS.md` 25)
@@ -184,6 +184,13 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - toucher une case pendant que la base se tait ne fait rien, et `Case` ne l'annonce pas `disabled` : à juger sur un appareil (20) ;
   - toucher « J'ajoute ces étapes » au repos peut fermer le clavier, l'Inbox l'évite : à juger sur un appareil (20) ;
   - dans l'Inbox, « C'est capturé ✓ » et « La suite est encore dans le champ. » font deux annonces de suite : à écouter sur un appareil (20).
+- B3e, pour la PR de l'écran :
+  - après « Je la remets » ou « Je la reprends », le chrono ne repart pas et le temps compté reste : l'écran doit montrer que le chrono est arrêté (`QUESTIONS.md` 37) ;
+  - proposer « Ne pas le compter » aussi après un arrêt implicite : une coche, ou le lancement d'une autre tâche ;
+  - `lastStop` ne garde que le dernier arrêt, en mémoire : ensuite, aucun écran ne permet de corriger la durée comptée (37) ;
+  - un arrêt refusé puis réessayé plus tard compte le temps jusqu'au nouvel essai ;
+  - `refused` pour une tâche non ouverte ou une durée prévue hors bornes ne doit pas s'afficher comme « réessaie » ;
+  - un arrêt fait avant `load` ne remplit pas `lastStop` : la valeur rendue par l'action le contient.
 - B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.

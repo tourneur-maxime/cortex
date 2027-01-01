@@ -501,7 +501,10 @@ Cas concret : tu lances le chrono sur « Ranger le bureau », tu fermes l'app, t
 - Plafonner (par exemple à quelques heures) : un oubli ne gonfle pas la durée au-delà du plafond, mais une vraie longue séance est coupée.
 - Te demander à l'arrêt combien compter : la durée est la tienne, au prix d'une question de plus.
 
-À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire. « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi. « Ne pas le compter » ne vaut que pour le dernier arrêt, tant que l'app n'a pas été fermée : ensuite, le temps reste compté.
+À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire. « C'est fait », « Je la laisse de côté » et lancer le chrono d'une autre tâche l'arrêtent et l'ajoutent aussi.
+
+- « Je la remets » et « Je la reprends » ne relancent pas le chrono : le temps déjà compté reste, la suite n'est pas mesurée tant que tu ne le relances pas.
+- « Ne pas le compter » n'est plus possible dans trois cas : l'app s'est arrêtée entre l'arrêt du chrono et ton appui (Android peut la fermer seul, en arrière-plan) ; un autre arrêt a eu lieu depuis ; la durée de la tâche a changé depuis. Le temps reste alors compté, et aucun écran ne permet de le corriger.
 
 Défaut : tout garder, avec « Ne pas le compter ».
 
