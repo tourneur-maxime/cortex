@@ -11,7 +11,7 @@ import { Page } from '../components/Page';
 import { Pilule } from '../components/Pilule';
 import { hasMore } from '../lib/draft';
 import { isBlank } from '../lib/lines';
-import { type stepsDraft, useTaskDetail } from '../lib/useTaskDetail';
+import { type stepsDraft, useNames, useTaskDetail } from '../lib/useTaskDetail';
 import { detailClosed } from '../lib/useToday';
 import type { Mark } from '../lib/writes';
 import type { StackProps } from '../navigation/routes';
@@ -26,23 +26,33 @@ const TEXT = {
   dropped: 'Tu l’as laissée de côté.',
 };
 const SLOW = 'L’enregistrement prend son temps.';
-const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé.';
+const NOT_CHANGED =
+  'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé depuis ton appui.';
 const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
 const NO_STEP = 'Pas encore d’étape. La première peut être toute petite.';
-// « Elle » est la case : reste vrai si l'étape est ensuite déplacée.
+// Parle de la case : reste vrai si l'étape est déplacée ou renommée, avant ou après.
 const notTicked = (step: string) =>
-  `« ${step} » : la case n’a pas pu s’enregistrer. Elle n’a pas changé.`;
+  `« ${step} » : l’enregistrement n’a pas pu se faire. La case n’a pas changé.`;
 const CHOOSE = 'Touche une étape pour la changer.';
 const TAKE = 'Retirer cette étape ? Ce sera définitif.';
 const NOT_MOVED = 'L’ordre n’a pas pu s’enregistrer. Tes étapes n’ont pas bougé.';
 const NOT_TAKEN = 'L’étape n’a pas pu partir. Elle est toujours là.';
+const NOT_NAMED = 'Le nom n’a pas pu s’enregistrer. Ton texte est encore dans le champ.';
+// Le champ n'est à l'écran que si l'étape est choisie.
+const stepNotNamed = (step: string) =>
+  `« ${step} » : le nouveau nom n’a pas pu s’enregistrer. Ton texte est gardé.`;
+const SAVE_NAME = 'J’enregistre le nouveau nom';
+const KEEP_NAME = 'Je garde ce nom';
 const ADDED = {
   saved: 'C’est ajouté.',
   more: 'C’est ajouté. La suite est encore dans le champ.',
   slow: 'L’enregistrement prend son temps. Voici ton texte en attendant.',
   refused: 'Tes étapes n’ont pas pu s’enregistrer. Le texte est revenu dans le champ.',
 };
+
+const notDone = ({ what, title }: { what: string | undefined; title: string }) =>
+  what === 'order' ? NOT_MOVED : what === 'taking' ? NOT_TAKEN : stepNotNamed(title);
 
 const question = (steps: number) => {
   const and = steps === 0 ? '' : steps === 1 ? ' et son étape' : ` et ses ${steps} étapes`;
@@ -151,11 +161,19 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
           {detail.changing && <Outils detail={detail} />}
           {/* Sous la liste et ses boutons : plus haut, ces textes les pousseraient sous le doigt. */}
           {detail.slow && <Avis text={SLOW} />}
-          {detail.unchanged && <Avis text={detail.unchanged === 'order' ? NOT_MOVED : NOT_TAKEN} />}
+          {detail.unchanged && <Avis text={notDone(detail.unchanged)} />}
           {detail.unticked.map(({ id, title }) => (
             <Avis key={id} text={notTicked(title)} />
           ))}
           <Ajout draft={detail.draft} busy={busy} onAdd={() => void detail.addSteps()} />
+          <Nom
+            detail={detail}
+            field={detail.taskName}
+            of="la tâche"
+            button="Renommer cette tâche"
+            disabled={busy}
+          />
+          <Suite mark={detail.naming} refused={NOT_NAMED} />
           {detail.confirming ? (
             <>
               {/* La phrase prend la place du bouton touché, les deux réponses viennent dessous. */}
@@ -183,7 +201,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   );
 }
 
-/** Toujours là dans le mode, inactifs sans étape choisie : choisir ne déplace rien. */
+/** Toujours là dans le mode, inactifs sans étape choisie : choisir ne déplace rien, sauf un champ de nom resté ouvert. */
 function Outils({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
   const { busy, chosen, move, ask } = detail;
   return (
@@ -193,6 +211,13 @@ function Outils({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
         label="Descendre"
         disabled={busy || detail.last}
         onPress={() => void move('down')}
+      />
+      <Nom
+        detail={detail}
+        field={detail.stepName}
+        of="l’étape"
+        button="Renommer"
+        disabled={busy || chosen === undefined}
       />
       {detail.asking ? (
         <>
@@ -229,6 +254,43 @@ function Contenu({ children }: { children: ReactNode }) {
     >
       {children}
     </View>
+  );
+}
+
+type NomProps = {
+  detail: ReturnType<typeof useTaskDetail>;
+  /** Sa clé dans `useNames`. */
+  field: string;
+  of: string;
+  button: string;
+  disabled: boolean;
+};
+/** « Renommer », ou le champ à sa place. À part : taper une lettre ne redessine pas la tâche. */
+function Nom({ detail, field, of, button, disabled }: NomProps) {
+  const text = useNames((names) => names[field]);
+  if (text === undefined)
+    return <BoutonDoux label={button} disabled={disabled} onPress={() => detail.openName(field)} />;
+  return (
+    <>
+      <ChampTexte
+        label={`Nouveau nom de ${of}`}
+        value={text}
+        onChange={(next) => detail.typeName(field, next)}
+      />
+      <BoutonDoux
+        label={SAVE_NAME}
+        accessibilityLabel={`${SAVE_NAME} de ${of}`}
+        disabled={disabled || isBlank(text)}
+        onPress={() => void detail.saveName(field)}
+      />
+      <BoutonDoux
+        variant="secondary"
+        label={KEEP_NAME}
+        accessibilityLabel={`${KEEP_NAME} pour ${of}`}
+        disabled={disabled}
+        onPress={() => detail.keepName(field)}
+      />
+    </>
   );
 }
 

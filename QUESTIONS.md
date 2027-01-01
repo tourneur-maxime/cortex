@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 32, 37, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 41, 32, 37, puis 4 et 7 avant le premier APK.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -427,7 +427,7 @@ Défaut : ces textes.
 
 Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
 
-Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche.
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche. Le nouveau nom que tu tapes, pour une étape ou pour la tâche, se perd aussi ; lui reste dans le champ pendant l'enregistrement.
 
 - Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
 - Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.
@@ -451,7 +451,7 @@ Défaut : laissé tel quel, à juger sur un appareil (question 20).
 
 Où arrive une tâche que tu crées toi-même ?
 
-Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
+Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 39), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
 
 - Dans « maintenant » : elle entre dans Aujourd'hui, après les autres. Si trois tâches y sont déjà, elle est derrière « + N choses cachées ».
 - Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.
@@ -483,7 +483,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
-- les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » (les déplacer, les retirer : question 38) ;
+- les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » (les déplacer, les renommer, les retirer : question 38) ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
@@ -516,13 +516,15 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - la lecture est refusée : « Ta tâche n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
 - une fois le statut changé : « Tu l'as faite. » ou « Tu l'as laissée de côté. » ;
 - une écriture dure plus d'une seconde : « L'enregistrement prend son temps. » ;
-- le statut n'est pas enregistré : « Ce changement n'a pas pu s'enregistrer. Ta tâche n'a pas bougé. » Si la tâche a changé autrement depuis ton appui : « Un changement n'a pas pu s'enregistrer. Voici ta tâche telle qu'elle est. » ;
+- le statut n'est pas enregistré : « Ce changement n'a pas pu s'enregistrer. Ta tâche n'a pas bougé depuis ton appui. » Si la tâche a changé autrement depuis ton appui : « Un changement n'a pas pu s'enregistrer. Voici ta tâche telle qu'elle est. » ;
 - le bouton qui ouvre la confirmation : « Supprimer cette tâche ». Sans étape : « Supprimer cette tâche ? Ce sera définitif. » Avec une seule : « Supprimer cette tâche et son étape ? Ce sera définitif. » ;
 - la suppression est refusée : « La suppression n'a pas pu se faire. Ta tâche est toujours là. » ;
 - des étapes ajoutées : « C'est ajouté. », ou « C'est ajouté. La suite est encore dans le champ. » Si c'est long : « L'enregistrement prend son temps. Voici ton texte en attendant. » Si c'est refusé : « Tes étapes n'ont pas pu s'enregistrer. Le texte est revenu dans le champ. » ;
-- une étape cochée, mais refusée : « « Trier les papiers » : la case n'a pas pu s'enregistrer. Elle n'a pas changé. » (« elle » est la case : le texte reste vrai si tu déplaces l'étape ensuite) ;
+- une étape cochée, mais refusée : « « Trier les papiers » : l'enregistrement n'a pas pu se faire. La case n'a pas changé. » (il ne parle que de la case : il reste vrai si tu déplaces ou renommes l'étape) ;
 - pour changer l'ordre ou retirer une étape : « Changer les étapes », « Touche une étape pour la changer. », « Monter », « Descendre », « Retirer », puis « J'ai fini de changer ». Avant un retrait : « Retirer cette étape ? Ce sera définitif. », « Je la garde », « Je la retire » ;
-- l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. »
+- l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. » ;
+- pour changer un nom : « Renommer » pour l'étape choisie, « Renommer cette tâche » en bas. Puis « Nouveau nom de l'étape » ou « Nouveau nom de la tâche » au-dessus du champ, « J'enregistre le nouveau nom », « Je garde ce nom » (question 41) ;
+- le nom de la tâche n'est pas enregistré : « Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. » Celui d'une étape : « « Trier les papiers » : le nouveau nom n'a pas pu s'enregistrer. Ton texte est gardé. » Son champ peut être fermé à ce moment : il revient avec ton texte quand tu rechoisis l'étape.
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
@@ -554,3 +556,16 @@ Cas concret : ta tâche a trente étapes. Tu choisis « Trier les papiers » en 
 Je propose de la nommer : un retrait ne se rattrape pas.
 
 Défaut : garder ce texte.
+
+## 41
+
+Quand tu renonces à un nouveau nom, que doit dire le bouton ?
+
+Cas concret : ton étape s'appelle « Trier ». Tu touches « Renommer », tu tapes « Trier les papiers », puis tu changes d'avis. Sous le champ : « J'enregistre le nouveau nom » et « Je garde ce nom ». Fait du code : « Je garde ce nom » ferme le champ, l'étape s'appelle toujours « Trier », et ce que tu as tapé est effacé. « Ce nom » peut pourtant se lire comme celui que tu viens de taper, affiché juste au-dessus.
+
+- « Je garde ce nom » : il ressemble à « Je la garde », déjà sur cet écran. Compris à l'envers, il te fait retaper le nom.
+- « Je garde l'ancien nom » : il ne se lit que d'une façon, et il est un peu plus long.
+
+Je propose « Je garde l'ancien nom ».
+
+Défaut : « Je garde ce nom ».

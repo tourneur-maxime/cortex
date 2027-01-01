@@ -1,6 +1,14 @@
 import { openMigrated } from '../testing/appDatabase';
 import type { NodeDatabase } from '../testing/nodeDatabase';
-import { BUCKETS, getTask, insertTask, listTasks, setTaskStatus, TASK_STATUSES } from './tasks';
+import {
+  BUCKETS,
+  getTask,
+  insertTask,
+  listTasks,
+  setTaskStatus,
+  TASK_STATUSES,
+  updateTask,
+} from './tasks';
 
 const NOW = '2027-01-04T08:00:00.000Z';
 
@@ -76,4 +84,22 @@ test('le texte est lié, jamais interprété comme du SQL', async () => {
   const title = `l'eau"; DROP TABLE tasks; -- ?`;
   await insertTask(db, { title }, 't1', NOW);
   expect(await listTasks(db)).toMatchObject([{ title }]);
+});
+
+test('un titre tient sur une ligne, sans bords vides, à la création comme au changement', async () => {
+  const made = await insertTask(db, { title: '\u200b Ranger \n\n le  bureau\t' }, 't1', NOW);
+  expect(made.title).toBe('Ranger le  bureau');
+  expect((await updateTask(db, 't1', { title: ' Trier\u2028tout ' }, NOW)).title).toBe(
+    'Trier tout',
+  );
+  // Rien de visible : l'ancien titre reste, les autres champs changent.
+  for (const title of ['', ' \n\u200b', undefined]) {
+    const notes = `avec ${JSON.stringify(title)}`;
+    expect(await updateTask(db, 't1', { title, notes }, NOW)).toMatchObject({
+      title: 'Trier tout',
+      notes,
+    });
+  }
+  // À la création, aucun ancien titre à garder.
+  expect((await insertTask(db, { title: ' \u200b' }, 't2', NOW)).title).toBe('');
 });
