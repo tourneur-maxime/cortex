@@ -521,6 +521,13 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   await tick('Tâche 2');
   await screen.findByText(NOT_SAVED);
   expectTone();
-  await act(async () => useTasks.setState({ tasks: [] }));
+
+  const { tasks } = useTasks.getState();
+  await act(async () => useTasks.setState({ tasks: tasks.slice(0, 4) }));
+  expect(screen.getByText('Replier')).toBeOnTheScreen();
+  expectTone();
+  const done = { status: 'done', done_at: new Date().toISOString() } as const;
+  await act(async () => useTasks.setState({ tasks: [{ ...tasks[0]!, ...done }] }));
+  expect(screen.getByText(ALL_DONE)).toBeOnTheScreen();
   expectTone();
 });
