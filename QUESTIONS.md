@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, puis 26, 31, 32, puis 4 et 7 avant le premier APK. Pour lancer B3 à B6 : 21.
+Ordre conseillé : 27, 20, 6, puis 26, 31, 32, puis 4 et 7 avant le premier APK.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -285,19 +285,6 @@ Les options, qui peuvent se cumuler :
   - Conditions : Android 7 ou plus récent. L'APK d'essai suffit pour un téléphone prêté que tu as en main. Pour un testeur, il faut un APK signé avec la vraie clé, donc que tu l'aies créée (`docs/release.md`) et que les questions 4 et 7 soient tranchées. Le planning place le panel plus tard.
 
 Défaut : le travail continue sans essai sur appareil. Chaque ticket reste « fusionné, pas fait ». L'émulateur est proposé comme prochain ticket, pas commencé. Si tu as un iPhone, dis-le : si Expo Go s'installe bien depuis l'App Store, tu peux voir l'app sans rien construire.
-
-## 21
-
-La Phase 1 peut-elle démarrer alors qu'aucun ticket de la Phase 0 n'est « fait » ?
-
-Cas concret : l'écran Aujourd'hui (B1) est construit sur une app que personne n'a vue démarrer sur un téléphone. Faits établis : `AGENTS.md` (7) demande un essai sur appareil réel pour dire « fait », et `docs/planification.md` (ligne 54) dit qu'une semaine n'est pas close sans démo sur téléphone réel.
-
-- Continuer à empiler les écrans : l'app avance chaque jour. Risque : un défaut de démarrage découvert tard, et plusieurs tickets à reprendre.
-- Arrêter les écrans jusqu'à un premier essai (voies possibles : question 20) : le socle est prouvé avant de construire dessus. Rien de nouveau n'apparaît dans l'app d'ici là.
-
-Défaut : continuer, sur la foi de ta consigne « continue d'avancer » (2027-01-01).
-
-État au 2027-01-01 : largement couverte par cette consigne ; confirme-le pour la fermer. La session s'est arrêtée à B2a pour la nuit (sa propre borne) : B3 à B6 partent sur un message de toi.
 
 ## 22
 
