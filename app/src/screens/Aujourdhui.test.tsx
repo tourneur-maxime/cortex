@@ -1055,15 +1055,55 @@ test.each([
   await pause();
   expect(await status('Tâche 3')).toBe('done');
   expect(await status('Tâche 2')).toBe(then === 'refusée' ? 'done' : 'open');
-  if (then === 'acceptée') expect(line()).toEqual(after);
-  else {
-    // La plus récente d'abord ; le refus est dessous, avec son texte.
-    expect(line()).toEqual(['Tâche 3', UNDO]);
-    await db.exec('DROP TRIGGER refus');
-    await pause();
+  expect(line()).toEqual(after);
+  if (then === 'acceptée') return;
+  // Le refus reste lisible ; l'essai réussi laisse la place à la coche qui attendait.
+  await pass(60_000);
+  expect(line()).toEqual(after);
+  await db.exec('DROP TRIGGER refus');
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  expect(line()).toEqual(['Tâche 3', UNDO]);
+});
+
+test.each(['à l’écran', 'pendant l’absence'])(
+  'remise refusée %s, puis une autre coche : le refus reste devant jusqu’au départ',
+  async (where) => {
+    await addMany(4);
+    await show();
+    await tickAndWait('Tâche 2');
+    await refuseUndo();
+    const answer = where === 'à l’écran' ? async () => {} : silence();
     await tap(UNDO);
-    expect(line()).toEqual(after);
-  }
+    if (where !== 'à l’écran') await tap('Inbox');
+    await answer();
+    if (where !== 'à l’écran') await tap('Aujourd’hui');
+    expect(line()).toEqual(['Tâche 2', UNDO, NOT_BACK]);
+    await tickAndWait('Tâche 3');
+    expect([await status('Tâche 2'), await status('Tâche 3')]).toEqual(['done', 'done']);
+    expect(line()).toEqual(['Tâche 2', UNDO, NOT_BACK]);
+    await tap('Inbox');
+    await tap('Aujourd’hui');
+    expect(line()).toEqual([]);
+  },
+);
+
+test('plus rien dans la liste : la ligne d’une coche s’affiche encore, et remet la tâche', async () => {
+  await addMany(2);
+  await show();
+  const answer = silence();
+  await tick('Tâche 2');
+  await tap(MAIN);
+  await answer();
+  await pause();
+  await tap('C’est fait');
+  await tap('Revenir');
+  expect(screen.getByText(ALL_DONE)).toBeOnTheScreen();
+  expect(line()).toEqual(['Tâche 2', UNDO]);
+  await pause();
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  expect(screen.queryByText(ALL_DONE)).toBeNull();
 });
 
 test.each(['relue', 'pas relue'])(

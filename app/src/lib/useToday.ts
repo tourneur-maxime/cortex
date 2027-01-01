@@ -19,7 +19,9 @@
  *   refusé. Elle s'en va quand la personne quitte l'écran ou l'app. L'écriture suit `writes.ts` : le bouton
  *   attend sa réponse, lenteur et refus se disent sous lui, il réessaie. Propres à cette écriture :
  *   - Écran quitté pendant l'écriture : elle va au bout. Refusée, sa ligne attend le retour, avec son texte.
- *   - Autre tâche cochée pendant l'écriture : sa ligne attend la réponse, puis un refus passe devant elle.
+ *     Une coche enregistrée pendant l'absence a aussi sa ligne au retour, le jour même.
+ *   - Autre tâche cochée pendant l'écriture, ou après un refus : sa ligne attend derrière. Un refus reste
+ *     devant jusqu'à un essai réussi ou au départ : masqué, il s'effacerait au départ sans avoir été lu.
  *   - Tâche disparue : sa ligne s'en va, sans texte, et la liste est relue. Relecture refusée : journalisée.
  *   - App arrêtée : la transaction laisse la tâche faite ou la rend ouverte. La ligne, elle, est perdue.
  *   - Double appui : la ligne d'une autre tâche, ou la même déplacée, arrive sous le doigt. Elle ignore les
@@ -109,7 +111,7 @@ export function useToday() {
     if (task?.status !== 'done' || ticked(id) || mark === 'missing') return [];
     return mark || isDoneOn(task, now) ? [{ task, mark }] : [];
   });
-  const undo = undoable.find(({ mark }) => isWriting(mark)) ?? undoable.at(-1);
+  const undo = undoable.find(({ mark }) => mark) ?? undoable.at(-1);
 
   const layout = [undo?.task.id, ...[...plan.next, ...plan.revealed].map(({ id }) => id)].join();
   useEffect(() => {
@@ -120,7 +122,6 @@ export function useToday() {
     if (tooSoon(movedAt.current)) return;
     const outcome = await write(SCOPE + id, () => setStatus(id, 'open'));
     if (outcome === 'saved') restoredAt.current = Date.now();
-    if (outcome === 'refused') putLast(id);
     if (outcome !== 'missing') return;
     await load().then(
       () => found(SCOPE),

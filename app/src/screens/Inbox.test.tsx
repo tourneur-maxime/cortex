@@ -508,10 +508,7 @@ function cards() {
   return found;
 }
 /** « À faire maintenant » sous ce texte. */
-const planButton = (raw: string) => {
-  const waiting = cards().filter((card) => card.includes(PLAN));
-  return screen.getAllByRole('button', { name: PLAN })[waiting.findIndex(([one]) => one === raw)]!;
-};
+const planButton = (raw: string) => screen.getByRole('button', { name: `${PLAN} : ${raw}` });
 const plan = async (raw: string) => {
   await pass(SAME_TAP);
   await fireEvent.press(planButton(raw));
@@ -727,6 +724,31 @@ test.each(['relue', 'pas relue'])(
     expect((await bothInBase()).tasks).toEqual(['c']);
   },
 );
+
+test('capture partie, entre la relecture et sa réponse : « C’est prévu » ne se dit pas un instant', async () => {
+  await showThree();
+  await db.exec("DELETE FROM captures WHERE raw = 'b'");
+  const { load } = useCaptures.getState();
+  const held = Promise.withResolvers<void>();
+  await act(async () =>
+    useCaptures.setState({
+      load: async () => {
+        await load();
+        await held.promise;
+      },
+    }),
+  );
+  await plan('b');
+  // Le store ne l'a plus, la marque dit encore pourquoi.
+  expect(useCaptures.getState().captures).toHaveLength(2);
+  expect(cards()).toEqual([['c', PLAN], ['b'], ['a', PLAN]]);
+  await act(async () => held.resolve());
+  expect(cards()).toEqual([
+    ['c', PLAN],
+    ['a', PLAN],
+  ]);
+  expect(announce).not.toHaveBeenCalled();
+});
 
 test('une capture ajoutée en haut pousse les cartes : les appuis attendent 500 ms', async () => {
   await showThree();

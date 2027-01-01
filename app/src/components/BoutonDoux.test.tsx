@@ -14,6 +14,14 @@ test('un toucher appelle onPress, la hauteur suffit au doigt', async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+test('un nom propre pour le lecteur d’écran, le texte affiché ne change pas', async () => {
+  await render(
+    <BoutonDoux label="Reprendre" accessibilityLabel="Reprendre : a" onPress={() => {}} />,
+  );
+  const button = screen.getByRole('button', { name: 'Reprendre : a' });
+  expect(button).toHaveTextContent('Reprendre', { exact: true });
+});
+
 test('désactivé : annoncé comme tel, onPress jamais appelé', async () => {
   const onPress = jest.fn();
   await render(<BoutonDoux label="Au repos" variant="primary" disabled onPress={onPress} />);

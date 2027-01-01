@@ -89,7 +89,7 @@ function Captures() {
       {cards.map(({ id, raw, waiting }) => (
         <Carte key={id}>
           <Text style={styles.onCard}>{raw}</Text>
-          <Suite id={id} waiting={waiting} onPlan={() => void plan(id)} />
+          <Suite id={id} raw={raw} waiting={waiting} onPlan={() => void plan(id)} />
         </Carte>
       ))}
       {more && <BoutonDoux label="Voir la suite" onPress={more} />}
@@ -97,14 +97,20 @@ function Captures() {
   );
 }
 
+type SuiteProps = { id: string; raw: string; waiting: boolean; onPlan: () => void };
 /** Sous une capture : le bouton, ou ce qu'elle est devenue. */
-function Suite({ id, waiting, onPlan }: { id: string; waiting: boolean; onPlan: () => void }) {
+function Suite({ id, raw, waiting, onPlan }: SuiteProps) {
   const mark = useWrites(({ marks }) => marks[cardKey(id)]);
   if (mark === 'missing') return null;
   if (!waiting) return <Avis text={PLANNED} style={styles.planned} />;
   return (
     <>
-      <BoutonDoux label={PLAN} disabled={isWriting(mark)} onPress={onPlan} />
+      <BoutonDoux
+        label={PLAN}
+        accessibilityLabel={`${PLAN} : ${raw}`}
+        disabled={isWriting(mark)}
+        onPress={onPlan}
+      />
       {mark === 'slow' && <Avis key={mark} text={PLANNING_SLOWLY} style={styles.onCard} />}
       {mark === 'refused' && <Avis key={mark} text={NOT_PLANNED} style={styles.onCard} />}
     </>

@@ -325,13 +325,13 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, une ligne sous la liste dit « Tu as coché : », le titre, et « Je la remets » la fait revenir à sa place. Sans minuteur : elle part quand tu quittes l'écran ou l'app. Après plusieurs coches, elle les remonte une à une. Une tâche terminée depuis son détail n'y est pas : « Je la reprends » la fait revenir tant que tu n'as pas quitté le détail. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, une ligne sous la liste dit « Tu as coché : », le titre, et « Je la remets » la fait revenir à sa place. Sans minuteur : elle part quand tu quittes l'écran ou l'app. Deux exceptions : une coche enregistrée pendant ton absence a sa ligne à ton retour, le jour même ; une remise refusée attend ton retour, même le lendemain. Après plusieurs coches, la ligne les remonte une à une, une remise refusée d'abord. Une tâche terminée depuis son détail n'y est pas : « Je la reprends » la fait revenir tant que tu n'as pas quitté le détail. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
 
 - Garder ainsi : l'erreur se rattrape sans se presser, la ligne reste à l'écran tant que tu y es.
 - Ne montrer la ligne que quelques secondes : l'écran redevient calme, mais il faut réagir vite.
 - Ajouter une case à LA chose du moment : elle se termine en un appui, sans passer par son détail.
 
-Défaut : garder ainsi. Le retour en arrière, prévu dans B3 par ce défaut, est celui décrit plus haut.
+Défaut : garder ainsi. Tu n'as pas répondu à cette question : la session a reformulé les options et le défaut, parce que le retour en arrière existe maintenant. Le défaut d'avant disait : « garder ainsi, et proposer le retour en arrière dans B3 ».
 
 ## 26
 
@@ -440,7 +440,7 @@ Défaut : garder ainsi, rien de plus n'est construit sans ta réponse.
 
 Un passage très bref hors de l'app doit-il effacer le message à l'écran ?
 
-Cas concret, sur iPhone : tu notes « pain », « C'est capturé ✓ » s'affiche, tu ouvres le centre de contrôle ou le volet des notifications, puis tu reviens : le message n'est plus là. Sur Aujourd'hui, le message d'une coche refusée disparaît de la même façon. Fait du code (`app/src/lib/useReading.ts`) : ce passage compte comme un départ. Jamais vu sur un iPhone (question 20).
+Cas concret, sur iPhone : tu notes « pain », « C'est capturé ✓ » s'affiche, tu ouvres le centre de contrôle ou le volet des notifications, puis tu reviens : le message n'est plus là. Sur Aujourd'hui, le message d'une coche refusée disparaît de la même façon. La carte « C'est prévu pour maintenant. » aussi, et la ligne « Tu as coché : » : la coche ne se rattrape alors plus. Fait du code (`app/src/lib/useReading.ts`) : ce passage compte comme un départ. Jamais vu sur un iPhone (question 20).
 
 - Garder : un message vu une fois suffit, l'écran est propre au retour.
 - N'effacer qu'au vrai changement d'écran, ou après un passage complet en arrière-plan : le message est encore là après un coup d'œil ailleurs, au cas où tu ne l'avais pas lu.
@@ -451,7 +451,7 @@ Défaut : laissé tel quel, à juger sur un appareil (question 20).
 
 Où arrive une tâche que tu crées toi-même ?
 
-Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 27), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
+Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
 
 - Dans « maintenant » : elle entre dans Aujourd'hui, après les autres. Si trois tâches y sont déjà, elle est derrière « + N choses cachées ».
 - Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.

@@ -772,10 +772,10 @@ test('détail fermé au-dessus de l’Inbox : « À faire maintenant » attend a
   await show('Ranger', 'Inbox');
   await tap('Revenir');
   await pass(SAME_TAP - 1);
-  await tapNow('À faire maintenant');
+  await tapNow('À faire maintenant : du pain');
   expect(await db.getAll('SELECT id FROM tasks')).toHaveLength(2);
   await pass(1);
-  await tapNow('À faire maintenant');
+  await tapNow('À faire maintenant : du pain');
   expect(await db.getAll('SELECT id FROM tasks')).toHaveLength(3);
 });
 

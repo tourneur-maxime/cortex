@@ -3,13 +3,15 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 type Props = {
   label: string;
+  /** Lu à la place de `label` quand plusieurs boutons ont le même. Commence par lui. */
+  accessibilityLabel?: string;
   onPress: () => void;
   /** `primary` pour l'action du moment, `secondary` (tirets) pour la porte de sortie. */
   variant?: 'default' | 'primary' | 'secondary';
   disabled?: boolean;
 };
 
-export function BoutonDoux({ label, onPress, variant = 'default', disabled = false }: Props) {
+export function BoutonDoux({ label, variant = 'default', disabled = false, ...others }: Props) {
   const [rest, active] =
     variant === 'primary'
       ? [pairs.filled, pairs.filledPressed]
@@ -19,7 +21,7 @@ export function BoutonDoux({ label, onPress, variant = 'default', disabled = fal
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      {...others}
       style={({ pressed }) => [
         styles.button,
         {

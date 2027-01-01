@@ -46,7 +46,7 @@ Faite le 2027-01-01, avant tout code. Les choix de cette section sont ceux de la
 ### Constat
 
 - Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:38`).
-- Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:27`).
+- Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:30`).
 - L'onglet Inbox ne montre que les captures (`app/src/screens/Inbox.tsx:80`).
 - Aucun écran ne crée de tâche : l'action `create` de `app/src/stores/useTasks.ts` n'est appelée que par les tests.
 - Aucun document ne dit où créer une tâche à la main : `docs/planification.md:77` ne décrit que le chemin capture, inbox, tâche (`QUESTIONS.md` 34 et 35).
@@ -69,7 +69,7 @@ B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les test
 
 ### Patron d'écriture commun
 
-`lib/writes.ts` porte les écritures de B3. Les marques `saving`, `slow` et `refused` sont gardées hors de React, pour survivre au départ de l'écran. Aucun texte n'annonce un fait avant le COMMIT. `useToday` n'est pas migré vers ce patron.
+`lib/writes.ts` porte les écritures de B3. Les marques `saving`, `slow` et `refused` sont gardées hors de React, pour survivre au départ de l'écran. Aucun texte n'annonce un fait avant le COMMIT. `useToday` n'y est pas migré, sauf « Je la remets » (B3c).
 
 | Point de défaillance | Ce qui se passe |
 | --- | --- |
@@ -169,7 +169,8 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B3b et B3c, aucun essai sur appareil : la place exacte des boutons sous le doigt et la lecture à voix haute ne sont prouvées que par les réglages (`QUESTIONS.md` 20).
 - B3c, restes :
   - un refus ou une lenteur ajoute un texte sous le bouton et pousse les cartes du dessous, sans retenir les appuis : à juger sur un appareil (`QUESTIONS.md` 20) ;
-  - sur chaque carte, le bouton porte le même nom : un lecteur d'écran ne dit la capture que juste avant ;
+  - les textes de la saisie (lenteur, refus, départ de « C'est capturé ✓ ») déplacent aussi les cartes, sans garde (`app/src/lib/useInbox.ts`) : à juger sur un appareil (20) ;
+  - après « Je la remets », « + N choses cachées » et « Je m'y mets → » répondent tout de suite, seules les cases attendent : à juger sur un appareil (20) ;
   - « Tu as coché : » apparaît sans annonce à voix haute : un lecteur d'écran ne la trouve qu'en parcourant l'écran ;
   - une tâche terminée ou laissée de côté depuis son détail ne se retrouve plus une fois le détail quitté (`QUESTIONS.md` 25).
 - B6 : remplacer le contenu provisoire de Réglages.
