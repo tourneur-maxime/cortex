@@ -366,6 +366,30 @@ test('le dernier arrêt d’une autre tâche ne se dit pas ici tant que le chron
   expect(screen.queryByRole('button', { name: DISCARD })).toBeNull();
 });
 
+test('une autre tâche arrêtée à la main, puis le chrono lancé ici : son temps s’enlève encore', async () => {
+  const { open } = await show();
+  await session(5 * MINUTE);
+  await open('Autre');
+  await tap(START);
+  expect(screen.getByText(keptOn(5))).toBeOnTheScreen();
+  await tap(DISCARD);
+  expect(await inBase()).toEqual(['Autre', null, null]);
+});
+
+test('lancement refusé, puis l’autre chrono s’arrête ailleurs : « rien n’a changé » ne se dit plus', async () => {
+  const { open } = await show();
+  await tap(START);
+  await open('Autre');
+  await pass(MINUTE);
+  await refuse('INSERT ON timer');
+  await tap(START);
+  expect(screen.getByText(NOT_STARTED)).toBeOnTheScreen();
+  expect(screen.getByText(RUNS_ON)).toBeOnTheScreen();
+  await act(async () => void (await store().setStatus('Ranger', 'done')));
+  expect(screen.queryByText(NOT_STARTED)).toBeNull();
+  expect(screen.getByText(IDLE)).toBeOnTheScreen();
+});
+
 test.each([DONE, DROP])(
   '%s, puis « Je la reprends » : le chrono se montre arrêté',
   async (label) => {

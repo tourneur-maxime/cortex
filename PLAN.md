@@ -8,7 +8,7 @@
 4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `255d611` après la PR 33, 986 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). B3a à B3d et les données de B3e sont fusionnés ; la PR en cours montre le chrono. Il reste à B3 un écran pour la durée prévue, pas commencé. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `255d611` après la PR 33, 988 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). B3a à B3d et les données de B3e sont fusionnés ; la PR en cours montre le chrono. Il reste à B3 un écran pour la durée prévue, pas commencé. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -273,6 +273,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 30 (B3d, deuxième PR) fusionnée, `main` à `4ec576c`. La moitié restante est coupée pour tenir la taille : déplacer et retirer en PR, renommer ensuite. B3d compte quatre PR, B3 huit. Entrée 40 ouverte.
 - 2027-01-01 : PR 31 (B3d, troisième PR) fusionnée, `main` à `8b2368c`, 801 tests. Renommer en PR, entrée 41 ouverte.
 - 2027-01-01 : PR 32 (B3d, quatrième PR) fusionnée, `main` à `3e3e8c5`, 866 tests. B3e coupé en deux, données et état en PR : B3 compte neuf PR. Entrées 42 et 43 ouvertes.
+- 2027-01-01 : PR 33 (B3e, première PR) fusionnée, `main` à `255d611`, 939 tests. Écran du chrono en PR, durée prévue coupée pour tenir la taille : B3 compte dix PR. Entrées 44 et 45 ouvertes.
 
 ## Rétrospective de la Phase 0
 

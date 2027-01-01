@@ -15,8 +15,8 @@
  * - `missing` à l'arrêt : le chrono ne tourne plus ici, la tâche est peut-être là. Relu, sans texte. Relecture
  *   refusée : il se montre arrêté. `missing` au lancement : tâche disparue, écran neutre.
  * - Lancé ici, il s'arrête ailleurs : dit avant (`other`), et après, avec de quoi ne pas compter ce temps.
- * - « Ne pas le compter » : proposé tant que `lastStop` est celui de cette tâche, ou de celle que le chrono
- *   d'ici a remplacée, et que la durée est celle de l'arrêt. « Ne compte plus » n'est dit que si c'est vrai.
+ * - « Ne pas le compter » : proposé tant que `lastStop` est celui de cette tâche ou, si le chrono tourne ici,
+ *   d'une autre (QUESTIONS.md 44), et que la durée n'a pas changé. « Ne compte plus » n'est dit que si c'est vrai.
  *   `lastStop` manque après un arrêt fait avant `load` : impossible ici, la tâche ne s'affiche qu'une fois lue.
  *
  * La minuterie ne fait qu'afficher. Un réveil par minute, à l'instant où le nombre change :
@@ -102,7 +102,7 @@ export function useTimer(id: string, settling: boolean) {
 
   /** Ce que chaque geste vise, tant qu'il est possible. */
   const aims: Record<TimerAction, string | false> = {
-    start: task?.status === 'open' && !running && 'start',
+    start: task?.status === 'open' && !running && `start/${timer?.started_at}`,
     stop: running && stopAim,
     discard: stop?.removable === true && discardAim,
   };
