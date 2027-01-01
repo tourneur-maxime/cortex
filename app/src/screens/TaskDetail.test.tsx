@@ -437,6 +437,37 @@ test('refus arrivé pendant l’absence, puis tâche faite ailleurs : aucun text
   expect(screen.queryByText(NOT_CHANGED)).toBeNull();
 });
 
+test('un autre changement passé devant : les boutons attendent toujours, et le refus se dit', async () => {
+  await seed();
+  await show();
+  await db.exec(
+    "CREATE TRIGGER refus BEFORE UPDATE OF status ON tasks BEGIN SELECT RAISE(ABORT, 'refus'); END",
+  );
+  // La première écriture répond, la seconde se tait.
+  const turn = Promise.withResolvers<void>();
+  answerLate = turn.resolve;
+  mockOpen
+    .mockImplementationOnce(async () => db)
+    .mockImplementationOnce(async () => (await turn.promise, db));
+  await pass(SAME_TAP);
+  await act(async () => {
+    void useTasks.getState().update('Ranger', { title: 'Ranger le bureau' });
+    button('C’est fait').props.onClick({ stopPropagation: () => {}, nativeEvent: {} });
+    await new Promise((resolve) => setImmediate(resolve));
+  });
+  expect(screen.getByRole('header')).toHaveTextContent('Ranger le bureau');
+  expect(button('C’est fait')).toBeDisabled();
+  await pass(1000);
+  expect(screen.getByText(SLOW)).toBeOnTheScreen();
+
+  await act(async () => {
+    turn.resolve();
+    await new Promise((resolve) => setImmediate(resolve));
+  });
+  expect(await status()).toBe('open');
+  expect(screen.getByText(NOT_CHANGED)).toBeOnTheScreen();
+});
+
 test('quitter une tâche n’efface pas le refus qui attend sur une autre', async () => {
   await seed();
   const { open } = await show();

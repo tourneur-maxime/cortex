@@ -6,9 +6,8 @@
  * une réponse `missing`. Base muette, lecture refusée : « Revenir » marche toujours.
  *
  * Les écritures, et leurs points de défaillance communs : `writes.ts`. Propres à cet écran :
- * - Statut refusé : rien n'a bougé. Ce refus porte sur la tâche d'alors : si elle change ailleurs pendant
- *   l'absence, il ne se montre plus (la clé contient `updated_at`). Si un autre changement était passé devant
- *   dans la file, les boutons reviennent avant la réponse : redonner le même statut est sans danger.
+ * - Statut refusé : rien n'a bougé. Si la tâche change ensuite ailleurs, pendant l'absence, ce refus
+ *   s'efface : il ne dirait plus vrai. Un changement passé devant dans la file ne l'efface pas.
  * - Suppression refusée : la tâche, ses étapes et sa capture sont intactes, la confirmation reste ouverte.
  * - Écriture lente : tous les boutons attendent, sauf « Revenir ». Partie, l'écriture ne s'annule pas :
  *   « Je la garde » ne le promet donc pas.
@@ -27,11 +26,19 @@ import { useReading } from './useReading';
 import { SAME_TAP_MS } from './useToday';
 import { found, isWriting, leave, useWrites, write } from './writes';
 
+const statusKey = (id: string) => `${id}/status`;
+
+useTasks.subscribe(({ tasks }, before) => {
+  if (tasks === before.tasks) return;
+  const same = new Set(tasks);
+  for (const task of before.tasks) if (!same.has(task)) leave(statusKey(task.id));
+});
+
 export function useTaskDetail(id: string) {
   const scope = `${id}/`;
   const stored = useTasks(({ tasks }) => tasks.find((task) => task.id === id));
   const stepCount = useTasks(({ steps }) => steps[id]?.length ?? 0);
-  const keys = { status: `${scope}status/${stored?.updated_at}`, removal: `${scope}removal` };
+  const keys = { status: statusKey(id), removal: `${scope}removal` };
   const status = useWrites(({ marks }) => marks[keys.status]);
   const removal = useWrites(({ marks }) => marks[keys.removal]);
   const [confirming, setConfirming] = useState(false);

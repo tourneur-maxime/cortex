@@ -325,7 +325,7 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où rien ne permet encore de terminer. Le ticket qui l'apportera n'est pas établi : B3 apporte les statuts (ouverte, faite, abandonnée), et « Pause/Fini » est dans B4 (`docs/backlog.md`, ligne 53). À décider avec B3. Jusque-là, elle ne peut pas être terminée : il reste donc toujours au moins une tâche, et le texte « C'est tout pour aujourd'hui » (question 26) ne s'affiche jamais.
 
 - Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
 - Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
@@ -482,8 +482,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » ;
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
-- une fois le statut changé : « Tu l'as faite. » ou « Tu l'as laissée de côté. » ;
-- à la suppression, le bouton « Supprimer cette tâche », puis, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
+- à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
 - les étapes : « Pas encore d'étape. La première peut être toute petite. », « J'ajoute ces étapes » ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ».
