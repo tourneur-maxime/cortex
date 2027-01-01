@@ -2,22 +2,18 @@
 
 ## But
 
-Phase 0 « Fondations » de `docs/planification.md`, tickets A1 à A5 de `docs/backlog.md`.
+Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de `docs/backlog.md`. La Phase 0 (A1 à A5) est fusionnée : voir sa rétrospective.
 
 ## Ordre de travail
 
-1. A1 : monorepo Expo + TypeScript strict + CI lint
-2. A2 : schéma SQLite, en deux PR pour tenir la limite de 400 lignes (`AGENTS.md`, 3.2)
-   - A2a : base, migrations, tests, `npm test` en CI
-   - A2b : requêtes, stores `useTasks` et `useSettings`, tests CRUD
-3. A3 : design tokens + composants, en trois PR
-   - A3a : tokens, Carte, Pilule, Case, BoutonDoux, écran de démo
-   - A3b : Jauge, ajoutée à la démo, sans dépendance
-   - A3c : Anneau (`react-native-svg`), ajouté à la démo
-4. A4 : navigation, en deux PR pour tenir la limite de 400 lignes
-   - A4a : onglets, détail d'une tâche, retour, zones sûres, démo sortie du bundle
-   - A4b : la navigation reprend au redémarrage là où elle était
-5. A5 : build APK sur tag
+Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.md` citées.
+
+1. B1 : écran Aujourd'hui (entrées 9 et 21)
+2. B2 : capture clavier et Inbox heuristique (entrées 4 et 7)
+3. B3 : tâches, micro-étapes, chronométrage (entrée 6 avant de commencer, puis 4)
+4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
+5. B5 : onboarding en 3 questions (entrée 9)
+6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
 
@@ -25,13 +21,58 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 16 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). `main` est à `9e01603` après la PR 16, qui clôt la phase. La branche `chore/restes-phase-0` traite les restes confiés aux agents : 292 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). A1 à A5, les tickets de la Phase 0, sont fusionnés. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 17 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). La PR 17, qui solde les restes confiés aux agents, est fusionnée : `main` à `60e8741`. 292 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). La Phase 1 s'ouvre avec B1. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
 **A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel, et le propriétaire n'a pas de téléphone Android (2027-01-01, journal). Une autre voie d'essai est à trouver (`QUESTIONS.md` 20). A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
 **Ce que l'APK de production contient.** La démo est exclue du bundle de production. Carte, Case, Pilule, Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; seuls `BoutonDoux`, `Page` et les tokens y sont (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg` est compilée dans l'APK. Les écrans actuels sont provisoires. Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
+
+## Rétrospective de la Phase 0
+
+Écrite le 2027-01-01, d'après le journal, `git log` et les PR.
+
+- **Livré** (17 PR : 16 fusionnées, 1 fermée ; 292 tests de l'app, 24 des scripts dont 4 sautés sans JDK)
+  - A1 : le projet s'installe et la CI contrôle lint et typage.
+  - A2 : l'app a une base locale pour les tâches et les réglages.
+  - A3 : six composants et leurs tokens, visibles dans la démo.
+  - A4 : trois onglets, le détail d'une tâche, la reprise au même endroit.
+  - A5 : un tag d'essai construit un APK signé en clé de debug.
+- **Ce qui a marché**
+  - Casser le code exprès pour voir un test tomber (PR 4, 5, 9 à 12).
+  - La vérification indépendante avant fusion, de A3 à A5 : des défauts corrigés à temps.
+  - Le build contrôle les permissions de l'APK lui-même.
+- **Ce qui a coûté**
+  - PR 5 fusionnée dans la branche d'A2a, pas dans `main` : PR 6 de rattrapage.
+  - Détection de secrets sur des valeurs de test : PR 14 refaite en PR 15, fusionnée avec ce contrôle « ignoré ».
+  - Des documents périmés, relevés par la revue de complétion.
+  - Les composants d'A3, sauf `BoutonDoux`, sont absents de l'APK de production.
+- **Non prouvé**
+  - Aucun essai sur appareil : A1 à A5 sont « fusionnés, pas faits ».
+  - Le critère « installable » d'A5.
+  - Personne n'a vu l'app démarrer sur un téléphone.
+- **Calendrier** : le planning place la Phase 0 du 4 au 8 janvier ; elle est fusionnée au 2027-01-01.
+
+Règles que la session s'applique en Phase 1 :
+
+- `PLAN.md` est mis à jour dans la PR de chaque ticket.
+- Aucune valeur qui ressemble à un secret dans les tests.
+- Chaque ticket dit « fusionné, pas fait » tant qu'il n'est pas essayé.
+
+Un ticket est garé avec une entrée de `QUESTIONS.md`, sans forcer. Le suivant ne démarre que s'il n'en dépend pas. Causes liées au contenu :
+
+- une licence, même indirecte, hors de la liste d'`AGENTS.md` (3.5) ;
+- une nouvelle permission système ;
+- un besoin de modifier la migration 001 (écrire une migration 002 additive, sur les défauts des entrées 4 et 7) ;
+- un fichier réservé au mainteneur.
+
+Causes liées à la fusion :
+
+- un `BLOQUANT` après la seconde passe de vérification ;
+- un contrôle qui n'est pas vert.
+
+Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire.
 
 ### Avant le premier APK distribué
 
@@ -83,7 +124,7 @@ Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, qu
 
 Inventaire du 2027-01-01, rien n'a été supprimé :
 
-- 15 branches distantes de PR fusionnées ou fermées, conservées ;
+- 16 branches distantes de PR fusionnées ou fermées, conservées ;
 - tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`) ;
 - 17 caches Actions, environ 4,9 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
 - un APK de debug en artefact par tag d'essai, gardé 90 jours.
@@ -105,6 +146,9 @@ Inventaire du 2027-01-01, rien n'a été supprimé :
 - 2026-12-31 : A5 fusionné (PR 15, qui remplace la PR 14), `main` à `398691a`, 291 tests de l'app et 24 tests des scripts. Pas encore installé sur un téléphone.
 - 2026-12-31 : identifiant Android définitif. Mots du propriétaire : « A5 utilisera io.github.tourneurmaxime.cortex comme identifiant définitif ». Posé dans `app/app.json`. En changer après une distribution donnerait une autre app, sans les données de la première.
 - 2026-12-31 : PR 16 fusionnée (clôture de la Phase 0), `main` à `9e01603`.
+- 2027-01-01 : PR 17 fusionnée (restes de la Phase 0), `main` à `60e8741`, 292 tests de l'app.
+- 2027-01-01 : mots du propriétaire : « Retrospective, puis on continue, je vais me coucher donc n'attends plus de reponse mon bon Claudio ».
+- 2027-01-01, interprétation de la session (pas ses mots) : la rétrospective s'écrit, puis la Phase 1 s'ouvre avec B1 et suit l'ordre du backlog. Cela vaut accord pour sortir de la Phase 0 au sens d'`AGENTS.md` (6.5).
 - 2027-01-01 : mots du propriétaire : « Je n'ai pas d'android, continue d'avancer ». Il ne peut donc pas installer l'APK. Le critère « installable » d'A5 et l'essai sur appareil réel d'`AGENTS.md` (7) restent non prouvés, et le travail continue sans eux (`QUESTIONS.md` 20).
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. L'essai dépend de `QUESTIONS.md` 20.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
