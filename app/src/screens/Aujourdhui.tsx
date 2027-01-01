@@ -9,6 +9,7 @@ import { Page } from '../components/Page';
 import { Pilule } from '../components/Pilule';
 import { formatDay } from '../lib/today';
 import { useToday } from '../lib/useToday';
+import { isWriting } from '../lib/writes';
 import type { TabProps } from '../navigation/routes';
 import type { Task } from '../stores/useTasks';
 
@@ -21,6 +22,8 @@ const DAY = 'Une seule chose à la fois. Le reste attend sagement.';
 const EMPTY = 'Rien ne t’attend ici pour l’instant. Tu peux refermer l’app tranquillement.';
 const ALL_DONE = 'C’est tout pour aujourd’hui. Tu peux en rester là.';
 const NOT_SAVED = 'La case n’a pas pu s’enregistrer. Ta tâche est toujours là.';
+const SLOW = 'L’enregistrement prend son temps.';
+const NOT_BACK = 'Ta tâche n’a pas pu revenir. Elle est toujours cochée.';
 
 const count = (hidden: number) => `+ ${hidden} ${hidden > 1 ? 'choses cachées' : 'chose cachée'}`;
 const foldLabel = (hidden: number, opened: boolean) =>
@@ -28,7 +31,8 @@ const foldLabel = (hidden: number, opened: boolean) =>
 
 /** LA chose du moment, deux suivantes, le reste replié. Les défaillances : `useToday`. */
 export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {
-  const { now, reading, read, plan, opened, toggle, ticked, refused, check } = useToday();
+  const today = useToday();
+  const { now, reading, read, plan, opened, toggle, ticked, refused, check, undo } = today;
   const title = formatDay(now);
 
   if (reading !== 'done')
@@ -39,7 +43,25 @@ export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {
     );
 
   const { main, next, revealed, hidden, foldable, someDone } = plan;
-  if (!main) return <Page title={title} text={someDone ? ALL_DONE : EMPTY} />;
+  const back = undo && (
+    <Carte variant="dotted">
+      <Text style={styles.text}>Tu as coché :</Text>
+      <Text style={styles.text}>{undo.task.title}</Text>
+      <BoutonDoux
+        label="Je la remets"
+        disabled={isWriting(undo.mark)}
+        onPress={() => void today.putBack(undo.task.id)}
+      />
+      {undo.mark === 'slow' && <Avis key="slow" text={SLOW} />}
+      {undo.mark === 'refused' && <Avis key="refused" text={NOT_BACK} />}
+    </Carte>
+  );
+  if (!main)
+    return (
+      <Page title={title} text={someDone ? ALL_DONE : EMPTY}>
+        {back}
+      </Page>
+    );
 
   const boxes = (tasks: Task[]) =>
     tasks.length > 0 && (
@@ -47,7 +69,7 @@ export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {
         {tasks.map(({ id, title: label }) => (
           <View key={id}>
             <Case label={label} checked={ticked(id)} onChange={() => void check(id)} />
-            {refused(id) && <NonEnregistree />}
+            {refused(id) && <Avis text={NOT_SAVED} />}
           </View>
         ))}
       </Carte>
@@ -76,14 +98,15 @@ export function Aujourdhui({ navigation }: TabProps<'Aujourdhui'>) {
       )}
       {/* Sous le repli, qui reste ainsi sous le doigt : un second appui replie, il ne coche rien. */}
       {boxes(revealed)}
+      {back}
     </Page>
   );
 }
 
 /** Lu aussi à voix haute : la case se décoche sans que le lecteur d'écran le dise. */
-function NonEnregistree() {
-  useEffect(() => AccessibilityInfo.announceForAccessibility(NOT_SAVED), []);
-  return <Text style={styles.text}>{NOT_SAVED}</Text>;
+function Avis({ text }: { text: string }) {
+  useEffect(() => AccessibilityInfo.announceForAccessibility(text), [text]);
+  return <Text style={styles.text}>{text}</Text>;
 }
 
 const styles = StyleSheet.create({

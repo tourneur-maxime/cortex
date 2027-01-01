@@ -2,8 +2,8 @@
  * Le patron d'écriture des écrans de tâche (PLAN.md, « Conception de B3 ») : lancer une écriture une seule
  * fois, et dire où elle en est. Hors de React : « Revenir » démonte l'écran, un refus tardif serait perdu.
  *
- * Une clé désigne une écriture à l'écran et commence par ce qu'elle concerne : `<tâche>/…`, ou
- * `captures/<capture>`. Une marque ne dit jamais « enregistré » : c'est le store des données qui le montre,
+ * Une clé désigne une écriture à l'écran et commence par ce qu'elle concerne : `<tâche>/…`,
+ * `captures/<capture>` ou `coches/<tâche>`. Une marque ne dit jamais « enregistré » : c'est le store des données qui le montre,
  * après COMMIT.
  *
  * Points de défaillance, pour toute écriture :

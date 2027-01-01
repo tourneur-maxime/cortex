@@ -325,13 +325,13 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, une ligne sous la liste dit « Tu as coché : », le titre, et « Je la remets » la fait revenir à sa place. Sans minuteur : elle part quand tu quittes l'écran ou l'app. Après plusieurs coches, elle les remonte une à une. Une tâche terminée depuis son détail n'y est pas : « Je la reprends » la fait revenir tant que tu n'as pas quitté le détail. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
 
-- Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
-- Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
+- Garder ainsi : l'erreur se rattrape sans se presser, la ligne reste à l'écran tant que tu y es.
+- Ne montrer la ligne que quelques secondes : l'écran redevient calme, mais il faut réagir vite.
 - Ajouter une case à LA chose du moment : elle se termine en un appui, sans passer par son détail.
 
-Défaut : garder ainsi, et proposer le retour en arrière dans B3.
+Défaut : garder ainsi. Le retour en arrière, prévu dans B3 par ce défaut, est celui décrit plus haut.
 
 ## 26
 
@@ -485,7 +485,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
 - les étapes : « Pas encore d'étape. La première peut être toute petite. », « J'ajoute ces étapes » ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
-- sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ».
+- sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
 Les options : les garder, ou en changer un. Ils s'écrivent au fil des PR B3b à B3e et peuvent encore bouger.
 
