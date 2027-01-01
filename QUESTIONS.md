@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 32, 37, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 32, 37, puis 4 et 7 avant le premier APK.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -504,3 +504,17 @@ Cas concret : tu lances le chrono sur « Ranger le bureau », tu fermes l'app, t
 À savoir : une coche faite sur Aujourd'hui arrête le chrono et ajoute le temps sans le dire.
 
 Défaut : tout garder, avec « Ne pas le compter ».
+
+## 38
+
+Trois textes du détail d'une tâche n'étaient pas dans la liste de la question 36. Te conviennent-ils ?
+
+Cas concret : tu ouvres « Ranger le bureau » et tu touches « C'est fait ». L'écran doit dire ce que la tâche est devenue. Plus tard, tu veux la supprimer, et elle n'a aucune étape, ou une seule.
+
+- une fois faite : « Tu l'as faite. », sur le modèle de « Tu l'as laissée de côté. » ;
+- le bouton qui ouvre la confirmation : « Supprimer cette tâche » ;
+- la confirmation : « Supprimer cette tâche ? Ce sera définitif. » sans étape, « Supprimer cette tâche et son étape ? Ce sera définitif. » avec une seule.
+
+Les options : les garder, ou en changer un. Seuls les mots changent, pas ce que font les boutons.
+
+Défaut : ces textes.
