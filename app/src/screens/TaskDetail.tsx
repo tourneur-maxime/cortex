@@ -1,10 +1,16 @@
 import { pairs, spacing, touchTarget, typography } from '@cortex/design-tokens';
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { useStore } from 'zustand';
 
 import { BoutonDoux } from '../components/BoutonDoux';
+import { Carte } from '../components/Carte';
+import { Case } from '../components/Case';
+import { ChampTexte } from '../components/ChampTexte';
 import { Page } from '../components/Page';
-import { useTaskDetail } from '../lib/useTaskDetail';
+import { hasMore } from '../lib/draft';
+import { isBlank } from '../lib/lines';
+import { type stepsDraft, useTaskDetail } from '../lib/useTaskDetail';
 import { detailClosed } from '../lib/useToday';
 import type { Mark } from '../lib/writes';
 import type { StackProps } from '../navigation/routes';
@@ -22,13 +28,21 @@ const SLOW = 'L’enregistrement prend son temps.';
 const NOT_CHANGED = 'Ce changement n’a pas pu s’enregistrer. Ta tâche n’a pas bougé.';
 const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const NOT_REMOVED = 'La suppression n’a pas pu se faire. Ta tâche est toujours là.';
+const NO_STEP = 'Pas encore d’étape. La première peut être toute petite.';
+const NOT_TICKED = 'La case n’a pas pu s’enregistrer. L’étape n’a pas changé.';
+const ADDED = {
+  saved: 'C’est ajouté.',
+  more: 'C’est ajouté. La suite est encore dans le champ.',
+  slow: 'L’enregistrement prend son temps. Voici ton texte en attendant.',
+  refused: 'Tes étapes n’ont pas pu s’enregistrer. Le texte est revenu dans le champ.',
+};
 
 const question = (steps: number) => {
   const and = steps === 0 ? '' : steps === 1 ? ' et son étape' : ` et ses ${steps} étapes`;
   return `Supprimer cette tâche${and} ? Ce sera définitif.`;
 };
 
-/** Une tâche, son statut, sa suppression. Les défaillances : `useTaskDetail`. */
+/** Une tâche, son statut, ses étapes, sa suppression. Les défaillances : `useTaskDetail`. */
 export function TaskDetail(props: StackProps<'TaskDetail'>) {
   // Une autre tâche sur le même écran repart de zéro : une confirmation ouverte ne la viserait pas.
   return <Detail key={props.route.params.taskId} {...props} />;
@@ -36,7 +50,7 @@ export function TaskDetail(props: StackProps<'TaskDetail'>) {
 
 function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   const detail = useTaskDetail(route.params.taskId);
-  const { state, task, status, removal, busy, confirm, setStatus } = detail;
+  const { state, task, steps, status, removal, busy, confirm, setStatus } = detail;
   const text = TEXT[state];
 
   // Lu aussi à voix haute : le bouton touché a disparu, rien d'autre ne dit ce que la tâche est devenue.
@@ -93,10 +107,27 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
             />
           )}
           <Suite mark={status} refused={detail.moved ? NOT_CHANGED_BUT : NOT_CHANGED} />
+          {steps.length === 0 ? (
+            <Text style={styles.avis}>{NO_STEP}</Text>
+          ) : (
+            <Carte>
+              {steps.map(({ id, title, checked, mark }) => (
+                <View key={id}>
+                  <Case
+                    label={title}
+                    checked={checked}
+                    onChange={(done) => void detail.check(id, done)}
+                  />
+                  <Suite mark={mark} refused={NOT_TICKED} />
+                </View>
+              ))}
+            </Carte>
+          )}
+          <Ajout draft={detail.draft} busy={busy} onAdd={() => void detail.addSteps()} />
           {detail.confirming ? (
             <>
               {/* La phrase prend la place du bouton touché, les deux réponses viennent dessous. */}
-              <Avis text={question(detail.stepCount)} />
+              <Avis text={question(steps.length)} />
               <BoutonDoux label="Je la garde" disabled={busy} onPress={() => confirm(false)} />
               <BoutonDoux
                 variant="secondary"
@@ -120,6 +151,32 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   );
 }
 
+type AjoutProps = { draft: ReturnType<typeof stepsDraft>; busy: boolean; onAdd: () => void };
+/** À part : taper une lettre ne redessine pas la tâche. */
+function Ajout({ draft, busy, onAdd }: AjoutProps) {
+  const typing = useStore(draft);
+  const { text, sent, notice, write } = typing;
+  return (
+    <>
+      <ChampTexte
+        label="Ajouter des étapes"
+        placeholder="Une étape par ligne"
+        value={text}
+        onChange={write}
+      />
+      <BoutonDoux label="J’ajoute ces étapes" disabled={busy || isBlank(text)} onPress={onAdd} />
+      {notice && <Avis key={notice} text={ADDED[hasMore(typing) ? 'more' : notice]} />}
+      {notice === 'slow' && (
+        <Carte variant="dotted">
+          <Text selectable style={styles.onCard}>
+            {sent}
+          </Text>
+        </Carte>
+      )}
+    </>
+  );
+}
+
 /** Ce qu'une écriture devient, sous son bouton. */
 function Suite({ mark, refused }: { mark: Mark | undefined; refused: string }) {
   if (mark === 'slow') return <Avis key={mark} text={SLOW} />;
@@ -133,6 +190,7 @@ function Avis({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
+  onCard: { ...typography.body, color: pairs.card.text },
   // Aussi haut qu'un bouton, même sur une ligne : rien d'actif n'arrive sous le doigt.
   avis: {
     ...typography.body,

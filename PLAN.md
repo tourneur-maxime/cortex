@@ -8,7 +8,7 @@
 4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `fe1d113` après la PR 27, 596 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a et B3b sont fusionnés, B3c est en PR. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `996fceb` après la PR 28, 671 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a à B3c sont fusionnés, la première moitié de B3d est en PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -47,7 +47,7 @@ Faite le 2027-01-01, avant tout code. Les choix de cette section sont ceux de la
 
 - Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:38`).
 - Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:30`).
-- L'onglet Inbox ne montre que les captures (`app/src/screens/Inbox.tsx:80`).
+- L'onglet Inbox ne montre que les captures (`Captures`, dans `app/src/screens/Inbox.tsx`).
 - Aucun écran ne crée de tâche : l'action `create` de `app/src/stores/useTasks.ts` n'est appelée que par les tests.
 - Aucun document ne dit où créer une tâche à la main : `docs/planification.md:77` ne décrit que le chemin capture, inbox, tâche (`QUESTIONS.md` 34 et 35).
 
@@ -62,7 +62,7 @@ Tailles estimées, hors tests.
 | B3a | Étapes : requêtes et état | `db/queries/steps.ts`, `stores/useTasks.ts` | ~220 |
 | B3b | Détail d'une tâche, statuts, suppression, patron d'écriture | `lib/writes.ts`, `lib/useTaskDetail.ts`, `screens/TaskDetail.tsx` | ~290 |
 | B3c | Création depuis l'Inbox ; retour arrière d'une coche, dans un commit séparable | `screens/Inbox.tsx`, `screens/Aujourdhui.tsx` | ~250 |
-| B3d | Étapes à l'écran et renommer ; à couper en deux si plus de 300 lignes au premier commit | `screens/TaskDetail.tsx` | ~330 |
+| B3d | Coupé en deux PR : afficher, ajouter et cocher les étapes ; puis renommer (tâche, étape), déplacer, retirer. B3 fait donc six PR | `lib/draft.ts`, `screens/TaskDetail.tsx` | ~400, puis ~250 |
 | B3e | Chrono et durée prévue, migration 002 | migration 002, `screens/TaskDetail.tsx` | ~300 |
 
 B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les tests les prouvent.
@@ -106,11 +106,11 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - B3c emploie `processed` pour un geste manuel, alors que `docs/architecture.md:97` dit « traité par l'IA nocturne » : la ligne est complétée dans B3c.
 - `docs/architecture.md` (section 4) est à compléter avec la table `timer` (B3e).
 - L'esquisse 4 porte deux emoji pour un maximum d'un par écran (`docs/copy-tone.md`) : l'écran de B3 s'en tient au maximum.
-- Le MINEUR « confirmation ambiguë » de B2a sera corrigé dans B3d.
+- Le MINEUR « confirmation ambiguë » de B2a est corrigé dans B3d, pour l'Inbox comme pour les étapes.
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 27 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état) et 27 (B3b, détail, statuts, suppression, patron d'écriture) sont fusionnées, `main` à `fe1d113`. B3c (création depuis l'Inbox, retour arrière d'une coche) est en PR ; B3d et B3e suivent. Prochain numéro libre de `QUESTIONS.md` : 39. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 28 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture) et 28 (B3c, création depuis l'Inbox, retour arrière d'une coche) sont fusionnées, `main` à `996fceb`. B3d est coupé en deux : afficher, ajouter et cocher les étapes est en PR ; renommer, déplacer et retirer suivent, puis B3e. Prochain numéro libre de `QUESTIONS.md` : 39. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -151,12 +151,10 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - « moins de 3 s » : à mesurer sur un appareil (`QUESTIONS.md` 20), après avoir choisi le point de départ du compte (30) ;
   - « fonctionne en mode avion » (critère de B2). Prouvé : les tests échouent si `fetch` ou une connexion TCP de Node est tenté (`app/jest.setup.ts`, revérifié après chaque test de l'Inbox), et le code de l'app n'a aucun appel réseau. Pas prouvé : aucun essai sur un téléphone en mode avion (20).
 - B2a, MINEUR de la seconde passe de vérification (2027-01-01), non corrigés, à reprendre avec B2b ou B3 :
-  - confirmation ambiguë : A envoyé, B tapé, l'appui sur B est ignoré tant que A est en cours, puis « C'est capturé ✓ » s'affiche alors que B est encore dans le champ et que seul A est en base (`app/src/lib/capture.ts:92-96`) ; B reste dans le champ, mais si l'app s'arrête à ce moment, B est perdu (`QUESTIONS.md` 32) ; à corriger dans B3d ;
-  - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/capture.ts:28-41`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:3`) ;
-  - la coupe de fin de ligne a un coût quadratique (`app/src/lib/capture.ts:32`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; la durée sur un téléphone se mesure avec `QUESTIONS.md` 20 ;
+  - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/lines.ts`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:3`) ;
+  - la coupe de fin de ligne a un coût quadratique (`END`, `app/src/lib/lines.ts`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; la durée sur un téléphone se mesure avec `QUESTIONS.md` 20 ;
   - trou de test : rien ne tombe si le message de lenteur et le texte montré s'effacent en quittant l'écran ;
   - trou de test : rien ne tombe si la carte s'affiche dès l'appui, sans attendre 1 s ;
-  - trou de test : `SLOW_SAVE_MS` se modifie sans échec, les tests importent la constante ;
   - trou de test : rien ne tombe si `restore` supprime les lignes vides et les retraits de la saisie en cours ;
   - trou de test : rien ne tombe si `\u202a-\u202e` ne sont plus traités comme invisibles ;
   - trou de test : rien ne tombe si l'attribut `selectable` est retiré ;
@@ -173,6 +171,11 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - après « Je la remets », « + N choses cachées » et « Je m'y mets → » répondent tout de suite, seules les cases attendent : à juger sur un appareil (20) ;
   - « Tu as coché : » apparaît sans annonce à voix haute : un lecteur d'écran ne la trouve qu'en parcourant l'écran ;
   - une tâche terminée ou laissée de côté depuis son détail ne se retrouve plus une fois le détail quitté (`QUESTIONS.md` 25).
+- B3d, première PR, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
+  - seconde PR : renommer, déplacer, retirer, et nettoyer les titres dans `create` et `update`. « L'étape n'a pas changé. », après une coche refusée, serait faux si l'étape est renommée ensuite : à traiter avec elle ;
+  - toucher une case pendant que la base se tait ne fait rien, et `Case` ne l'annonce pas `disabled` : à juger sur un appareil (20) ;
+  - toucher « J'ajoute ces étapes » au repos peut fermer le clavier, l'Inbox l'évite : à juger sur un appareil (20) ;
+  - dans l'Inbox, « C'est capturé ✓ » et « La suite est encore dans le champ. » font deux annonces de suite : à écouter sur un appareil (20).
 - B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
@@ -250,6 +253,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 25 (cette conception) et PR 26 (B3a) fusionnées, `main` à `2c36a47`.
 - 2027-01-01 : B3b en PR ; entrée 38 ouverte (textes de l'écran absents de la 36).
 - 2027-01-01 : PR 27 (B3b) fusionnée, `main` à `fe1d113`. B3c en PR, sur les défauts des entrées 25, 34 et 35.
+- 2027-01-01 : PR 28 (B3c) fusionnée, `main` à `996fceb`. B3d coupé en deux, première moitié en PR.
 
 ## Rétrospective de la Phase 0
 
