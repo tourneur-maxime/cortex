@@ -432,7 +432,7 @@ Défaut : ces textes.
 
 Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
 
-Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte est alors affiché sous le bouton, pas encore gardé.
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton.
 
 - Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
 - Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.

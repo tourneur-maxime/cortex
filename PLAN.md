@@ -10,7 +10,7 @@ Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.
 
 1. B1 : écran Aujourd'hui (fusionné, pas fait ; entrées 9, 21 et 22 à 26)
 2. B2, coupé en deux (entrées 4 et 7) :
-   - B2a, capture au clavier (fusionné, pas fait, une fois ses deux PR fusionnées ; entrées 28 à 32) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
+   - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 32) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
 3. B3 : tâches, micro-étapes, chronométrage (entrée 6 avant de commencer, puis 4)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
@@ -23,7 +23,7 @@ Cette règle est celle d'`AGENTS.md` (6.4), depuis la PR 7, fusionnée par le pr
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 20 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). `main` est à `3c1fb09` : 378 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait. B2a sera dans le même état à sa fusion, et porte l'app à 480 tests. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 22 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Pointe de `main` : voir `git log`. 480 tests de l'app et 24 tests des scripts (4 sautés en local sans JDK). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (`QUESTIONS.md` 27). La borne de la nuit est atteinte : B2b et B3 à B6 attendent un message du propriétaire. Prochain numéro libre de `QUESTIONS.md` : 33. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -57,11 +57,26 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - la dernière correction (aujourd'hui dans `useToday.ts` et `useReading.ts` : le texte d'une coche refusée s'efface au départ de l'écran) n'a pas eu de vérification indépendante avant la fusion ;
   - sur iPhone, un passage bref hors de l'app (état « inactive ») compte comme un départ et efface ce texte, et aussi « C'est capturé ✓ » (B2a) : non tranché ;
   - une tâche cochée gardée 500 ms s'annonce `checked`, sans `disabled` ;
-  - un processus Jest mort une fois en SIGSEGV pendant la mise au point, non reproduit en 24 lancements indépendants, cause inconnue.
+  - un processus Jest mort une fois en SIGSEGV pendant la mise au point, jamais reproduit depuis (plus de 40 lancements), cause inconnue.
 - B2a, aucun essai sur appareil. Restes :
   - au clavier ouvert, l'appui du premier coup et le champ jamais masqué : seuls les réglages sont prouvés ;
   - une capture ne se modifie pas et ne se retire pas (`QUESTIONS.md` 29) ; le texte pas encore enregistré se perd si l'app s'arrête (32) ;
   - « moins de 3 s » n'est pas mesuré (30).
+- B2a, MINEUR de la seconde passe de vérification (2027-01-01), non corrigés, à reprendre avec B2b ou B3 :
+  - confirmation ambiguë : A envoyé, B tapé, l'appui sur B est ignoré tant que A est en cours, puis « C'est capturé ✓ » s'affiche alors que B est encore dans le champ et que seul A est en base (`app/src/lib/capture.ts:92-96`) ; rien n'est perdu ;
+  - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/capture.ts:28-41`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:3`) ;
+  - la coupe de fin de ligne a un coût quadratique (`app/src/lib/capture.ts:32`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; non mesuré sur téléphone (`QUESTIONS.md` 20) ;
+  - trou de test : rien ne tombe si le message de lenteur et le texte montré s'effacent en quittant l'écran ;
+  - trou de test : rien ne tombe si la carte s'affiche dès l'appui, sans attendre 1 s ;
+  - trou de test : `SLOW_SAVE_MS` se modifie sans échec, les tests importent la constante ;
+  - trou de test : rien ne tombe si `restore` supprime les lignes vides et les retraits de la saisie en cours ;
+  - trou de test : rien ne tombe si `\u202a-\u202e` ne sont plus traités comme invisibles ;
+  - trou de test : rien ne tombe si l'attribut `selectable` est retiré ;
+  - à savoir : une ligne retapée à l'identique pendant une écriture refusée ne revient qu'une fois ;
+  - à savoir : l'ordre des lignes peut changer au retour (`a,b,c` envoyé et `b` retapé donnent `a,c,b`) ;
+  - à savoir : le champ n'est pas verrouillé pendant l'enregistrement (choix de l'implémenteur, pour ne pas fermer le clavier : déduit, non essayé sur appareil, `QUESTIONS.md` 20) ;
+  - à savoir : le vidage du champ pendant une composition au clavier (correction automatique, saisie asiatique) n'est pas prouvable sous Jest (`QUESTIONS.md` 20) ;
+  - sur une machine chargée, deux dépassements de 5 s vus une fois (`app/App.test.tsx`, `app/src/tokens.test.tsx`).
 - B2b : garé (`QUESTIONS.md` 27). Jusque-là, ce qui est capturé reste dans l'Inbox et n'arrive pas sur Aujourd'hui.
 - B3, B6 : remplacer le contenu provisoire du détail d'une tâche et de Réglages. B3 garde l'écran neutre et le retour quand la tâche n'existe plus.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
@@ -93,7 +108,7 @@ Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, qu
 
 Inventaire du 2027-01-01, rien n'a été supprimé :
 
-- 19 branches distantes de PR, conservées (19 et 20 comprises) ;
+- 21 branches distantes de PR, conservées (21 et 22 comprises) ;
 - tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`) ;
 - 17 caches Actions, environ 4,9 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
 - un APK de debug en artefact par tag d'essai, gardé 90 jours.
@@ -120,6 +135,7 @@ Inventaire du 2027-01-01, rien n'a été supprimé :
 - 2027-01-01, interprétation de la session (pas ses mots) : la rétrospective s'écrit, puis la Phase 1 s'ouvre avec B1 et suit l'ordre du backlog. Cela vaut accord pour sortir de la Phase 0 au sens d'`AGENTS.md` (6.5).
 - 2027-01-01 : mots du propriétaire : « Je n'ai pas d'android, continue d'avancer ». Il ne peut donc pas installer l'APK. Le critère « installable » d'A5 et l'essai sur appareil réel d'`AGENTS.md` (7) restent non prouvés, et le travail continue sans eux (`QUESTIONS.md` 20).
 - 2027-01-01 : B1 fusionné (PR 19), puis la structure de ce fichier (PR 20), `main` à `3c1fb09`, 378 tests. Pas encore vu sur un téléphone.
+- 2027-01-01 : B2a fusionné (PR 21 et 22), 480 tests de l'app ; pointe de `main` : voir `git log`. Pas encore vu sur un téléphone.
 - La base n'a pas encore tourné sur un téléphone : seul le moteur SQLite de Node a exécuté le SQL. L'essai dépend de `QUESTIONS.md` 20.
 - Sauvegarde Android vers Google Drive coupée (`allowBackup: false`). Sauvegarde iCloud : à traiter au premier build iOS (`QUESTIONS.md` 8).
 - L'installation part de la racine, contrairement au README (voir `QUESTIONS.md` 3).
@@ -169,7 +185,7 @@ Causes liées à la fusion :
 - un `BLOQUANT` après la seconde passe de vérification ;
 - un contrôle qui n'est pas vert.
 
-Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire.
+Borne de la nuit du 2027-01-01, choisie par la session pour ménager le quota : B1 puis B2 au plus, une vérification indépendante par ticket. B3 à B6 attendent un nouveau message du propriétaire. Borne atteinte avec B2a : B2b (`QUESTIONS.md` 27) et B3 à B6 attendent ce message.
 
 ## Environnement
 
