@@ -269,7 +269,8 @@ Cas concret : un tag d'essai produit un APK. Personne ne l'a jamais ouvert. On n
 Les options, qui peuvent se cumuler :
 
 - **Un iPhone avec Expo Go, si tu en as un.** Le Mac et l'iPhone sur le même Wi-Fi, tu scannes un code et Cortex devrait s'ouvrir, écran de démonstration compris. Aucun build n'est nécessaire.
-  - Faits établis le 2027-01-01 : Expo Go 58.0.10 est sur l'App Store français et demande iOS 16.4. La documentation d'Expo y déclare inclus les modules natifs que l'app utilise (`expo-sqlite`, `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`). Elle ne dit rien d'`expo-system-ui`, que notre code n'appelle pas.
+  - Faits établis le 2027-01-01 : Expo Go 58.0.10 est sur l'App Store français et demande iOS 16.4. L'aide d'Expo dit de l'installer de là pour un projet sur la dernière version d'Expo, ce qui est notre cas (58). Le guide d'installation d'Expo décrit encore un autre chemin : construire Expo Go soi-même et passer par TestFlight, avec un abonnement développeur Apple payant. Ce chemin deviendra le seul quand Expo 59 sortira, tant que Cortex restera en 58.
+  - La documentation déclare inclus dans Expo Go les modules natifs que l'app utilise (`expo-sqlite`, `react-native-svg`, `react-native-screens`, `react-native-safe-area-context`). Elle ne dit rien d'`expo-system-ui`, que notre code n'appelle pas.
   - Condition : sur un iPhone, Expo exige un compte Expo, gratuit, le même dans Expo Go et sur le Mac. C'est un compte pour l'outil de développement, pas pour l'app.
   - Ce que cela prouverait : le démarrage, les écrans et la base de données sur iOS. Pas l'APK, ni rien de propre à Android (bouton retour, permissions, barre d'état). Le temps de démarrage mesuré là ne vaudrait pas pour l'APK. Cortex n'y a jamais été essayé.
 - **Un émulateur Android dans GitHub Actions.** À chaque tag, une machine installe l'APK, le lance et vérifie qu'il ne s'arrête pas. Tu n'as rien à faire.
@@ -278,4 +279,4 @@ Les options, qui peuvent se cumuler :
 - **Un téléphone Android prêté, ou un testeur du futur panel.** C'est la seule voie qui prouve tout : installation, démarrage, temps, écran, TalkBack.
   - Conditions : Android 7 ou plus récent. L'APK d'essai suffit pour un téléphone prêté que tu as en main. Pour un testeur, il faut un APK signé avec la vraie clé, donc que tu l'aies créée (`docs/release.md`) et que les questions 4 et 7 soient tranchées. Le planning place le panel plus tard.
 
-Défaut : le travail continue sans essai sur appareil. Chaque ticket reste « fusionné, pas fait ». L'émulateur est proposé comme prochain ticket, pas commencé. Si tu as un iPhone, dis-le : c'est la voie la plus rapide pour voir l'app.
+Défaut : le travail continue sans essai sur appareil. Chaque ticket reste « fusionné, pas fait ». L'émulateur est proposé comme prochain ticket, pas commencé. Si tu as un iPhone, dis-le : si Expo Go s'installe bien depuis l'App Store, tu peux voir l'app sans rien construire.

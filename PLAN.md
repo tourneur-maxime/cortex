@@ -85,7 +85,7 @@ Inventaire du 2027-01-01, rien n'a été supprimé :
 
 - 15 branches distantes de PR fusionnées ou fermées, conservées ;
 - tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`) ;
-- 15 caches Actions, environ 4,5 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
+- 17 caches Actions, environ 4,9 Go, dont 2 caches Gradle d'environ 1,1 Go laissés par les premiers tags d'essai (le workflow n'en crée plus) ;
 - un APK de debug en artefact par tag d'essai, gardé 90 jours.
 
 ### Journal
