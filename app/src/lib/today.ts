@@ -23,6 +23,9 @@ export function formatDay(date: Date): string {
  */
 const order = (tasks: Task[]): Task[] => tasks;
 
+export const isDoneOn = ({ done_at }: Task, now: Date) =>
+  done_at !== null && new Date(done_at).toDateString() === now.toDateString();
+
 export function planDay(tasks: Task[], opened: boolean, now: Date) {
   const ofDay = tasks.filter(({ bucket }) => bucket === 'now');
   const [main, ...others] = order(ofDay.filter(({ status }) => status === 'open'));
@@ -38,8 +41,6 @@ export function planDay(tasks: Task[], opened: boolean, now: Date) {
     /** Y a-t-il de quoi déplier, ou replier ? */
     foldable: folded.length > 0,
     /** Une tâche du jour a été faite aujourd'hui. Une d'hier ne compte pas : le passé ne se montre pas. */
-    someDone: ofDay.some(
-      ({ done_at }) => done_at && new Date(done_at).toDateString() === now.toDateString(),
-    ),
+    someDone: ofDay.some((task) => isDoneOn(task, now)),
   };
 }

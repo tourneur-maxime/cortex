@@ -1,14 +1,14 @@
-import { pairs, typography } from '@cortex/design-tokens';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { pairs, spacing, touchTarget, typography } from '@cortex/design-tokens';
+import { useEffect } from 'react';
+import { AccessibilityInfo, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
 import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { ChampTexte } from '../components/ChampTexte';
 import { Page } from '../components/Page';
 import { isBlank, type Notice, useDraft } from '../lib/capture';
-import { useReading } from '../lib/useReading';
-import { useCaptures } from '../stores/useCaptures';
+import { cardKey, useInbox } from '../lib/useInbox';
+import { isWriting, useWrites } from '../lib/writes';
 
 const INTRO = 'Tout ce qui te passe par la tête peut se poser ici.';
 const FIELD = 'Ce que tu as en tête';
@@ -25,9 +25,10 @@ const READING = {
   refused: 'Ta liste n’a pas pu s’afficher. Rien n’a été effacé.',
 };
 const EMPTY = 'Rien de posé ici pour l’instant.';
-
-/** Combien de captures s'affichent d'un coup : rien ne les retire encore, la liste ne fait que grandir. */
-export const BATCH = 50;
+const PLAN = 'À faire maintenant';
+const PLANNED = 'C’est prévu pour maintenant.';
+const PLANNING_SLOWLY = 'L’enregistrement prend son temps.';
+const NOT_PLANNED = 'Ce n’est pas enregistré. Ton texte est toujours ici.';
 
 /** Le champ et la liste vivent à part : taper une lettre ne redessine pas la liste. */
 export function Inbox() {
@@ -66,19 +67,14 @@ function Saisie() {
 }
 
 /** Lu aussi à voix haute : rien d'autre ne dit au lecteur d'écran ce que le texte est devenu. */
-function Avis({ text }: { text: string }) {
+function Avis({ text, style = styles.onPage }: { text: string; style?: TextStyle }) {
   useEffect(() => AccessibilityInfo.announceForAccessibility(text), [text]);
-  return <Text style={styles.onPage}>{text}</Text>;
+  return <Text style={style}>{text}</Text>;
 }
 
+/** Les captures, et leur passage en tâche. Les défaillances : `useInbox`. */
 function Captures() {
-  const { reading, read } = useReading({
-    store: useCaptures,
-    failure: 'Captures non lues',
-    onLeave: useDraft.getState().leave,
-  });
-  const captures = useCaptures((state) => state.captures);
-  const [limit, setLimit] = useState(BATCH);
+  const { reading, read, cards, more, plan } = useInbox();
 
   if (reading !== 'done')
     return (
@@ -87,17 +83,36 @@ function Captures() {
         {reading === 'refused' && <BoutonDoux label="Réessayer" onPress={() => void read()} />}
       </>
     );
-  if (captures.length === 0) return <Text style={styles.onPage}>{EMPTY}</Text>;
+  if (cards.length === 0) return <Text style={styles.onPage}>{EMPTY}</Text>;
   return (
     <>
-      {captures.slice(0, limit).map(({ id, raw }) => (
+      {cards.map(({ id, raw, waiting }) => (
         <Carte key={id}>
           <Text style={styles.onCard}>{raw}</Text>
+          <Suite id={id} raw={raw} waiting={waiting} onPlan={() => void plan(id)} />
         </Carte>
       ))}
-      {captures.length > limit && (
-        <BoutonDoux label="Voir la suite" onPress={() => setLimit(limit + BATCH)} />
-      )}
+      {more && <BoutonDoux label="Voir la suite" onPress={more} />}
+    </>
+  );
+}
+
+type SuiteProps = { id: string; raw: string; waiting: boolean; onPlan: () => void };
+/** Sous une capture : le bouton, ou ce qu'elle est devenue. */
+function Suite({ id, raw, waiting, onPlan }: SuiteProps) {
+  const mark = useWrites(({ marks }) => marks[cardKey(id)]);
+  if (mark === 'missing') return null;
+  if (!waiting) return <Avis text={PLANNED} style={styles.planned} />;
+  return (
+    <>
+      <BoutonDoux
+        label={PLAN}
+        accessibilityLabel={`${PLAN} : ${raw}`}
+        disabled={isWriting(mark)}
+        onPress={onPlan}
+      />
+      {mark === 'slow' && <Avis key={mark} text={PLANNING_SLOWLY} style={styles.onCard} />}
+      {mark === 'refused' && <Avis key={mark} text={NOT_PLANNED} style={styles.onCard} />}
     </>
   );
 }
@@ -105,4 +120,11 @@ function Captures() {
 const styles = StyleSheet.create({
   onPage: { ...typography.body, color: pairs.page.text },
   onCard: { ...typography.body, color: pairs.card.text },
+  // Aussi haut que le bouton qu'il remplace : les cartes du dessous ne bougent pas.
+  planned: {
+    ...typography.body,
+    ...touchTarget,
+    paddingVertical: spacing.sm,
+    color: pairs.card.text,
+  },
 });

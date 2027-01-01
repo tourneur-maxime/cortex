@@ -68,6 +68,14 @@ function byTask(tasks: Task[], all: Step[]): Record<string, Step[]> {
   return steps;
 }
 
+/** L'état une fois `task` créée. Avant `load`, il reste vide : `load` lira aussi cette écriture. */
+export const withTask =
+  (task: Task) =>
+  (state: TasksState): Partial<TasksState> =>
+    state.loaded
+      ? { tasks: [...state.tasks, task], steps: { ...state.steps, [task.id]: [] } }
+      : state;
+
 export function createTasksStore({ storage, now, newId }: TasksDependencies) {
   return create<TasksState>()((set) => {
     // Avant `load`, l'état reste vide plutôt que partiel : `load` lira aussi ces écritures.
@@ -99,11 +107,7 @@ export function createTasksStore({ storage, now, newId }: TasksDependencies) {
       create: (task) =>
         storage.run(
           (db) => insertTask(db, task, newId(), timestamp()),
-          (created) =>
-            change(({ tasks, steps }) => ({
-              tasks: [...tasks, created],
-              steps: { ...steps, [created.id]: [] },
-            })),
+          (created) => set(withTask(created)),
         ),
       update: (id, changes) =>
         storage.run((db) => updateTask(db, id, changes, timestamp()), replace),

@@ -8,15 +8,18 @@ import { AccessibilityInfo, AppState, type AppStateStatus } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { Database } from '../db/database';
+import { insertTask } from '../db/queries/tasks';
 import { cutAfter, openMigrated } from '../db/testing/appDatabase';
 import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { SLOW_SAVE_MS, useDraft } from '../lib/capture';
+import { BATCH } from '../lib/useInbox';
 import { SLOW_MS } from '../lib/useReading';
+import { detailClosed } from '../lib/useToday';
+import { useWrites } from '../lib/writes';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
 import { useCaptures } from '../stores/useCaptures';
 import { useTasks } from '../stores/useTasks';
-import { BATCH } from './Inbox';
 
 /** Ce que rend l'ouverture de la base. La vraie file de `storage`, sur un vrai SQLite. */
 const mockOpen = jest.fn<Promise<Database>, []>();
@@ -44,6 +47,12 @@ const SLOW =
   'Ta liste prend son temps. Tu peux revenir plus tard, elle s’affichera dès que possible.';
 const REFUSED = 'Ta liste n’a pas pu s’afficher. Rien n’a été effacé.';
 const EMPTY = 'Rien de posé ici pour l’instant.';
+const PLAN = 'À faire maintenant';
+const PLANNED = 'C’est prévu pour maintenant.';
+const PLANNING_SLOWLY = 'L’enregistrement prend son temps.';
+const NOT_PLANNED = 'Ce n’est pas enregistré. Ton texte est toujours ici.';
+/** Le temps pendant lequel un appui vise encore ce qui était là. En dur : le changer se voit. */
+const SAME_TAP = 500;
 const TABS = 3;
 
 let folder: string;
@@ -58,12 +67,17 @@ const unhandled = jest.fn();
 function forget() {
   useCaptures.setState(useCaptures.getInitialState(), true);
   useDraft.setState(useDraft.getInitialState(), true);
+  useWrites.setState(useWrites.getInitialState(), true);
+  detailClosed(-Infinity);
   // Aujourd'hui n'a rien à lire : la base n'est appelée que par l'Inbox.
   useTasks.setState({ ...useTasks.getInitialState(), loaded: true });
 }
 
 beforeEach(async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'performance'] });
+  jest.useFakeTimers({
+    now: new Date(2027, 0, 5, 9),
+    doNotFake: ['nextTick', 'setImmediate', 'performance'],
+  });
   folder = mkdtempSync(join(tmpdir(), 'cortex-inbox-'));
   db = await openMigrated(join(folder, 'cortex.db'));
   mockOpen.mockReset().mockImplementation(async () => db);
@@ -142,7 +156,10 @@ function texts() {
   return all.slice(all.indexOf('Inbox'), -TABS);
 }
 /** Les captures affichées : ce qui n'est pas un texte de l'écran. */
-const ours = ['Inbox', INTRO, FIELD, SAVE, SAVED, SAVING_SLOWLY, NOT_SAVED, EMPTY];
+const ours = [
+  ...['Inbox', INTRO, FIELD, SAVE, SAVED, SAVING_SLOWLY, NOT_SAVED, EMPTY],
+  ...[PLAN, PLANNED, PLANNING_SLOWLY, NOT_PLANNED],
+];
 const listed = () => texts().filter((text) => !ours.includes(text));
 const inBase = async () =>
   (await db.getAll<{ raw: string }>('SELECT raw FROM captures ORDER BY rowid')).map(
@@ -151,11 +168,14 @@ const inBase = async () =>
 
 /** Une base qui se tait jusqu'à `answer()`, ou jusqu'à la fin du test : la file est partagée. */
 let answerLate = () => {};
-function silence() {
+function silence(at = '') {
   let answer = () => {};
   const silent = new Promise<void>((resolve) => (answer = answerLate = resolve));
   mockOpen.mockImplementation(async () => ({
-    exec: async (sql) => (await silent, db.exec(sql)),
+    exec: async (sql) => {
+      if (sql.startsWith(at)) await silent;
+      return db.exec(sql);
+    },
     getAll: (sql, params) => db.getAll(sql, params),
   }));
   return () => act(async () => answer());
@@ -479,6 +499,287 @@ test('lecture refusée : revenir sur l’écran réessaie', async () => {
   expect(screen.getByText(EMPTY)).toBeOnTheScreen();
 });
 
+/** Les cartes, de haut en bas : le texte, puis ce qu'il y a dessous. */
+function cards() {
+  const found: string[][] = [];
+  for (const text of texts().slice(texts().indexOf(SAVE) + 1))
+    if (ours.includes(text)) found.at(-1)?.push(text);
+    else found.push([text]);
+  return found;
+}
+/** « À faire maintenant » sous ce texte. */
+const planButton = (raw: string) => screen.getByRole('button', { name: `${PLAN} : ${raw}` });
+const plan = async (raw: string) => {
+  await pass(SAME_TAP);
+  await fireEvent.press(planButton(raw));
+};
+/** Les tâches et les captures en base. */
+const bothInBase = async () => ({
+  tasks: (await db.getAll<{ title: string }>('SELECT title FROM tasks ORDER BY rowid')).map(
+    ({ title }) => title,
+  ),
+  waiting: (
+    await db.getAll<{ raw: string }>('SELECT raw FROM captures WHERE processed = 0 ORDER BY rowid')
+  ).map(({ raw }) => raw),
+});
+/** L'Inbox avec « a », « b » et « c », « c » en haut. */
+async function showThree() {
+  const view = await show();
+  await note('a\nb\nc');
+  await type('');
+  announce.mockClear();
+  mockOpen.mockClear();
+  return view;
+}
+const refusePlans = () =>
+  db.exec("CREATE TRIGGER refus BEFORE UPDATE ON captures BEGIN SELECT RAISE(ABORT, 'non'); END");
+
+test('« À faire maintenant » : dit après COMMIT seulement, la carte garde sa place', async () => {
+  await showThree();
+  expect(cards()).toEqual([
+    ['c', PLAN],
+    ['b', PLAN],
+    ['a', PLAN],
+  ]);
+  const answer = silence('COMMIT');
+  await plan('b');
+  expect(planButton('b')).toBeDisabled();
+  expect(planButton('a')).toBeEnabled();
+  // Tout est écrit, sauf le COMMIT : rien n'est encore vrai.
+  await pass(999);
+  expect(cards()[1]).toEqual(['b', PLAN]);
+  await pass(1);
+  expect(cards()[1]).toEqual(['b', PLAN, PLANNING_SLOWLY]);
+  await answer();
+
+  expect(cards()).toEqual([
+    ['c', PLAN],
+    ['b', PLANNED],
+    ['a', PLAN],
+  ]);
+  expect(await bothInBase()).toEqual({ tasks: ['b'], waiting: ['a', 'c'] });
+  expect(announce.mock.calls).toEqual([[PLANNING_SLOWLY], [PLANNED]]);
+  expect(screen.getByText(PLANNED)).toHaveStyle({ minHeight: 48 });
+  expect(mockOpen).toHaveBeenCalledTimes(1);
+});
+
+test.each(['lues', 'pas encore lues'])(
+  'tâches %s : la tâche créée est sur Aujourd’hui, après les autres',
+  async (when) => {
+    const now = new Date().toISOString();
+    for (const id of ['Avant 1', 'Avant 2'])
+      await insertTask(db, { title: id, bucket: 'now' }, id, now);
+    useTasks.setState(useTasks.getInitialState(), true);
+    await show();
+    // L'app rouverte sur l'Inbox n'a pas lu les tâches.
+    if (when === 'pas encore lues')
+      await act(async () => useTasks.setState(useTasks.getInitialState(), true));
+    await note('b');
+    await plan('b');
+    await tap('Aujourd’hui');
+    const today = read(screen.root!).filter((text) => ['Avant 1', 'Avant 2', 'b'].includes(text));
+    expect(today.slice(0, 3)).toEqual(['Avant 1', 'Avant 2', 'b']);
+    expect(screen.getByRole('checkbox', { name: 'b' })).toBeOnTheScreen();
+  },
+);
+
+test.each(['d’onglet', 'd’app'])(
+  'changement %s : la carte prévue s’en va, les autres restent',
+  async (way) => {
+    await showThree();
+    await plan('b');
+    await plan('c');
+    expect(cards()).toEqual([
+      ['c', PLANNED],
+      ['b', PLANNED],
+      ['a', PLAN],
+    ]);
+    if (way === 'd’app') {
+      await act(async () => appState('background'));
+      await act(async () => appState('active'));
+    } else {
+      await tap('Aujourd’hui');
+      await tap('Inbox');
+    }
+    expect(cards()).toEqual([['a', PLAN]]);
+  },
+);
+
+test('deux appuis dans le même instant, puis un autre pendant l’écriture : une seule tâche', async () => {
+  await showThree();
+  const answer = silence('COMMIT');
+  await pass(SAME_TAP);
+  const { onClick } = planButton('b').props;
+  const event = { stopPropagation: () => {}, nativeEvent: {} };
+  await act(async () => [onClick(event), onClick(event)]);
+  await plan('b');
+  await answer();
+  expect(await bothInBase()).toEqual({ tasks: ['b'], waiting: ['a', 'c'] });
+  expect(mockOpen).toHaveBeenCalledTimes(1);
+  expect(log).not.toHaveBeenCalled();
+});
+
+test('deux cartes touchées l’une après l’autre, sans attendre : deux tâches', async () => {
+  await showThree();
+  await plan('b');
+  await fireEvent.press(planButton('a'));
+  expect(await bothInBase()).toEqual({ tasks: ['b', 'a'], waiting: ['c'] });
+});
+
+test('refusée : rien n’a changé en base, le texte le dit, le même bouton réessaie', async () => {
+  await showThree();
+  await refusePlans();
+  await plan('b');
+  expect(cards()).toEqual([
+    ['c', PLAN],
+    ['b', PLAN, NOT_PLANNED],
+    ['a', PLAN],
+  ]);
+  expect(await bothInBase()).toEqual({ tasks: [], waiting: ['a', 'b', 'c'] });
+  expect(announce.mock.calls).toEqual([[NOT_PLANNED]]);
+  await db.exec('DROP TRIGGER refus');
+  await plan('b');
+  expect(cards()[1]).toEqual(['b', PLANNED]);
+  expect(await bothInBase()).toEqual({ tasks: ['b'], waiting: ['a', 'c'] });
+});
+
+test('refus arrivé pendant l’absence : il attend, puis s’efface au départ, sans toucher aux tâches', async () => {
+  await showThree();
+  await refusePlans();
+  const answer = silence('BEGIN');
+  await plan('b');
+  await tap('Aujourd’hui');
+  await answer();
+  await act(async () =>
+    useWrites.setState(({ marks }) => ({ marks: { ...marks, 't/status': 'refused' } })),
+  );
+  await tap('Inbox');
+  expect(cards()[1]).toEqual(['b', PLAN, NOT_PLANNED]);
+  await tap('Aujourd’hui');
+  await tap('Inbox');
+  expect(cards()[1]).toEqual(['b', PLAN]);
+  expect(useWrites.getState().marks['t/status']).toBe('refused');
+});
+
+test.each(['après', 'avant'])('écrite %s le retour sur l’Inbox', async (when) => {
+  await showThree();
+  const answer = silence('COMMIT');
+  await plan('b');
+  await tap('Aujourd’hui');
+  if (when === 'avant') await answer();
+  await tap('Inbox');
+  await answer();
+  // Partie entre-temps, la tâche a pu être faite ou supprimée : « C'est prévu » ne se dit plus.
+  expect(cards()).toEqual(
+    when === 'avant'
+      ? [
+          ['c', PLAN],
+          ['a', PLAN],
+        ]
+      : [
+          ['c', PLAN],
+          ['b', PLANNED],
+          ['a', PLAN],
+        ],
+  );
+  expect(await bothInBase()).toEqual({ tasks: ['b'], waiting: ['a', 'c'] });
+});
+
+// BEGIN, SELECT, INSERT, UPDATE, COMMIT.
+test.each([0, 1, 2, 3, 4, 5])(
+  'app arrêtée après %i appels : la capture est ici, ou la tâche existe, jamais les deux',
+  async (limit) => {
+    const view = await showThree();
+    mockOpen.mockImplementation(async () => cutAfter(db, limit).db);
+    await plan('b');
+    expect(cards()[1]).toEqual(limit === 5 ? ['b', PLANNED] : ['b', PLAN, NOT_PLANNED]);
+    await relaunch(view);
+    expect(listed()).toEqual(limit === 5 ? ['c', 'a'] : ['c', 'b', 'a']);
+    expect((await bothInBase()).tasks).toEqual(limit === 5 ? ['b'] : []);
+  },
+);
+
+test.each(['relue', 'pas relue'])(
+  'capture partie de la base, %s : ni tâche, ni texte faux',
+  async (then) => {
+    await showThree();
+    await plan('c');
+    await db.exec("DELETE FROM captures WHERE raw = 'b'");
+    mockOpen.mockImplementationOnce(async () => db);
+    if (then === 'pas relue') mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await plan('b');
+    // Relue, la carte s'en va, et avec elle celle déjà prévue.
+    expect(cards()).toEqual(
+      then === 'relue' ? [['a', PLAN]] : [['c', PLANNED], ['b'], ['a', PLAN]],
+    );
+    expect((await bothInBase()).tasks).toEqual(['c']);
+    expect(log.mock.calls.map(([text]) => text)).toEqual(
+      then === 'relue' ? ['Écriture non faite'] : ['Écriture non faite', 'Captures non relues'],
+    );
+    const marks = Object.values(useWrites.getState().marks).filter(Boolean);
+    expect(marks).toEqual(then === 'relue' ? [] : ['missing']);
+    if (then === 'pas relue') return;
+    // « a » vient de monter sous le doigt.
+    await fireEvent.press(planButton('a'));
+    expect((await bothInBase()).tasks).toEqual(['c']);
+  },
+);
+
+test('capture partie, entre la relecture et sa réponse : « C’est prévu » ne se dit pas un instant', async () => {
+  await showThree();
+  await db.exec("DELETE FROM captures WHERE raw = 'b'");
+  const { load } = useCaptures.getState();
+  const held = Promise.withResolvers<void>();
+  await act(async () =>
+    useCaptures.setState({
+      load: async () => {
+        await load();
+        await held.promise;
+      },
+    }),
+  );
+  await plan('b');
+  // Le store ne l'a plus, la marque dit encore pourquoi.
+  expect(useCaptures.getState().captures).toHaveLength(2);
+  expect(cards()).toEqual([['c', PLAN], ['b'], ['a', PLAN]]);
+  await act(async () => held.resolve());
+  expect(cards()).toEqual([
+    ['c', PLAN],
+    ['a', PLAN],
+  ]);
+  expect(announce).not.toHaveBeenCalled();
+});
+
+test('une capture ajoutée en haut pousse les cartes : les appuis attendent 500 ms', async () => {
+  await showThree();
+  await note('d');
+  await pass(SAME_TAP - 1);
+  await fireEvent.press(planButton('c'));
+  expect((await bothInBase()).tasks).toEqual([]);
+  await pass(1);
+  await fireEvent.press(planButton('c'));
+  expect((await bothInBase()).tasks).toEqual(['c']);
+  // La suivante arrive au-dessus, la carte prévue garde sa place.
+  await note('e');
+  expect(listed()).toEqual(['e', 'd', 'c', 'b', 'a']);
+});
+
+test('« Voir la suite » touché deux fois : la carte arrivée dessous attend', async () => {
+  await show();
+  await note(Array.from({ length: BATCH + 1 }, (_, i) => `ligne ${i}`).join('\n'));
+  await pass(SAME_TAP);
+  await tap('Voir la suite');
+  await fireEvent.press(planButton('ligne 0'));
+  expect((await bothInBase()).tasks).toEqual([]);
+});
+
+test('l’horloge du téléphone recule : les cartes répondent toujours', async () => {
+  await showThree();
+  jest.setSystemTime(new Date(2027, 0, 5, 8));
+  await fireEvent.press(planButton('b'));
+  expect((await bothInBase()).tasks).toEqual(['b']);
+});
+
 /** docs/copy-tone.md : mots interdits, 15 mots au plus par phrase, un emoji au plus par écran. */
 function expectTone() {
   const props = ['accessibilityLabel', 'placeholder'].flatMap((name) =>
@@ -526,6 +827,17 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   await note('maman');
   check(NOT_SAVED);
   await db.exec('DROP TRIGGER refus');
+  await type('');
+  await refusePlans();
+  await plan('du pain');
+  check(NOT_PLANNED);
+  await db.exec('DROP TRIGGER refus');
+  const lately = silence('COMMIT');
+  await plan('du pain');
+  await pass(1000);
+  check(PLANNING_SLOWLY);
+  await lately();
+  check(PLANNED);
   await note(Array.from({ length: BATCH }, (_, i) => `ligne ${i}`).join('\n'));
   check('Voir la suite');
 });

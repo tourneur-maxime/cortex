@@ -8,7 +8,7 @@
 4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `2c36a47` après la PR 26, 527 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a est fusionné, B3b est en PR. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-01** : `main` à `fe1d113` après la PR 27, 596 tests de l'app et 24 des scripts (4 sautés sans JDK). B3a et B3b sont fusionnés, B3c est en PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -46,7 +46,7 @@ Faite le 2027-01-01, avant tout code. Les choix de cette section sont ceux de la
 ### Constat
 
 - Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:38`).
-- Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:27`).
+- Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:30`).
 - L'onglet Inbox ne montre que les captures (`app/src/screens/Inbox.tsx:80`).
 - Aucun écran ne crée de tâche : l'action `create` de `app/src/stores/useTasks.ts` n'est appelée que par les tests.
 - Aucun document ne dit où créer une tâche à la main : `docs/planification.md:77` ne décrit que le chemin capture, inbox, tâche (`QUESTIONS.md` 34 et 35).
@@ -69,7 +69,7 @@ B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les test
 
 ### Patron d'écriture commun
 
-`lib/writes.ts` porte les écritures de B3. Les marques `saving`, `slow` et `refused` sont gardées hors de React, pour survivre au départ de l'écran. Aucun texte n'annonce un fait avant le COMMIT. `useToday` n'est pas migré vers ce patron.
+`lib/writes.ts` porte les écritures de B3. Les marques `saving`, `slow` et `refused` sont gardées hors de React, pour survivre au départ de l'écran. Aucun texte n'annonce un fait avant le COMMIT. `useToday` n'y est pas migré, sauf « Je la remets » (B3c).
 
 | Point de défaillance | Ce qui se passe |
 | --- | --- |
@@ -103,20 +103,20 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 ### À signaler
 
 - Réordonner les étapes se fait par les boutons « Monter » et « Descendre » : aucune bibliothèque de geste (B3d).
-- B3c emploie `processed` pour un geste manuel, alors que `docs/architecture.md:97` dit « traité par l'IA nocturne » : la ligne est à compléter dans B3c.
+- B3c emploie `processed` pour un geste manuel, alors que `docs/architecture.md:97` dit « traité par l'IA nocturne » : la ligne est complétée dans B3c.
 - `docs/architecture.md` (section 4) est à compléter avec la table `timer` (B3e).
 - L'esquisse 4 porte deux emoji pour un maximum d'un par écran (`docs/copy-tone.md`) : l'écran de B3 s'en tient au maximum.
 - Le MINEUR « confirmation ambiguë » de B2a sera corrigé dans B3d.
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 26 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3) et 26 (B3a, étapes : requêtes et état) sont fusionnées, `main` à `2c36a47`. B3b (détail, statuts, suppression, patron d'écriture) est en PR ; B3c à B3e suivent. Prochain numéro libre de `QUESTIONS.md` : 39. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-01** : les PR 1 à 27 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état) et 27 (B3b, détail, statuts, suppression, patron d'écriture) sont fusionnées, `main` à `fe1d113`. B3c (création depuis l'Inbox, retour arrière d'une coche) est en PR ; B3d et B3e suivent. Prochain numéro libre de `QUESTIONS.md` : 39. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
 **A1 à A5 sont fusionnés, pas « faits »** au sens d'`AGENTS.md` (7) : aucun essai sur un appareil réel, et le propriétaire n'a pas de téléphone Android (2027-01-01, journal). Une autre voie d'essai est à trouver (`QUESTIONS.md` 20). A5 n'a qu'un critère partiel : un tag d'essai produit un APK signé en clé de debug ; « installable » et le chemin « vraie clé » n'ont jamais été prouvés. La revue de complétion d'A3 a rendu MINEUR, défauts traités par la PR 11, fusionnée.
 
-**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule, avec B2a ChampTexte (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg`, chargement d'image compris, est compilée dans l'APK (`QUESTIONS.md` 11). Réglages est provisoire ; le détail d'une tâche ne l'est plus (B3b). Aujourd'hui reste vide tant que rien ne crée de tâche (B2b, ou B3c). Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
+**Ce que l'APK de production contient.** La démo est exclue du bundle de production. Jauge, Anneau et le code JavaScript de `react-native-svg` n'y sont donc pas ; `BoutonDoux`, `Page` et les tokens y sont, et avec B1 Carte, Case et Pilule, avec B2a ChampTexte (constaté sur un export Android local, l'APK n'a pas été ouvert). La partie native de `react-native-svg`, chargement d'image compris, est compilée dans l'APK (`QUESTIONS.md` 11). Réglages est provisoire ; le détail d'une tâche ne l'est plus (B3b). Aujourd'hui reste vide tant que « À faire maintenant » (B3c) n'a pas été touché dans l'Inbox. Installer l'APK prouverait le démarrage, la navigation et la persistance, pas les composants absents (`QUESTIONS.md` 16).
 
 ### Avant le premier APK distribué
 
@@ -166,7 +166,13 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - à savoir : le vidage du champ pendant une composition au clavier (correction automatique, saisie asiatique) n'est pas prouvable sous Jest (`QUESTIONS.md` 20) ;
   - le 2027-01-01, au premier `npm test` d'une vérification, deux tests ont dépassé 5 s (`app/App.test.tsx`, `app/src/tokens.test.tsx`) pendant que d'autres suites tournaient ; pas revus en quatre relances.
 - B2b : garé (`QUESTIONS.md` 27). Jusque-là, rien n'est trié automatiquement : ce qui est capturé reste dans l'Inbox, et n'arrivera sur Aujourd'hui que par ton geste, avec le bouton de B3c (`QUESTIONS.md` 35).
-- B3b, aucun essai sur appareil : la place exacte des boutons sous le doigt et la lecture à voix haute ne sont prouvées que par les réglages (`QUESTIONS.md` 20).
+- B3b et B3c, aucun essai sur appareil : la place exacte des boutons sous le doigt et la lecture à voix haute ne sont prouvées que par les réglages (`QUESTIONS.md` 20).
+- B3c, restes :
+  - un refus ou une lenteur ajoute un texte sous le bouton et pousse les cartes du dessous, sans retenir les appuis : à juger sur un appareil (`QUESTIONS.md` 20) ;
+  - les textes de la saisie (lenteur, refus, départ de « C'est capturé ✓ ») déplacent aussi les cartes, sans garde (`app/src/lib/useInbox.ts`) : à juger sur un appareil (20) ;
+  - après « Je la remets », « + N choses cachées » et « Je m'y mets → » répondent tout de suite, seules les cases attendent : à juger sur un appareil (20) ;
+  - « Tu as coché : » apparaît sans annonce à voix haute : un lecteur d'écran ne la trouve qu'en parcourant l'écran ;
+  - une tâche terminée ou laissée de côté depuis son détail ne se retrouve plus une fois le détail quitté (`QUESTIONS.md` 25).
 - B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
@@ -243,6 +249,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : conception de B3 écrite (« Conception de B3 ») ; entrées 34 à 37 ouvertes.
 - 2027-01-01 : PR 25 (cette conception) et PR 26 (B3a) fusionnées, `main` à `2c36a47`.
 - 2027-01-01 : B3b en PR ; entrée 38 ouverte (textes de l'écran absents de la 36).
+- 2027-01-01 : PR 27 (B3b) fusionnée, `main` à `fe1d113`. B3c en PR, sur les défauts des entrées 25, 34 et 35.
 
 ## Rétrospective de la Phase 0
 

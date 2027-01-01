@@ -14,13 +14,26 @@
  *   case qui en remplace une autre ignore les appuis pendant `SAME_TAP_MS` : le doigt visait l'ancienne.
  * - Détail fermé par un appui (« Revenir », « Je la supprime ») : pendant `SAME_TAP_MS`, le suivant visait
  *   encore le détail, aucune case ne répond. Un retour d'onglet, dans l'app ou par le geste ne retient rien.
+ * - « Je la remets », sous la liste, défait la dernière coche, puis celle d'avant. La ligne ne montre qu'une
+ *   tâche faite dans le store, donc après COMMIT, et faite aujourd'hui, sauf si un essai est en cours ou
+ *   refusé. Elle s'en va quand la personne quitte l'écran ou l'app. L'écriture suit `writes.ts` : le bouton
+ *   attend sa réponse, lenteur et refus se disent sous lui, il réessaie. Propres à cette écriture :
+ *   - Écran quitté pendant l'écriture : elle va au bout. Refusée, sa ligne attend le retour, avec son texte.
+ *     Une coche enregistrée pendant l'absence a aussi sa ligne au retour, le jour même.
+ *   - Autre tâche cochée pendant l'écriture, ou après un refus : sa ligne attend derrière. Un refus reste
+ *     devant jusqu'à un essai réussi ou au départ : masqué, il s'effacerait au départ sans avoir été lu.
+ *   - Tâche disparue : sa ligne s'en va, sans texte, et la liste est relue. Relecture refusée : journalisée.
+ *   - App arrêtée : la transaction laisse la tâche faite ou la rend ouverte. La ligne, elle, est perdue.
+ *   - Double appui : la ligne d'une autre tâche, ou la même déplacée, arrive sous le doigt. Elle ignore les
+ *     appuis `SAME_TAP_MS` après chaque mouvement, et les cases aussi quand une tâche vient de revenir.
  * - Minuit, app ouverte : la date suit à la prochaine coche, ou au retour sur l'écran ou dans l'app.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { StorageError, useTasks } from '../stores/useTasks';
-import { planDay } from './today';
+import { isDoneOn, planDay } from './today';
 import { useReading } from './useReading';
+import { found, isWriting, leave as leaveWrites, useWrites, write } from './writes';
 
 export const SAME_TAP_MS = 500;
 
@@ -29,6 +42,12 @@ let closedAt = -Infinity;
 export const detailClosed = (at = Date.now()) => {
   closedAt = at;
 };
+/** L'appui visait encore ce qui était là avant : le détail qui vient de se fermer, ou ce qui a bougé à `at`. */
+export const tooSoon = (...at: number[]) =>
+  // `abs` : l'horloge du téléphone peut reculer.
+  [closedAt, ...at].some((one) => Math.abs(Date.now() - one) < SAME_TAP_MS);
+
+const SCOPE = 'coches/';
 
 type Mark = 'saving' | 'done' | 'refused' | undefined;
 type Marks = Record<string, Mark>;
@@ -41,12 +60,23 @@ export function useToday() {
   const [opened, setOpened] = useState(false);
   const [marks, setMarks] = useState<Marks>({});
   const writing = useRef(new Set<string>());
+  /** Les tâches cochées pendant cette visite, la dernière à la fin. */
+  const [done, setDone] = useState<string[]>([]);
+  const putLast = (id: string) => setDone((ids) => [...ids.filter((one) => one !== id), id]);
+  const undoing = useWrites((state) => state.marks);
+  const movedAt = useRef(-Infinity);
+  const restoredAt = useRef(-Infinity);
   /** Les cases affichées, de haut en bas, et depuis quand chacune en remplace une autre. */
   const slots = useRef<{ id: string; since: number }[]>([]);
 
   const enter = useCallback(() => setNow(new Date()), []);
   // En partant, pas au retour : un refus arrivé pendant l'absence n'a pas encore été vu.
-  const leave = useCallback(() => setMarks(without('refused')), []);
+  const leave = useCallback(() => {
+    setMarks(without('refused'));
+    const { marks: writes } = useWrites.getState();
+    setDone((ids) => ids.filter((id) => isWriting(writes[SCOPE + id])));
+    leaveWrites(SCOPE);
+  }, []);
   const { reading, read } = useReading({
     store: useTasks,
     failure: 'Tâches non lues',
@@ -74,10 +104,34 @@ export function useToday() {
     });
   });
 
+  // Un essai en cours ou refusé reste à l'écran, même le lendemain de la coche.
+  const undoable = done.flatMap((id) => {
+    const task = tasks.find((one) => one.id === id);
+    const mark = undoing[SCOPE + id];
+    if (task?.status !== 'done' || ticked(id) || mark === 'missing') return [];
+    return mark || isDoneOn(task, now) ? [{ task, mark }] : [];
+  });
+  const undo = undoable.find(({ mark }) => mark) ?? undoable.at(-1);
+
+  const layout = [undo?.task.id, ...[...plan.next, ...plan.revealed].map(({ id }) => id)].join();
+  useEffect(() => {
+    movedAt.current = Date.now();
+  }, [layout]);
+
+  const putBack = async (id: string) => {
+    if (tooSoon(movedAt.current)) return;
+    const outcome = await write(SCOPE + id, () => setStatus(id, 'open'));
+    if (outcome === 'saved') restoredAt.current = Date.now();
+    if (outcome !== 'missing') return;
+    await load().then(
+      () => found(SCOPE),
+      (error: unknown) => console.error('Tâches non relues', error),
+    );
+  };
+
   const check = async (id: string) => {
     const since = slots.current.find((slot) => slot.id === id)?.since ?? -Infinity;
-    const moved = [since, closedAt].some((at) => Math.abs(Date.now() - at) < SAME_TAP_MS);
-    if (moved || ticked(id) || writing.current.has(id)) return;
+    if (tooSoon(since, restoredAt.current) || ticked(id) || writing.current.has(id)) return;
     writing.current.add(id);
     const today = new Date();
     const newDay = today.toDateString() !== now.toDateString();
@@ -86,6 +140,7 @@ export function useToday() {
     let mark: Mark = 'done';
     try {
       await setStatus(id, 'done');
+      putLast(id);
     } catch (error) {
       console.error('Tâche non cochée', error);
       const missing = error instanceof StorageError && error.reason === 'missing';
@@ -109,5 +164,8 @@ export function useToday() {
     ticked,
     refused: (id: string) => marks[id] === 'refused',
     check,
+    /** La coche à défaire, et où en est cette écriture. */
+    undo,
+    putBack,
   };
 }

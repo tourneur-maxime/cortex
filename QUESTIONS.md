@@ -290,7 +290,7 @@ Défaut : le travail continue sans essai sur appareil. Chaque ticket reste « fu
 
 Quelles tâches ont leur place sur Aujourd'hui, et que devient celle que tu n'as pas faite ?
 
-Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'au tri (B2b) ou à B3, rien dans l'app ne crée de tâche : tu ne verras que l'écran vide.
+Cas concret : lundi, « Appeler le dentiste » est prévue pour maintenant. Tu ne la fais pas. Mardi matin, elle est toujours là, à la même place, sans date ni mention de la veille. Une tâche faite ou abandonnée, elle, n'est plus à l'écran. Faits du code : l'écran prend les tâches rangées dans « maintenant » (`bucket = 'now'`) et encore ouvertes ; une échéance passée (`due_at`) n'est pas affichée. Jusqu'au tri (B2b), une tâche n'y entre que par ton geste, depuis l'Inbox (question 35).
 
 - Seulement « maintenant » : la liste ne contient que ce que tu y as mis.
 - Ajouter ce qui arrive à échéance aujourd'hui : une échéance ne passe pas inaperçue, mais des tâches apparaissent sans que tu les aies choisies.
@@ -325,13 +325,13 @@ Défaut : une de plus. L'esquisse dit « 2-3 suivantes » : l'écran en montre 2
 
 Comment termines-tu une tâche depuis Aujourd'hui, et que se passe-t-il si tu coches par erreur ?
 
-Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, rien dans l'app ne permet encore de la retrouver. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
+Cas concret : tu coches « Arroser la plante ». Elle reste cochée une demi-seconde, puis quitte l'écran et la suivante prend sa place, sans félicitation ni compteur. Si c'était une erreur, une ligne sous la liste dit « Tu as coché : », le titre, et « Je la remets » la fait revenir à sa place. Sans minuteur : elle part quand tu quittes l'écran ou l'app. Deux exceptions : une coche enregistrée pendant ton absence a sa ligne à ton retour, le jour même ; une remise refusée attend ton retour, même le lendemain. Après plusieurs coches, la ligne les remonte une à une, une remise refusée d'abord. Une tâche terminée depuis son détail n'y est pas : « Je la reprends » la fait revenir tant que tu n'as pas quitté le détail. LA chose du moment n'a pas de case, comme dans l'esquisse : « Je m'y mets » ouvre son détail, où « C'est fait » la termine depuis B3b (« Pause/Fini » est dans B4, `docs/backlog.md`, ligne 53). Le texte « C'est tout pour aujourd'hui » (question 26) peut donc s'afficher.
 
-- Garder ainsi : l'écran reste calme, le retour en arrière attend B3.
-- Ajouter « Annuler » quelques secondes après une coche : l'erreur se rattrape, un texte de plus apparaît puis disparaît.
+- Garder ainsi : l'erreur se rattrape sans se presser, la ligne reste à l'écran tant que tu y es.
+- Ne montrer la ligne que quelques secondes : l'écran redevient calme, mais il faut réagir vite.
 - Ajouter une case à LA chose du moment : elle se termine en un appui, sans passer par son détail.
 
-Défaut : garder ainsi, et proposer le retour en arrière dans B3.
+Défaut : garder ainsi. Tu n'as pas répondu à cette question : la session a reformulé les options et le défaut, parce que le retour en arrière existe maintenant. Le défaut d'avant disait : « garder ainsi, et proposer le retour en arrière dans B3 ».
 
 ## 26
 
@@ -341,7 +341,7 @@ Cas concret : tu ouvres Cortex. Le titre est la date, « Vendredi 1er janvier »
 
 - des tâches : « Une seule chose à la fois. Le reste attend sagement. » (esquisse) ;
 - aucune tâche : « Rien ne t'attend ici pour l'instant. Tu peux refermer l'app tranquillement. » ;
-- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (écrit et testé, mais tu ne peux pas le voir tant que LA chose du moment ne peut pas être terminée : question 25) ;
+- tout est fait aujourd'hui : « C'est tout pour aujourd'hui. Tu peux en rester là. » (tu le vois quand tu termines la dernière tâche du jour depuis son détail : question 25) ;
 - la liste se lit : « Ta liste arrive. », puis après 5 secondes « Ta liste prend son temps. Tu peux revenir plus tard, elle s'affichera dès que possible. » Limite déduite du code, à constater sur un appareil (question 20) : si la toute première lecture ne répond jamais, revenir dans l'app n'y change rien, et seul un redémarrage complet de l'app peut aider. Le texte ne le dit pas, et reste ainsi par défaut ;
 - la liste ne s'ouvre pas : « Ta liste n'a pas pu s'afficher. Rien n'a été effacé. », bouton « Réessayer » ;
 - une coche n'est pas enregistrée : « La case n'a pas pu s'enregistrer. Ta tâche est toujours là. » Ce texte s'efface quand tu quittes l'écran ou l'app, ou à la première coche d'un nouveau jour. Un refus arrivé pendant ton absence reste affiché à ton retour.
@@ -389,7 +389,7 @@ Défaut : le champ en haut de l'Inbox, sans bascule Voix.
 
 Que devient un texte en vrac, et peux-tu en retirer une ligne ?
 
-Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides, ou faites de caractères invisibles, sont ignorées ; deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur, tant que B2b ou B3 ne l'apporte pas.
+Cas concret : tu écris « du pain », « rappeler maman » et « trier le garage », sur trois lignes, puis un appui. L'Inbox montre trois cartes, la dernière ligne en haut. Les lignes vides, ou faites de caractères invisibles, sont ignorées ; deux lignes identiques font deux cartes. Au-delà de 50 cartes, « Voir la suite » montre les suivantes. Limite actuelle : une carte ne se modifie pas et ne se retire pas, même notée par erreur. Elle peut seulement devenir une tâche (question 35).
 
 - Une ligne = une capture : chaque idée pourra devenir une tâche. Une phrase coupée par « Entrée » fait deux cartes.
 - Tout le texte = une seule capture : rien n'est découpé, mais trois idées restent collées dans la même carte.
@@ -440,7 +440,7 @@ Défaut : garder ainsi, rien de plus n'est construit sans ta réponse.
 
 Un passage très bref hors de l'app doit-il effacer le message à l'écran ?
 
-Cas concret, sur iPhone : tu notes « pain », « C'est capturé ✓ » s'affiche, tu ouvres le centre de contrôle ou le volet des notifications, puis tu reviens : le message n'est plus là. Sur Aujourd'hui, le message d'une coche refusée disparaît de la même façon. Fait du code (`app/src/lib/useReading.ts`) : ce passage compte comme un départ. Jamais vu sur un iPhone (question 20).
+Cas concret, sur iPhone : tu notes « pain », « C'est capturé ✓ » s'affiche, tu ouvres le centre de contrôle ou le volet des notifications, puis tu reviens : le message n'est plus là. Sur Aujourd'hui, le message d'une coche refusée disparaît de la même façon. La carte « C'est prévu pour maintenant. » aussi, et la ligne « Tu as coché : » : la coche ne se rattrape alors plus. Fait du code (`app/src/lib/useReading.ts`) : ce passage compte comme un départ. Jamais vu sur un iPhone (question 20).
 
 - Garder : un message vu une fois suffit, l'écran est propre au retour.
 - N'effacer qu'au vrai changement d'écran, ou après un passage complet en arrière-plan : le message est encore là après un coup d'œil ailleurs, au cas où tu ne l'avais pas lu.
@@ -451,13 +451,13 @@ Défaut : laissé tel quel, à juger sur un appareil (question 20).
 
 Où arrive une tâche que tu crées toi-même ?
 
-Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 27), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
+Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 38), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
 
 - Dans « maintenant » : elle entre dans Aujourd'hui, après les autres. Si trois tâches y sont déjà, elle est derrière « + N choses cachées ».
 - Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.
 - Dans « inbox », montrée à côté de tes captures : rien n'entre dans Aujourd'hui sans un second geste, et l'Inbox est à modifier.
 
-Défaut : « maintenant ». C'est une constante (`MANUAL_BUCKET`), à revoir avec le tri (question 27).
+Défaut : « maintenant ». C'est une constante (`MANUAL_BUCKET`, `app/src/stores/useCaptures.ts`), à revoir avec le tri (question 27). Le texte « C'est prévu pour maintenant. » est à changer avec elle.
 
 ## 35
 
@@ -469,7 +469,7 @@ Cas concret : tu as noté « appeler le dentiste » dans l'Inbox et tu veux le f
 - Un champ sur Aujourd'hui : tu crées sans passer par l'Inbox, mais il y a deux endroits où écrire, et aucune esquisse ne le montre.
 - Nulle part pour l'instant : Aujourd'hui reste vide, et le détail, les étapes et le chrono ne s'ouvrent pas.
 
-À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut nuance celui de la question 27 (« Aujourd'hui reste vide ») : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique.
+À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut nuance celui de la question 27 (« Aujourd'hui reste vide ») : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique. Après ton appui, la carte reste à sa place, sans bouton, et s'en va quand tu quittes l'écran : un appui par erreur ne se reprend pas dans l'Inbox, seulement depuis la tâche.
 
 Défaut : le bouton sur chaque carte (choix de la session pendant ton absence, réversible : retirer le bouton).
 
@@ -479,13 +479,13 @@ Les textes de l'écran d'une tâche (B3) te conviennent-ils ? Ils suivent `docs/
 
 Cas concret : tu notes « appeler le dentiste », tu touches « À faire maintenant », puis tu ouvres la tâche. Selon le moment :
 
-- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » ;
+- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ce n'est pas enregistré. Ton texte est toujours ici. » ;
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
 - les étapes : « Pas encore d'étape. La première peut être toute petite. », « J'ajoute ces étapes » ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » ;
-- sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ».
+- sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
 Les options : les garder, ou en changer un. Ils s'écrivent au fil des PR B3b à B3e et peuvent encore bouger.
 

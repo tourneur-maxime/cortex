@@ -13,6 +13,7 @@ import type { NodeDatabase } from '../db/testing/nodeDatabase';
 import { taskRow } from '../db/testing/tasks';
 import { SLOW_MS } from '../lib/useReading';
 import { detailClosed, SAME_TAP_MS } from '../lib/useToday';
+import { useWrites } from '../lib/writes';
 import { Navigation } from '../navigation/Navigation';
 import type { StackParams } from '../navigation/routes';
 import { useCaptures } from '../stores/useCaptures';
@@ -34,6 +35,10 @@ const EMPTY = 'Rien ne t’attend ici pour l’instant. Tu peux refermer l’app
 const ALL_DONE = 'C’est tout pour aujourd’hui. Tu peux en rester là.';
 const NOT_SAVED = 'La case n’a pas pu s’enregistrer. Ta tâche est toujours là.';
 const MAIN = 'Je m’y mets →';
+const TICKED = 'Tu as coché :';
+const UNDO = 'Je la remets';
+const UNDOING_SLOWLY = 'L’enregistrement prend son temps.';
+const NOT_BACK = 'Ta tâche n’a pas pu revenir. Elle est toujours cochée.';
 
 let db: NodeDatabase;
 let log: jest.SpyInstance;
@@ -51,6 +56,7 @@ beforeEach(async () => {
   db = await openMigrated();
   mockOpen.mockReset().mockImplementation(async () => db);
   useTasks.setState(useTasks.getInitialState(), true);
+  useWrites.setState(useWrites.getInitialState(), true);
   detailClosed(-Infinity);
   // L'Inbox, où ces tests font un détour, n'a rien à lire : les appels à la base sont ceux d'ici.
   useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
@@ -115,7 +121,21 @@ type Node = NonNullable<typeof screen.root>;
 function texts(node: Node | string = screen.root!): string[] {
   return typeof node === 'string' ? [node] : node.children.flatMap((child) => texts(child as Node));
 }
-const visible = () => texts().filter((text) => text.startsWith('Tâche '));
+/** Les tâches de la liste, sans celle de la ligne « Tu as coché : ». */
+const visible = () => {
+  const all = texts();
+  const end = all.indexOf(TICKED);
+  return all.slice(0, end < 0 ? undefined : end).filter((text) => text.startsWith('Tâche '));
+};
+/** La ligne sous la liste : le titre, puis ce qu'il y a dessous. Vide si elle n'y est pas. */
+const line = () => {
+  const all = texts();
+  const from = all.indexOf(TICKED) + 1;
+  const below = all.slice(from + 1, from + 3);
+  return from
+    ? [all[from], ...below.filter((text) => [UNDO, UNDOING_SLOWLY, NOT_BACK].includes(text))]
+    : [];
+};
 const named = (from: number, to: number) =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => `Tâche ${from + i}`);
 
@@ -259,18 +279,20 @@ test('« Je m’y mets » ouvre le détail de la chose du moment ; au retour, la
   expect(visible()).toEqual(named(1, 3));
 });
 
-test('cocher : faite en base, la suivante prend la place, sans message', async () => {
+test('cocher : faite en base, la suivante prend la place, et de quoi la remettre, sans plus', async () => {
   await addMany(5);
   await show();
   const before = texts();
   await tick('Tâche 2');
 
   expect(await status('Tâche 2')).toBe('done');
+  expect(line()).toEqual([]);
   await pause();
   expect(visible()).toEqual(['Tâche 1', 'Tâche 3', 'Tâche 4']);
+  expect(line()).toEqual(['Tâche 2', UNDO]);
   expect(screen.getByText('+ 1 chose cachée')).toBeOnTheScreen();
-  // Rien de plus à l'écran : ni félicitation, ni compteur de tâches faites.
-  expect(texts()).toHaveLength(before.length);
+  // Rien d'autre à l'écran : ni félicitation, ni compteur de tâches faites.
+  expect(texts()).toHaveLength(before.length + 3);
   expect(announce).not.toHaveBeenCalled();
 });
 
@@ -772,6 +794,367 @@ test('tout est fait : le texte le dit le jour même, et le lendemain ne montre r
   expect(screen.getByText(EMPTY)).toBeOnTheScreen();
 });
 
+const refuseUndo = () =>
+  db.exec(`CREATE TRIGGER refus BEFORE UPDATE ON tasks WHEN NEW.status = 'open'
+    BEGIN SELECT RAISE(ABORT, 'refus'); END`);
+/** Coche, puis attend que la ligne soit là et réponde. */
+const tickAndWait = async (name: string) => {
+  await tick(name);
+  await pause();
+  await pause();
+};
+
+test('« Je la remets » : ouverte en base, à son ancienne place, la ligne s’en va', async () => {
+  await addMany(5);
+  await show();
+  const before = texts();
+  await tickAndWait('Tâche 2');
+  // Sans minuteur : la ligne attend.
+  await pass(3_600_000);
+  await tap(UNDO);
+  expect(
+    await db.getAll("SELECT * FROM tasks WHERE status <> 'open' OR done_at IS NOT NULL"),
+  ).toEqual([]);
+  expect(texts()).toEqual(before);
+  expect(box('Tâche 2')).not.toBeChecked();
+});
+
+test('plusieurs coches se remontent une à une, et un double appui n’en remet qu’une', async () => {
+  await addMany(5);
+  await show();
+  await tickAndWait('Tâche 2');
+  await tickAndWait('Tâche 3');
+  expect(line()).toEqual(['Tâche 3', UNDO]);
+  await tap(UNDO);
+  expect(line()).toEqual(['Tâche 2', UNDO]);
+  await pass(SAME_TAP_MS - 1);
+  await tap(UNDO);
+  expect([await status('Tâche 2'), await status('Tâche 3')]).toEqual(['done', 'open']);
+  await pass(1);
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  expect(line()).toEqual([]);
+});
+
+test('la ligne vient d’apparaître : un appui dans les 500 ms est ignoré', async () => {
+  await addMany(3);
+  await show();
+  await tick('Tâche 2');
+  await pause();
+  await pass(499);
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('done');
+  await pass(1);
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+});
+
+test('la ligne monte sous le doigt quand la liste raccourcit : elle attend aussi', async () => {
+  await addMany(3);
+  await show();
+  await tickAndWait('Tâche 2');
+  await db.getAll('DELETE FROM tasks WHERE id = ?', ['Tâche 3']);
+  await tick('Tâche 3');
+  expect(visible()).toEqual(['Tâche 1']);
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('done');
+});
+
+test('la case revenue là où était le bouton ignore le second appui', async () => {
+  await addMany(2);
+  await show();
+  await tickAndWait('Tâche 2');
+  await tap(UNDO);
+  await pass(SAME_TAP_MS - 1);
+  await tick('Tâche 2');
+  expect(await status('Tâche 2')).toBe('open');
+  await pass(1);
+  await tick('Tâche 2');
+  expect(await status('Tâche 2')).toBe('done');
+  await pause();
+  expect(line()).toEqual(['Tâche 2', UNDO]);
+});
+
+test('l’horloge recule : « Je la remets », puis la case, répondent toujours', async () => {
+  await addMany(3);
+  await show();
+  await tick('Tâche 2');
+  await pause();
+  jest.setSystemTime(new Date(2027, 0, 5, 8));
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  jest.setSystemTime(new Date(2027, 0, 5, 7));
+  await tick('Tâche 2');
+  expect(await status('Tâche 2')).toBe('done');
+});
+
+test.each(Object.keys(trips))('départ %s : la ligne n’est plus là au retour', async (trip) => {
+  const { leave, back } = trips[trip]!;
+  await addMany(4);
+  await show();
+  await tickAndWait('Tâche 2');
+  await tickAndWait('Tâche 3');
+  await leave();
+  await back();
+  expect(line()).toEqual([]);
+  expect([await status('Tâche 2'), await status('Tâche 3')]).toEqual(['done', 'done']);
+});
+
+test('remise refusée : toujours cochée en base, le texte le dit, le même bouton réessaie', async () => {
+  await addMany(3);
+  await show();
+  await tickAndWait('Tâche 2');
+  await refuseUndo();
+  await tap(UNDO);
+  expect(line()).toEqual(['Tâche 2', UNDO, NOT_BACK]);
+  expect(await status('Tâche 2')).toBe('done');
+  expect(announce.mock.calls).toEqual([[NOT_BACK]]);
+  await db.exec('DROP TRIGGER refus');
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  expect(line()).toEqual([]);
+});
+
+test('remise muette : dit après 1 s, un second appui n’écrit rien, revenue après COMMIT', async () => {
+  await addMany(3);
+  await show();
+  await tickAndWait('Tâche 2');
+  mockOpen.mockClear();
+  const answer = silence();
+  await tap(UNDO);
+  await pass(999);
+  expect(line()).toEqual(['Tâche 2', UNDO]);
+  await pass(1);
+  expect(line()).toEqual(['Tâche 2', UNDO, UNDOING_SLOWLY]);
+  expect(screen.getByRole('button', { name: UNDO })).toBeDisabled();
+  await tap(UNDO);
+  expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
+  await answer();
+  expect(visible()).toEqual(named(1, 3));
+  expect(line()).toEqual([]);
+  expect(mockOpen).toHaveBeenCalledTimes(1);
+});
+
+test.each(['le jour même', 'le lendemain'])(
+  'remise refusée pendant l’absence, retour %s : dite au retour, effacée au départ suivant',
+  async (day) => {
+    await addMany(4);
+    await show();
+    await tickAndWait('Tâche 2');
+    await tickAndWait('Tâche 3');
+    await refuseUndo();
+    const answer = silence();
+    await tap(UNDO);
+    await tap('Inbox');
+    await answer();
+    if (day === 'le lendemain') jest.setSystemTime(new Date(2027, 0, 6, 8));
+    await tap('Aujourd’hui');
+    expect(line()).toEqual(['Tâche 3', UNDO, NOT_BACK]);
+    expect(await status('Tâche 3')).toBe('done');
+    await tap('Inbox');
+    await tap('Aujourd’hui');
+    expect(line()).toEqual([]);
+    expect(Object.values(useWrites.getState().marks).filter(Boolean)).toEqual([]);
+  },
+);
+
+test('retour pendant la remise : sa ligne, seule gardée, dit encore où elle en est', async () => {
+  await addMany(4);
+  await show();
+  await tickAndWait('Tâche 2');
+  await tickAndWait('Tâche 3');
+  const answer = silence();
+  await tap(UNDO);
+  await tap('Inbox');
+  await pass(1000);
+  await tap('Aujourd’hui');
+  expect(line()).toEqual(['Tâche 3', UNDO, UNDOING_SLOWLY]);
+  await answer();
+  expect(await status('Tâche 3')).toBe('open');
+  expect(line()).toEqual([]);
+});
+
+test.each([
+  ['le jour même', ['Tâche 2', UNDO]],
+  ['le lendemain', []],
+])('coche enregistrée pendant l’absence, retour %s', async (day, expected) => {
+  await addMany(3);
+  await show();
+  const answer = silence();
+  await tick('Tâche 2');
+  await tap('Inbox');
+  await answer();
+  await pause();
+  if (day === 'le lendemain') jest.setSystemTime(new Date(2027, 0, 6, 8));
+  await tap('Aujourd’hui');
+  expect(line()).toEqual(expected);
+});
+
+test('remise refusée, puis tâche rouverte ailleurs : « toujours cochée » ne se dit plus', async () => {
+  await addMany(3);
+  await show();
+  await tickAndWait('Tâche 2');
+  await refuseUndo();
+  await tap(UNDO);
+  await db.exec('DROP TRIGGER refus');
+  await act(async () => useTasks.getState().setStatus('Tâche 2', 'open'));
+  expect(line()).toEqual([]);
+});
+
+test('une tâche revenue derrière le repli ne bouge pas la liste : le second appui attend', async () => {
+  await addMany(6);
+  await show();
+  await tickAndWait('Tâche 2');
+  await tap('+ 2 choses cachées');
+  await tickAndWait('Tâche 5');
+  await tap('Replier');
+  await pause();
+  await tap(UNDO);
+  expect(visible()).toEqual(['Tâche 1', 'Tâche 3', 'Tâche 4']);
+  expect(line()).toEqual(['Tâche 2', UNDO]);
+  await tap(UNDO);
+  expect([await status('Tâche 2'), await status('Tâche 5')]).toEqual(['done', 'open']);
+});
+
+test.each([
+  ['acceptée', ['Tâche 3', UNDO]],
+  ['refusée', ['Tâche 2', UNDO, NOT_BACK]],
+])(
+  'remise %s, lancée juste après une autre coche : sa ligne reste jusqu’à la réponse',
+  async (then, after) => {
+    await addMany(4);
+    await show();
+    await tickAndWait('Tâche 2');
+    if (then === 'refusée') await refuseUndo();
+    await tick('Tâche 3');
+    const answer = silence();
+    await tap(UNDO);
+    await pause();
+    expect(visible()).toEqual(['Tâche 1', 'Tâche 4']);
+    expect(line()).toEqual(['Tâche 2', UNDO]);
+    await answer();
+    expect(line()).toEqual(after);
+  },
+);
+
+test.each([
+  ['acceptée', ['Tâche 3', UNDO]],
+  ['refusée', ['Tâche 2', UNDO, NOT_BACK]],
+])('autre tâche cochée pendant une remise %s : aucune réponse ne se perd', async (then, after) => {
+  await addMany(4);
+  await show();
+  await tickAndWait('Tâche 2');
+  if (then === 'refusée') await refuseUndo();
+  // La remise se tait à BEGIN ; la coche suivante attend derrière, puis les deux répondent.
+  const answer = silence();
+  await tap(UNDO);
+  await tick('Tâche 3');
+  await pass(1000);
+  expect(line()).toEqual(['Tâche 2', UNDO, UNDOING_SLOWLY]);
+  await answer();
+  await pause();
+  expect(await status('Tâche 3')).toBe('done');
+  expect(await status('Tâche 2')).toBe(then === 'refusée' ? 'done' : 'open');
+  expect(line()).toEqual(after);
+  if (then === 'acceptée') return;
+  // Le refus reste lisible ; l'essai réussi laisse la place à la coche qui attendait.
+  await pass(60_000);
+  expect(line()).toEqual(after);
+  await db.exec('DROP TRIGGER refus');
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  expect(line()).toEqual(['Tâche 3', UNDO]);
+});
+
+test.each(['à l’écran', 'pendant l’absence'])(
+  'remise refusée %s, puis une autre coche : le refus reste devant jusqu’au départ',
+  async (where) => {
+    await addMany(4);
+    await show();
+    await tickAndWait('Tâche 2');
+    await refuseUndo();
+    const answer = where === 'à l’écran' ? async () => {} : silence();
+    await tap(UNDO);
+    if (where !== 'à l’écran') await tap('Inbox');
+    await answer();
+    if (where !== 'à l’écran') await tap('Aujourd’hui');
+    expect(line()).toEqual(['Tâche 2', UNDO, NOT_BACK]);
+    await tickAndWait('Tâche 3');
+    expect([await status('Tâche 2'), await status('Tâche 3')]).toEqual(['done', 'done']);
+    expect(line()).toEqual(['Tâche 2', UNDO, NOT_BACK]);
+    await tap('Inbox');
+    await tap('Aujourd’hui');
+    expect(line()).toEqual([]);
+  },
+);
+
+test('plus rien dans la liste : la ligne d’une coche s’affiche encore, et remet la tâche', async () => {
+  await addMany(2);
+  await show();
+  const answer = silence();
+  await tick('Tâche 2');
+  await tap(MAIN);
+  await answer();
+  await pause();
+  await tap('C’est fait');
+  await tap('Revenir');
+  expect(screen.getByText(ALL_DONE)).toBeOnTheScreen();
+  expect(line()).toEqual(['Tâche 2', UNDO]);
+  await pause();
+  await tap(UNDO);
+  expect(await status('Tâche 2')).toBe('open');
+  expect(screen.queryByText(ALL_DONE)).toBeNull();
+});
+
+test.each(['relue', 'pas relue'])(
+  'tâche à remettre disparue, liste %s : la ligne part',
+  async (then) => {
+    await addMany(3);
+    await show();
+    await tickAndWait('Tâche 2');
+    await db.getAll('DELETE FROM tasks WHERE id = ?', ['Tâche 2']);
+    mockOpen.mockImplementationOnce(async () => db);
+    if (then === 'pas relue') mockOpen.mockRejectedValueOnce(new Error('disque'));
+    await tap(UNDO);
+    expect(line()).toEqual([]);
+    expect(visible()).toEqual(['Tâche 1', 'Tâche 3']);
+    expect(announce).not.toHaveBeenCalled();
+    expect(useTasks.getState().tasks).toHaveLength(then === 'relue' ? 2 : 3);
+    const marks = Object.values(useWrites.getState().marks).filter(Boolean);
+    expect(marks).toEqual(then === 'relue' ? [] : ['missing']);
+    expect(log.mock.calls.map(([text]) => text)).toEqual(
+      then === 'relue' ? ['Écriture non faite'] : ['Écriture non faite', 'Tâches non relues'],
+    );
+  },
+);
+
+// BEGIN, SELECT, UPDATE, COMMIT.
+test.each([0, 1, 2, 3, 4])(
+  'app arrêtée pendant la remise, après %i appels : faite ou ouverte au lancement suivant',
+  async (limit) => {
+    const folder = mkdtempSync(join(tmpdir(), 'cortex-'));
+    db.close();
+    db = await openMigrated(join(folder, 'cortex.db'));
+    await addMany(3);
+    const first = await show();
+    await tickAndWait('Tâche 2');
+    mockOpen.mockImplementation(async () => cutAfter(db, limit).db);
+    await tap(UNDO);
+    expect(line()).toEqual(limit === 4 ? [] : ['Tâche 2', UNDO, NOT_BACK]);
+    await first.unmount();
+    db.close();
+
+    db = await openMigrated(join(folder, 'cortex.db'));
+    mockOpen.mockImplementation(async () => db);
+    useTasks.setState(useTasks.getInitialState(), true);
+    await show();
+    expect(await status('Tâche 2')).toBe(limit === 4 ? 'open' : 'done');
+    expect(visible()).toEqual(limit === 4 ? named(1, 3) : ['Tâche 1', 'Tâche 3']);
+    expect(line()).toEqual([]);
+    rmSync(folder, { recursive: true });
+  },
+);
+
 /** docs/copy-tone.md : mots interdits, 15 mots au plus par phrase, un emoji au plus par écran. */
 function expectTone() {
   const labels = screen
@@ -825,4 +1208,20 @@ test('chaque état de l’écran respecte le ton de docs/copy-tone.md', async ()
   await act(async () => useTasks.setState({ tasks: [{ ...tasks[0]!, ...done }] }));
   expect(screen.getByText(ALL_DONE)).toBeOnTheScreen();
   expectTone();
+});
+
+test('la ligne d’une coche respecte le ton de docs/copy-tone.md', async () => {
+  await addMany(3);
+  await show();
+  await tickAndWait('Tâche 3');
+  await refuseUndo();
+  await tap(UNDO);
+  expect(line()).toEqual(['Tâche 3', UNDO, NOT_BACK]);
+  expectTone();
+  const late = silence();
+  await tap(UNDO);
+  await pass(1000);
+  expect(line()).toEqual(['Tâche 3', UNDO, UNDOING_SLOWLY]);
+  expectTone();
+  await late();
 });
