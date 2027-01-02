@@ -79,6 +79,7 @@
  *   arrivé, changé ou déplacé ignore les appuis `SAME_TAP_MS` ; les autres répondent (`places`). À la sortie,
  *   c'est Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace aucune case, même si la base refuse ou
  *   tarde : seule la même case attend, après l'appui, puis quand son texte (lenteur, refus) arrive ou part.
+ * - L'anneau arrive ou part sous le bouton du chrono : lui répond, tout ce qui est dessous attend.
  * - Ce qui est au-dessus d'un contrôle le déplace, ce qui est dessous jamais : `TaskDetail` ne laisse pas la
  *   page rétrécir, sinon, défilée en bas, elle glisserait entière. Le texte d'un statut refusé garde sa
  *   hauteur quand `moved` le change.
@@ -196,7 +197,8 @@ export function useTaskDetail(id: string) {
   const list = [...tools, slow, ...unticked.map((step) => step.id)];
   // Sans les minutes : elles changent seules, sur la même ligne.
   const still = { minutes: 0, spent: timer.spent === undefined, mark: shown(timer.mark) };
-  const timed = [...list, JSON.stringify({ ...timer, ...still })];
+  // L'anneau : là ou pas. Ce qu'il montre ne déplace rien.
+  const timed = [...list, JSON.stringify({ ...timer, ...still, ring: timer.ring !== undefined })];
   // Sans les minutes prévues : elles changent sur la même ligne.
   const planned = [...timed, task?.estimated_min == null, planning, shown(estimate)];
   const end = [...planned, notice, namingTask, shown(name)];

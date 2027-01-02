@@ -10,6 +10,8 @@ type Props = {
   /** Court : une seule ligne, dans l'anneau. */
   title: string;
   caption?: string;
+  /** Près de la fin : l'arc prend la teinte `ring.arcEnd`. */
+  ending?: boolean;
 };
 
 /** Au-delà, l'écart est invisible et les deux bouts de l'arc se confondraient : cercle entier. */
@@ -29,11 +31,12 @@ function percent(fraction: number): number {
   return Math.min(99, Math.max(1, Math.round(fraction * 100)));
 }
 
-/** Anneau de progression fixe. L'animation et la teinte de fin viendront avec le minuteur (B4). */
-export function Anneau({ progress, label, title, caption }: Props) {
+/** Anneau de progression. Il ne sait rien du temps : ce qui avance est dans `useRing` (`lib/useTimer.ts`). */
+export function Anneau({ progress, label, title, caption, ending = false }: Props) {
   const fraction = Number.isNaN(progress) ? 0 : Math.min(1, Math.max(0, progress));
   const { size, radius, strokeWidth } = ring;
   const center = size / 2;
+  const arc = ending ? ring.arcEnd : ring.arc;
 
   return (
     <View
@@ -50,7 +53,7 @@ export function Anneau({ progress, label, title, caption }: Props) {
           cy={center}
           r={radius}
           fill="none"
-          stroke={fraction > FULL ? ring.arc : ring.track}
+          stroke={fraction > FULL ? arc : ring.track}
           strokeWidth={strokeWidth}
         />
         {/* À 0, pas d'arc du tout : ses bouts ronds laisseraient un point. */}
@@ -58,7 +61,7 @@ export function Anneau({ progress, label, title, caption }: Props) {
           <Path
             d={arcPath(fraction, center, radius)}
             fill="none"
-            stroke={ring.arc}
+            stroke={arc}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
           />
