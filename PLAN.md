@@ -6,9 +6,11 @@
 2. Choisir comment essayer l'app sur un téléphone, personne ne l'a encore vue tourner (20), et que faire du contrôle local instable (51).
 3. Valider ce qui est construit sur des défauts : les textes (26, 31, 36, 38, 49, 52), puis les choix de B3 et B5 (6, 32, 34, 35, 37, 39 à 48, 50).
 4. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
-5. Les autres, sans urgence : les restes à supprimer ou non (54), puis 1, 3, 5, 8 à 19, 22 à 25, 28 à 30, 33. Prochain numéro libre : 55.
+5. Les autres, sans urgence : les restes à supprimer ou non (54) et la ligne d'attribution des descriptions de PR (55), puis 1, 3, 5, 8 à 19, 22 à 25, 28 à 30, 33. Prochain numéro libre : 56.
 
-**État au 2027-01-02** : `main` à `1da701c` après la PR 36, 1153 tests de l'app et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. Suite : B4 limité à l'anneau, à la teinte et à Pause/Fini ; sans réponse de ta part, la prochaine séance commence par lui (`QUESTIONS.md` 53).
+**À signaler** : `AGENTS.md` (4.3 et 7) suppose un test no-network en CI. Il n'existe pas encore (B6). Ce fichier t'appartient : détail sous « Ce qui reste, par ticket ».
+
+**État au 2027-01-02** : PR 1 à 38 fusionnées, sauf la 14, fermée. Le code est celui de `1da701c` (PR 36) ; les PR 37 et 38 ne changent que des documents. 1153 tests de l'app et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. Suite : B4 limité à l'anneau, à la teinte et à Pause/Fini ; sans réponse de ta part, la prochaine séance commence par lui (`QUESTIONS.md` 53).
 
 ## But
 
@@ -113,7 +115,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 
 ## État
 
-**Où on en est, le 2027-01-02** : les PR 1 à 36 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance est atteinte ; la suite est l'entrée 53, B4 limité par défaut. Prochain numéro libre de `QUESTIONS.md` : 55. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-02** : les PR 1 à 38 sont fusionnées, sauf la 14 (fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Les PR 37 et 38 ne changent que des documents : le code est celui de `1da701c` (PR 36). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance est atteinte ; la suite est l'entrée 53, B4 limité par défaut. Prochain numéro libre de `QUESTIONS.md` : 56. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -238,13 +240,13 @@ Critère « aucun style ad hoc » d'A3. Mesuré le 2027-01-02, ESLint sur un ext
 
 ### Résidus hors dépôt
 
-Inventaire du 2027-01-02, relevé avant la PR de clôture. Rien n'a été supprimé : la suppression, sur le Mac comme sur GitHub, attend ton accord (`QUESTIONS.md` 54).
+Inventaire du 2027-01-02, relevé avant la PR 37. Rien n'a été supprimé : la suppression, sur le Mac comme sur GitHub, attend ton accord (`QUESTIONS.md` 54).
 
 - Sur le Mac, sous `/tmp` : les dossiers `verif26` à `verif36` (724 à 726 Mo chacun, environ 8 Go), leurs dossiers voisins (`verif26b`, `verif31-mut` et autres), des journaux et scripts `verif3*` et `v35-*`. Avec ces voisins, `du` compte 15 Go pour `verif26` à `verif36` et `v35-*`. Restent aussi des dossiers plus anciens : `cx`, `verif17`, `verif19*`, `verif22*` et `revue-nuit*`.
-- Sur GitHub : 35 branches distantes hors `main` avant la PR de clôture (36 avec elle), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
+- Sur GitHub : 35 branches distantes hors `main` avant la PR 37 (36 avec elle, 37 avec la PR 38), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
 - 18 caches Actions, environ 5,0 Go, dont 2 caches Gradle (`setup-java-Linux-x64-gradle`) d'environ 1,2 Go chacun. Chaque PR peut en ajouter.
 - Un APK de debug en artefact par tag d'essai, gardé 90 jours.
-- Descriptions de PR : les PR 17 à 21 et 23 à 36 finissent par « Generated with Claude Code », pas la 22 (ligne retirée par un agent, sans demande). Aucun commit n'a d'attribution.
+- Descriptions de PR : les PR 1 à 21 et 23 à 36 finissent par « Generated with Claude Code ». Ne l'ont pas : la 22 (ligne retirée par un agent, sans demande), la 37 et la 38. Aucun commit n'a d'attribution (`QUESTIONS.md` 55).
 
 ### Journal
 
@@ -291,8 +293,9 @@ Inventaire du 2027-01-02, relevé avant la PR de clôture. Rien n'a été suppri
 - 2027-01-02 : PR 34 (B3e, deuxième PR) fusionnée, `main` à `fb80d16`. Durée prévue en PR, la dernière de B3. Entrée 46 ouverte.
 - 2027-01-02 : PR 35 (B3e, troisième PR) fusionnée, `main` à `677b12b`, 1115 tests : B3 est terminé côté code, pas fait. B5 en PR, avant B4 (« Ordre de travail »). Entrées 47 à 50 ouvertes.
 - 2027-01-02 : PR 36 (B5, l'accueil) fusionnée, `main` à `1da701c`, 1153 tests. B5 terminé côté code, pas fait. Borne de la séance atteinte.
-- 2027-01-02 : revue de complétion MINEUR, écarts de documents corrigés par cette PR. Entrées 51 et 52 ouvertes.
-- 2027-01-02 : seconde passe de la revue de complétion MINEUR, quatre phrases corrigées dans cette PR. Entrées 53 et 54 ouvertes. Fin de séance.
+- 2027-01-02 : revue de complétion MINEUR, écarts de documents corrigés par la PR 37. Entrées 51 et 52 ouvertes.
+- 2027-01-02 : seconde passe de la revue de complétion MINEUR, quatre phrases corrigées dans la PR 37. Entrées 53 et 54 ouvertes.
+- 2027-01-02 : PR 38 (alignement final, documents seulement). Entrée 55 ouverte. Fin de séance.
 
 ## Rétrospective de la Phase 0
 
