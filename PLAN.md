@@ -8,7 +8,7 @@
 4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45), changer la durée prévue d'une tâche faite (46).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-02** : `main` à `fb80d16` après la PR 34, 1114 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). La PR en cours, la durée prévue à l'écran, est la dernière de B3 : avec elle, B3 est terminé côté code, en dix PR. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-02** : `main` à `fb80d16` après la PR 34, 1115 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). La PR en cours, la durée prévue à l'écran, est la dernière de B3 : avec elle, B3 est terminé côté code, en dix PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 

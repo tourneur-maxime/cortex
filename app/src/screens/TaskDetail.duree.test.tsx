@@ -248,6 +248,23 @@ describe.each(['open', 'done', 'dropped'] as const)('tâche %s', (status) => {
   });
 });
 
+test('fixée, effacée, puis fixée de même sans quitter l’écran : chaque fois dite', async () => {
+  await seed();
+  await show();
+  const said = [planned(25), ERASED, planned(25)];
+  for (const [index, text] of said.entries()) {
+    announce.mockClear();
+    if (text === ERASED) {
+      await tap(CHANGE);
+      await tap(ERASE);
+    } else {
+      await fill('25');
+      await tap(SAVE);
+    }
+    expect([index, announce.mock.calls]).toEqual([index, [[text]]]);
+  }
+});
+
 test('tâche sans durée : rien ne dit qu’elle est effacée, ni à l’arrivée, ni après une autre', async () => {
   await seed();
   const view = await show();
