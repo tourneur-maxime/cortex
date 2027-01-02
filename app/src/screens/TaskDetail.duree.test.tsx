@@ -40,7 +40,8 @@ const NOT_CHANGED =
 const NOT_CHANGED_BUT = 'Un changement n’a pas pu s’enregistrer. Voici ta tâche telle qu’elle est.';
 const DONE = 'C’est fait';
 const START = 'Je lance le chrono';
-const STOP = 'J’arrête le chrono';
+/** Le libellé de l'arrêt, avec une durée prévue : l'anneau est là. */
+const PAUSE = 'Je fais une pause';
 const DISCARD = 'Ne pas le compter';
 const STEPS = 'Ajouter des étapes';
 const ADD_STEPS = 'J’ajoute ces étapes';
@@ -640,7 +641,7 @@ test('ce qui arrive sous le doigt attend 500 ms, à l’ouverture comme à la fe
   await below();
   // Au-dessus, rien n'a bougé : le chrono répond tout de suite.
   await tapNow(START);
-  expect(button(STOP)).toBeEnabled();
+  expect(button(PAUSE)).toBeEnabled();
 });
 
 test.each(['enregistrée', 'refusée'])(
@@ -738,9 +739,9 @@ test('chrono en cours : la durée prévue ne l’arrête pas, et un arrêt s’e
   await tap(START);
   await fill('25');
   await tap(SAVE);
-  expect(button(STOP)).toBeEnabled();
+  expect(button(PAUSE)).toBeEnabled();
   await pass(5 * 60_000);
-  await tap(STOP);
+  await tap(PAUSE);
   await tap(CHANGE);
   await type('30');
   await tap(SAVE);

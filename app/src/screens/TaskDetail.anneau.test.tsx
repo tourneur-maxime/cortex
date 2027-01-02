@@ -30,8 +30,12 @@ jest.mock('../db/open', () => {
 
 const START = 'Je lance le chrono';
 const STOP = 'J’arrête le chrono';
+/** Le même bouton, quand l'anneau est là. */
+const PAUSE = 'Je fais une pause';
 const DISCARD = 'Ne pas le compter';
 const DONE = 'C’est fait';
+/** Le second, sous l'anneau, tel qu'il est lu. */
+const DONE_BELOW = 'C’est fait : Ranger';
 const RENAME = 'Renommer cette tâche';
 const REMOVE = 'Supprimer cette tâche';
 const RUNS = 'Le chrono tourne.';
@@ -240,7 +244,7 @@ test('lancé avec une durée prévue : l’anneau et sa phrase à la place du te
   await show();
   await tap(START);
   expect(block()).toEqual([
-    ...[STOP, '13 min', 'restantes', left(13), LONGEST],
+    ...[PAUSE, '13 min', 'restantes', left(13), LONGEST, DONE],
     'Temps passé avant : 12 min.',
   ]);
   expect(screen.getByText(`Durée prévue : 25 min.`)).toBeOnTheScreen();
@@ -285,7 +289,7 @@ test.each([
     const { progress: seen, ...rest } = shown();
     expect(seen).toBeCloseTo(progress, 5);
     expect(rest).toEqual({ ending, title, caption, label });
-    expect(block().slice(0, 4)).toEqual([STOP, title, caption, label]);
+    expect(block().slice(0, 4)).toEqual([PAUSE, title, caption, label]);
   },
 );
 
@@ -375,7 +379,7 @@ test('durée fixée, changée puis effacée pendant que le chrono tourne', async
   await pass(10 * MINUTE);
   expect(block()).toEqual([STOP, runs(10)]);
   await plan(25);
-  expect(block().slice(0, 4)).toEqual([STOP, '15 min', 'restantes', left(15)]);
+  expect(block().slice(0, 4)).toEqual([PAUSE, '15 min', 'restantes', left(15)]);
   expect(shown().progress).toBeCloseTo(0.6, 2);
   await plan(40);
   expect(shown()).toMatchObject({ title: '30 min', label: left(30, 40) });
@@ -392,7 +396,7 @@ test('une pause : l’anneau s’en va, sans comparaison, et reprend au même po
   await show();
   await tap(START);
   await pass(12 * MINUTE - SAME_TAP);
-  await tap(STOP);
+  await tap(PAUSE);
   expect(bar()).toBeNull();
   expect(block()).toEqual([
     ...[START, 'Le chrono est arrêté.', 'Temps passé : 12 min.'],
@@ -408,7 +412,7 @@ test('« Ne pas le compter » pendant que l’anneau tourne : le temps enlevé l
   await show();
   await tap(START);
   await pass(10 * MINUTE - SAME_TAP);
-  await tap(STOP);
+  await tap(PAUSE);
   await tap(START);
   expect(shown()).toMatchObject({ title: '15 min', progress: 0.6 });
   await tap(DISCARD);
@@ -511,7 +515,7 @@ test.each(['arrière-plan', 'démonté', 'figé par une écriture'])(
   },
 );
 
-test.each(['Revenir', STOP, 'écran démonté', 'autre tâche ouverte', 'arrière-plan'])(
+test.each(['Revenir', PAUSE, 'écran démonté', 'autre tâche ouverte', 'arrière-plan'])(
   '%s : rien de l’anneau ne se réveille, l’écouteur du réglage s’en va avec lui',
   async (how) => {
     await seed(25);
@@ -619,7 +623,7 @@ test('arrêt refusé en arrière-plan : ce qui est franchi se dit au retour, pas
   await pass(19 * MINUTE - SAME_TAP);
   await refuse();
   const answer = silence('BEGIN');
-  await tap(STOP);
+  await tap(PAUSE);
   await pass(2000);
   await act(async () => appState('background'));
   await pass(3 * MINUTE);
@@ -683,7 +687,7 @@ test('écran quitté puis rouvert, durée allongée : rien ne se redit de cette 
   const crossed = () => announce.mock.calls.flat().filter((text) => /durée prévue/i.test(text));
   expect(shown().label).toMatch(/atteinte/);
   expect(crossed()).toEqual(['Durée prévue : 50 min.']);
-  await tap(STOP);
+  await tap(PAUSE);
   await plan(100);
   announce.mockClear();
   await tap(START);
@@ -691,7 +695,7 @@ test('écran quitté puis rouvert, durée allongée : rien ne se redit de cette 
   expect(crossed()).toEqual([NEARLY, REACHED]);
 });
 
-test.each([STOP, DONE])(
+test.each([PAUSE, DONE, DONE_BELOW])(
   '%s muet : l’anneau se fige à l’appui, sans rien annoncer de plus, puis s’en va',
   async (label) => {
     await seed(25);
@@ -721,7 +725,7 @@ test('arrêt muet puis refusé : le refus se dit, puis l’anneau repart à jour
   await pass(19 * MINUTE - SAME_TAP);
   await refuse();
   const answer = silence('BEGIN');
-  await tap(STOP);
+  await tap(PAUSE);
   await pass(3 * MINUTE);
   announce.mockClear();
   await answer();
@@ -737,11 +741,12 @@ test('second appui après le lancement : rien ne s’arrête ni ne change sous l
   await tap(START);
   expect(bar()).toBeOnTheScreen();
   await pass(SAME_TAP - 1);
-  for (const name of [STOP, RENAME, 'Changer la durée prévue', REMOVE]) await tapNow(name);
-  for (const name of [STOP, RENAME, 'Changer la durée prévue', REMOVE])
+  for (const name of [PAUSE, DONE_BELOW, RENAME, 'Changer la durée prévue', REMOVE])
+    await tapNow(name);
+  for (const name of [PAUSE, DONE_BELOW, RENAME, 'Changer la durée prévue', REMOVE])
     expect(button(name)).toBeOnTheScreen();
   await pass(1);
-  await tapNow(STOP);
+  await tapNow(PAUSE);
   expect(bar()).toBeNull();
 });
 
@@ -763,7 +768,7 @@ test('l’anneau arrive ou part, chrono en cours : ce qui est dessous attend 500
     expect(spent()).toBe(before);
   }
   await plan(25);
-  await tapNow(STOP);
+  await tapNow(PAUSE);
   expect(button(START)).toBeOnTheScreen();
   expect(spent()).toBeGreaterThan(before!);
 });
@@ -783,7 +788,7 @@ test('l’anneau avance, change de teinte, atteint la durée, se recalcule : auc
   await plan(60);
   await tapNow(REMOVE);
   expect(button('Je la garde')).toBeOnTheScreen();
-  await tap(STOP);
+  await tap(PAUSE);
   expect(button(START)).toBeOnTheScreen();
 });
 

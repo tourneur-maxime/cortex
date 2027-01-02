@@ -490,7 +490,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
 - les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » (les déplacer, les renommer, les retirer : question 38) ;
-- le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » (ses autres textes : question 38) ;
+- le chrono : « Je lance le chrono », « J'arrête le chrono » (« Je fais une pause » avec l'anneau : question 57), « Temps gardé : 22 min. », « Ne pas le compter » (ses autres textes : question 38) ;
 - la durée prévue : « Durée prévue : 25 min. », « Ajouter une durée prévue » ou « Changer la durée prévue » (le champ et ses boutons : question 38) ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
@@ -805,12 +805,24 @@ Pendant la pause :
 
 Pour finir :
 
-- Deux boutons « C'est fait », celui du haut et un sous l'anneau : celui du haut sort de l'écran dès quelques étapes.
+- Deux boutons « C'est fait », celui du haut et un sous l'anneau : celui du haut sort de l'écran dès quelques étapes. Les deux font la même chose.
 - Un seul, en haut : rien en double, mais il faut remonter.
 
-À noter : « Je fais une pause » remplace « J'arrête le chrono » sous l'anneau, et il est suivi de « Le chrono est arrêté. », juste mais qui peut se lire comme un arrêt.
+Le nom du bouton d'arrêt, au-dessus de l'anneau :
 
-Défaut : l'anneau s'en va et reprend à 12 minutes ; deux boutons.
+- « Je fais une pause » avec l'anneau, « J'arrête le chrono » sans lui (aucune durée prévue, durée hors de 1 à 1440 minutes en base, heure du téléphone reculée ou heure de départ illisible) : chaque nom va avec ce que tu vois, mais le même geste en a deux.
+- « Je fais une pause » partout : un seul nom, même sans anneau à reprendre.
+
+À noter : après « Je fais une pause », cinq textes parlent d'arrêt, pas de pause. Ils sont vrais, et gardés :
+
+- pendant la pause : « Le chrono est arrêté. » ;
+- pause refusée : « Le chrono n'a pas pu s'arrêter. Il tourne toujours. » ;
+- chrono relancé, avec l'anneau : « Arrêt précédent. Temps gardé : 12 min. » ;
+- après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. », ou, si c'est refusé, « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
+
+Ma proposition, si cela te gêne, vraie dans tous les cas : « Le chrono ne tourne pas. », « Ce n'est pas enregistré. Le chrono tourne toujours. », « Séance précédente. Temps gardé : 12 min. », « Le temps de cette séance ne compte plus. », « Le temps de cette séance n'a pas pu s'enlever. Il compte toujours. » Pas « C'est en pause. » : « Le chrono est arrêté. » s'affiche aussi avant tout lancement et après un redémarrage de l'app. Le dire seulement après une pause demanderait au code de distinguer ces cas.
+
+Défaut : l'anneau s'en va et reprend à 12 minutes ; deux boutons « C'est fait » ; « Je fais une pause » seulement avec l'anneau.
 
 ## 58
 
@@ -835,7 +847,8 @@ Cas concret : « Ranger le bureau », 25 minutes prévues, tu lances le chrono e
 - au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 100, le nombre seul, sinon il serait coupé en gros caractères (10) ;
 - sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » ;
 - à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. », une fois chacune par séance, en plus de « Le chrono tourne. » au lancement. Ce qui était déjà passé quand tu ouvres la tâche ne se dit pas ; si tu allonges la durée après coup, rien ne se redit, sauf si l'app a été arrêtée entre-temps ;
-- les boutons, dans la PR suivante : « Je fais une pause » et « C'est fait ».
+- les boutons : « Je fais une pause » et « C'est fait ». Le second « C'est fait », sous l'anneau, est lu « C'est fait : Ranger le bureau », pour le distinguer de celui du haut, comme « À faire maintenant » dans l'Inbox ;
+- si « C'est fait » tarde ou est refusé, le texte du haut (38) est répété sous ce bouton, sans être annoncé deux fois.
 
 Les minutes changent rarement : rien ne défile, comme le chrono d'aujourd'hui. « 14:12 », comme dans l'esquisse, montre que le temps passe, mais chaque seconde défile sous tes yeux.
 
