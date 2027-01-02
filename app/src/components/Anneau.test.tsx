@@ -202,3 +202,19 @@ test('sans petit texte : le gros reste seul', async () => {
 
   expect(all('Text')).toHaveLength(1);
 });
+
+test.each([
+  ['un arc', 0.2, 'RNSVGPath', ring.arcEnd],
+  ['un cercle entier', 1, 'RNSVGCircle', ring.arcEnd],
+  ['vide, la piste seule', 0, 'RNSVGCircle', ring.track],
+])('teinte de fin, %s : seul l’arc change de couleur', async (_name, progress, type, stroke) => {
+  const arcs = async (ending?: boolean) => {
+    await render(<Anneau progress={progress} label={label} title="5 min" ending={ending} />);
+    return all(type).at(-1)!.props.stroke;
+  };
+  expect(await arcs(true)).toEqual(color(stroke));
+  expect(all('RNSVGCircle')).toHaveLength(1);
+  if (progress < 1) expect(all('RNSVGCircle')[0]!.props.stroke).toEqual(color(ring.track));
+  for (const ending of [false, undefined])
+    expect(await arcs(ending)).toEqual(color(progress === 0 ? ring.track : ring.arc));
+});

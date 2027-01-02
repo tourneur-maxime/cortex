@@ -130,12 +130,19 @@ test.each(['page', 'card', 'cardSolid'] as const)('trait sur %s : contraste ≥ 
 });
 
 test.each(['page', 'card', 'cardSolid'] as const)('arc sur %s : contraste ≥ 3:1', (name) => {
-  expect(contrast(ring.arc, pairs[name].background)).toBeGreaterThanOrEqual(3);
-  expect(contrast(ring.arc, ring.track)).toBeGreaterThanOrEqual(3);
+  for (const arc of [ring.arc, ring.arcEnd]) {
+    expect(contrast(arc, pairs[name].background)).toBeGreaterThanOrEqual(3);
+    expect(contrast(arc, ring.track)).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test('la teinte de fin se voit sans percevoir les couleurs : 3:1 contre l’arc', () => {
+  expect(contrast(ring.arcEnd, ring.arc)).toBeGreaterThanOrEqual(3);
 });
 
 test('aucune couleur ne tire vers le rouge', () => {
-  for (const hex of [...Object.values(colors), ring.track, ring.arc, tabBar.indicator]) {
+  const used = [ring.track, ring.arc, ring.arcEnd, tabBar.indicator];
+  for (const hex of [...Object.values(colors), ...used]) {
     const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
     expect(r! - Math.max(g!, b!)).toBeLessThan(32);
   }

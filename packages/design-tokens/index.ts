@@ -63,6 +63,8 @@ export const ring = {
   strokeWidth: 14,
   track: colors.soft,
   arc: colors.line,
+  /** Arc près de la fin : à 3:1 aussi contre `arc`, il se voit sans percevoir les couleurs. */
+  arcEnd: colors.ink,
   /** Largeur du texte central : deux lignes, même agrandies de `maxFontScale`, évitent l'arc. */
   centerWidth: 88,
   maxFontScale: 1.25,
