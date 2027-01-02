@@ -55,6 +55,8 @@
  *     un texte fixe dit ce qui est accepté. Un champ vide n'efface pas : effacer a son bouton.
  *   - Refus : la durée d'avant reste, le champ garde le texte, le même bouton réessaie. Un seul texte pour
  *     fixer et effacer, vrai dans les deux cas, sans dire « réessaie ».
+ *   - Réussie : dite à voix haute, effacement compris, une fois la durée changée dans le store, donc après
+ *     COMMIT. Écran quitté entre-temps : rien ne se dit, ni alors ni au retour.
  *   - Lente ou muette : dit après 1 s. Le champ reste modifiable : au succès, il reste ouvert avec ce qui
  *     s'y est tapé depuis.
  *   - Écran quitté, autre tâche ouverte : l'écriture va au bout pour la tâche visée, le texte et le refus

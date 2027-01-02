@@ -8,7 +8,7 @@
 4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45), changer la durée prévue d'une tâche faite (46).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-02** : `main` à `fb80d16` après la PR 34, 1102 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). La PR en cours, la durée prévue à l'écran, est la dernière de B3 : avec elle, B3 est terminé côté code, en dix PR. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-02** : `main` à `fb80d16` après la PR 34, 1114 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). La PR en cours, la durée prévue à l'écran, est la dernière de B3 : avec elle, B3 est terminé côté code, en dix PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -96,7 +96,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - Horloge du téléphone reculée : rien n'est compté, et le texte le dit. Horloge avancée : indétectable par l'app, d'où le bouton « Ne pas le compter » (`QUESTIONS.md` 37).
 - « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Plus possible si l'app s'est arrêtée entre-temps, si un autre arrêt a eu lieu ou si cette durée a changé : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
 - L'heure retenue est celle de l'appui, pas celle où la base répond. `actual_min` garde le temps exact, seul l'affichage arrondit (42). Durée prévue : de 1 minute à un jour (43).
-- La durée prévue s'affiche sous le temps passé, jamais comparée à lui : ni reste, ni pourcentage, ni couleur. Elle se fixe, se change et s'efface quel que soit le statut, comme le nom (46). Un champ vide n'efface rien : effacer a son bouton.
+- La durée prévue s'affiche sous le temps passé, jamais comparée à lui : ni reste, ni pourcentage, ni couleur. C'est un choix de la session, adossé au ton d'`AGENTS.md` (5) : aucun document ne l'impose, et `docs/copy-tone.md` (règle 5) admet une comparaison qui décrit sans juger. Elle se fixe, se change et s'efface quel que soit le statut, comme le nom (46). Un champ vide n'efface rien : effacer a son bouton.
 - À l'écran, des minutes, pas des secondes : rien ne défile (`docs/copy-tone.md`, règle 4). Ce nombre est celui que l'arrêt garderait. Aucune écriture tant que le chrono tourne.
 
 ### Retour arrière d'une coche (`QUESTIONS.md` 25)
@@ -189,8 +189,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B3e, durée prévue, aucun essai sur appareil (`QUESTIONS.md` 20). Restes, à juger sur un appareil :
   - le clavier à chiffres réel : seul le réglage est prouvé (`number-pad`), et il peut ne pas avoir de touche pour se fermer ;
   - clavier ouvert, le champ, ses boutons et le texte d'un refus peuvent être cachés ;
-  - une espace collée au bord (« 25 » suivi d'un blanc) laisse « J'enregistre cette durée » inactif, et l'espace ne se voit pas ;
-  - une durée effacée ne se dit pas à voix haute : la ligne et le champ s'en vont, sans annonce.
+  - une espace collée au bord (« 25 » suivi d'un blanc) laisse « J'enregistre cette durée » inactif, et l'espace ne se voit pas.
 - B3e, chrono, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
   - à juger sur un appareil : les minutes au retour d'arrière-plan et après la fermeture de l'app par le système ; le lecteur d'écran, qui doit lire le temps quand on le parcourt, sans l'annoncer chaque minute ; « C'est fait » avec un chrono en cours, qui fait deux annonces de suite ;
   - cocher dans Aujourd'hui une tâche chronométrée arrêterait le chrono sans le dire : hors d'atteinte par le parcours ordinaire, seule la première tâche s'ouvre et elle n'a pas de case (44) ; à reprendre si Aujourd'hui change ;

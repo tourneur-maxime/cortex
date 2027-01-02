@@ -31,6 +31,7 @@ const SAVE = 'J’enregistre cette durée';
 const KEEP = 'Je ne change rien à la durée prévue';
 const ERASE = 'J’efface la durée prévue';
 const planned = (minutes: number) => `Durée prévue : ${minutes} min.`;
+const ERASED = 'Durée prévue effacée.';
 const REFUSED = 'Ce changement de durée n’a pas pu s’enregistrer.';
 const SLOW = 'L’enregistrement prend son temps.';
 const GONE = 'Cette tâche n’est plus ici.';
@@ -232,7 +233,13 @@ describe.each(['open', 'done', 'dropped'] as const)('tâche %s', (status) => {
     expect(screen.getByText(planned(40))).toBeOnTheScreen();
     await tap(CHANGE);
     expect(field()).toHaveDisplayValue('40');
+    announce.mockClear();
+    const answer = silence();
     await tap(ERASE);
+    await pass(999);
+    expect(announce).not.toHaveBeenCalled();
+    await answer();
+    expect(announce.mock.calls).toEqual([[ERASED]]);
     expect(await inBase()).toEqual([null, 7]);
     expect(screen.queryByText(/Durée prévue/)).toBeNull();
     expect(field()).toBeNull();
@@ -240,6 +247,78 @@ describe.each(['open', 'done', 'dropped'] as const)('tâche %s', (status) => {
     expect(field()).toHaveDisplayValue('');
   });
 });
+
+test('tâche sans durée : rien ne dit qu’elle est effacée, ni à l’arrivée, ni après une autre', async () => {
+  await seed();
+  const view = await show();
+  await view.open('Autre');
+  expect(screen.getByText(planned(7))).toBeOnTheScreen();
+  await view.open('Ranger');
+  expect(button(ADD)).toBeOnTheScreen();
+  expect(announce).not.toHaveBeenCalledWith(ERASED);
+});
+
+test('effacée, l’écran quitté avant la réponse : rien ne se dit, ni alors ni au retour', async () => {
+  await seed(25);
+  const view = await show();
+  await tap(CHANGE);
+  const answer = silence();
+  await tap(ERASE);
+  await view.open('Autre');
+  await answer();
+  await view.open('Ranger');
+  expect(await inBase()).toEqual([null, 7]);
+  expect(button(ADD)).toBeOnTheScreen();
+  expect(announce).not.toHaveBeenCalledWith(ERASED);
+});
+
+describe.each([
+  [ADD, null],
+  [CHANGE, 25],
+])('« %s »', (open, estimated) => {
+  test.each([DONE, START, SAVE_NAME, CONFIRM])(
+    'inactif pendant « %s », et actif de nouveau après un refus',
+    async (other) => {
+      await seed(estimated);
+      await show();
+      await tap(RENAME);
+      await fireEvent.changeText(screen.getByLabelText('Nouveau nom de la tâche'), 'Trier');
+      await tap(REMOVE);
+      await pass(SAME_TAP);
+      expect(button(open)).toBeEnabled();
+      const { promise, reject } = Promise.withResolvers<Database>();
+      answerLate = () => reject(new Error('disque'));
+      mockOpen.mockReturnValue(promise);
+      await tap(other);
+      expect(button(open)).toBeDisabled();
+      await tap(open);
+      expect(field()).toBeNull();
+      await act(async () => {
+        answerLate();
+        await new Promise((done) => setImmediate(done));
+      });
+      expect(button(open)).toBeEnabled();
+      await tap(open);
+      expect(field()).toBeOnTheScreen();
+    },
+  );
+});
+
+test.each(['avant', 'après'])(
+  'étape renommée dans le même instant, %s la durée : les deux s’écrivent',
+  async (when) => {
+    await seed();
+    await show();
+    await fill('25');
+    for (const name of ['Changer les étapes', 'Jeter', 'Renommer']) await tap(name);
+    await fireEvent.changeText(screen.getByLabelText('Nouveau nom de l’étape'), 'Trier');
+    const SAVE_STEP = 'J’enregistre le nouveau nom de l’étape';
+    await tapTogether(when === 'avant' ? [SAVE_STEP, SAVE] : [SAVE, SAVE_STEP]);
+    expect(await inBase()).toEqual([25, 7]);
+    expect(await db.getAll('SELECT title FROM steps')).toEqual([{ title: 'Trier' }]);
+    expect(log).not.toHaveBeenCalled();
+  },
+);
 
 test('à côté du temps passé, sans rien qui les compare, même dépassée', async () => {
   await seed(25);
@@ -363,6 +442,8 @@ describe.each(WRITES)('%s', (_name, estimated, text, label, saved) => {
         expect(field()).toHaveDisplayValue(text);
         expect(await tasks()).toEqual(before);
       }
+      const erasures = () => announce.mock.calls.filter(([said]) => said === ERASED);
+      expect(erasures()).toEqual([]);
       if (how === 'refuse') await accept();
       else mockOpen.mockImplementation(async () => db);
       await pass(SAME_TAP - 1);
@@ -373,6 +454,7 @@ describe.each(WRITES)('%s', (_name, estimated, text, label, saved) => {
       await pass(1);
       await tapNow(label);
       expect(await inBase()).toEqual([saved, 7]);
+      expect(erasures()).toHaveLength(saved === null ? 1 : 0);
       expect(field()).toBeNull();
       expect(screen.queryByText(REFUSED)).toBeNull();
     },

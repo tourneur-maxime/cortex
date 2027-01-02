@@ -62,6 +62,7 @@ const UNSAVED = {
 };
 // Sans espace dans le nombre : il se tape comme il s'affiche.
 const ACCEPTED = `De 1 à ${MAX_ESTIMATE_MIN} minutes, avec des chiffres seulement.`;
+const ERASED = 'Durée prévue effacée.';
 // Pour la fixer, la changer ou l'effacer.
 const NOT_PLANNED = 'Ce changement de durée n’a pas pu s’enregistrer.';
 const ADDED = {
@@ -309,13 +310,16 @@ function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
   );
 }
 
-/** À côté du temps passé, jamais comparée à lui (QUESTIONS.md 45). À part : taper ne redessine pas la tâche. */
+/**
+ * À côté du temps passé, jamais comparée à lui : choix de la session (PLAN.md, « Chrono »), adossé à AGENTS.md,
+ * 5. À part : taper ne redessine pas la tâche.
+ */
 function Duree({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
   const { task, busy, estimateField: field } = detail;
   const text = useNames((names) => names[field]);
   const planned = task?.estimated_min == null ? '' : `Durée prévue : ${task.estimated_min} min.`;
   const accepted = text !== undefined && toEstimate(text) !== undefined;
-  useSaid(planned);
+  useSaid(planned, ERASED);
   // Déjà à l'écran : dit quand la saisie cesse d'être acceptée, le bouton devient inactif.
   useSaid(accepted || isBlank(text ?? '') ? '' : ACCEPTED);
   return (
@@ -448,13 +452,14 @@ function Suite({ mark, refused, instead }: SuiteProps) {
   return mark === 'refused' && <Avis key={mark} text={refused} instead={instead} />;
 }
 
-/** Lit à voix haute ce qui change, pas ce qui est là à l'arrivée. */
-function useSaid(text: string) {
+/** Lit à voix haute ce qui change, pas ce qui est là à l'arrivée. `gone` : ce qui se dit quand le texte s'en va. */
+function useSaid(text: string, gone = '') {
   const said = useRef(text);
   useEffect(() => {
-    if (text && said.current !== text) AccessibilityInfo.announceForAccessibility(text);
+    const now = text || gone;
+    if (now && said.current !== text) AccessibilityInfo.announceForAccessibility(now);
     said.current = text;
-  }, [text]);
+  }, [text, gone]);
 }
 
 /** Lu aussi à voix haute à son arrivée. `instead` peut le remplacer : la place est déjà celle du plus haut. */
