@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 51, 6, 34, 35, 56, 57, 59, 58, 60, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54 et la 55, quand tu veux.
+Ordre conseillé : 27, 20, 51, 6, 34, 35, 56, 57, 59, 58, 60, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 62, 63, 64, puis 4, 7 et 61 avant le premier APK. La 54 et la 55, quand tu veux.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -77,7 +77,7 @@ La sauvegarde du téléphone peut-elle emporter les données de Cortex ?
 
 Cas concret : tu perds ton téléphone, ou tu en changes, et tu réinstalles Cortex. Faits établis : par défaut, Android copie la base de l'app dans le Google Drive de l'utilisateur (jusqu'à 25 Mo). La copie est chiffrée de bout en bout seulement à partir d'Android 9 et avec un verrouillage d'écran. Cela contredit « aucune donnée ne quitte le téléphone » (`AGENTS.md`, 1).
 
-- Couper la sauvegarde : rien ne part chez Google. Téléphone perdu : seul un export JSON fait avant (B6) permet de retrouver tes données, puis la synchronisation chiffrée (V3). Avant B6, elles sont perdues. Sur certaines marques, le transfert direct d'un ancien téléphone Android vers le nouveau peut rester actif, sans passer par Google.
+- Couper la sauvegarde : rien ne part chez Google. Téléphone perdu : un export JSON fait avant (B6) garde une copie de tes données, mais tant qu'aucun écran d'import n'existe, Cortex ne sait pas la relire (question 63). La synchronisation chiffrée vient en V3. Avant B6, elles sont perdues. Sur certaines marques, le transfert direct d'un ancien téléphone Android vers le nouveau peut rester actif, sans passer par Google.
 - Garder la sauvegarde : tes données reviennent avec la réinstallation, mais une copie est chez Google, et la promesse du README est à nuancer.
 
 Sur iOS, la base est dans le dossier `Documents`, donc probablement dans la sauvegarde iCloud : à vérifier au premier build iOS.
@@ -106,7 +106,7 @@ Cas concret : tu vois mal de près et tu as réglé ton téléphone sur des cara
 
 Avec l'anneau de B4, la phrase sous l'anneau (« Il reste 13 min sur 25. ») suit la taille de texte de ton téléphone, sans limite à 125 % : le temps restant reste lisible en grand.
 
-Défaut : texte arrêté à 125 %. À regarder sur un téléphone (question 20), au plus tard avec le minuteur (B4).
+Défaut : texte arrêté à 125 %. À regarder sur un téléphone (question 20) ; B4 est codé sans cet essai.
 
 ## 11
 
@@ -122,7 +122,7 @@ Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qu
 - Un dessin SVG fourni en texte peut citer une image distante, que la bibliothèque irait chercher. Le lint refuse maintenant aussi ce qui affiche un tel texte (`SvgXml`, `SvgFromXml`, `SvgAst`, `parse`).
 - React Native contient déjà de quoi faire un appel réseau (`XMLHttpRequest`, retrouvé dans le même export). Retirer celui de la bibliothèque ne rend donc pas l'app incapable d'en faire.
 
-Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). La preuve complète est le test no-network, prévu dans B6 et pas encore écrit.
+Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). Le test no-network arrive avec la première PR de code de B6 : il fige la liste des modules réseau des dépendances, ceux de cette bibliothèque compris. Ce qu'il ne prouve pas est dans `PLAN.md`, « Conception de B6 ».
 
 Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement de `react-native-svg` (sa partie native et son JavaScript) ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
 
@@ -271,7 +271,7 @@ Comment essayer Cortex sur un vrai téléphone, puisque tu n'as pas d'Android ?
 
 Cas concret : un tag d'essai produit un APK. Personne ne l'a jamais ouvert. On ne sait donc pas si l'app s'installe, si elle démarre, ni en combien de temps. `AGENTS.md` (7) demande un essai sur appareil réel pour dire qu'un ticket est « fait ». Ton Mac n'a ni JDK, ni SDK Android, ni Xcode, ni droits admin : il ne peut pas lancer l'APK non plus.
 
-À mesurer là aussi : le critère « 60 fps » de l'anneau (B4), non prouvé à ce jour.
+À mesurer là aussi : le critère « 60 fps » de l'anneau (B4), non prouvé à ce jour. L'anneau avance par petits pas (un toutes les 1,9 s pour 25 min), pas en continu.
 
 Les options, qui peuvent se cumuler :
 
@@ -535,7 +535,7 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. » ;
 - pour changer un nom : « Renommer » pour l'étape choisie, « Renommer cette tâche » en bas. Puis « Nouveau nom de l'étape » ou « Nouveau nom de la tâche » au-dessus du champ, « J'enregistre le nouveau nom », « Je garde ce nom » (question 41). Lus à voix haute : « J'enregistre le nouveau nom de l'étape » ou « de la tâche », « Je garde ce nom pour l'étape » ou « pour la tâche » ;
 - le nom de la tâche n'est pas enregistré : « Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. » Celui d'une étape : « « Trier les papiers » : le nouveau nom n'a pas pu s'enregistrer. Ton texte est gardé. » Son champ peut être fermé à ce moment : il revient avec ton texte quand tu rechoisis l'étape ;
-- le chrono : « Le chrono est arrêté. », « Le chrono tourne : 12 min. », « Temps passé : 22 min. » (« Temps passé avant : 22 min. » quand il tourne). S'il tourne ailleurs : « Le chrono tourne sur « Ranger ». Lancé ici, il s'arrête là-bas. » Au démarrage, lu à voix haute seulement : « Le chrono tourne. » ;
+- le chrono : « Le chrono est arrêté. », « Le chrono tourne : 12 min. » (avec l'anneau : question 59), « Temps passé : 22 min. » (« Temps passé avant : 22 min. » quand il tourne). S'il tourne ailleurs : « Le chrono tourne sur « Ranger ». Lancé ici, il s'arrête là-bas. » Au démarrage, lu à voix haute seulement : « Le chrono tourne. » ;
 - le chrono vient de s'arrêter ailleurs : « Le chrono de « Ranger » est arrêté. Temps gardé : 22 min. » Relancé sur la même tâche : « Arrêt précédent. Temps gardé : 22 min. » Après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. » ;
 - l'heure du téléphone a reculé : « Le chrono tourne. L'heure du téléphone a reculé. », puis à l'arrêt « L'heure du téléphone a reculé. Ce temps n'est pas compté. » ;
 - le chrono n'est pas enregistré : « Le chrono n'a pas pu démarrer sur cette tâche. », « Le chrono n'a pas pu s'arrêter. Il tourne toujours. », « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. » ;
@@ -734,7 +734,7 @@ Défaut : rien ne change dans les réglages, le contrôle de GitHub fait foi, un
 
 La phrase d'aide pour changer les étapes doit-elle proposer plutôt qu'ordonner ?
 
-Cas concret : tu ouvres « Ranger le bureau » et tu touches « Changer les étapes ». L'app affiche « Touche une étape pour la changer. » Fait du code : la phrase est à l'impératif (`app/src/screens/TaskDetail.tsx`, ligne 38). `docs/copy-tone.md` (règle 2) dit « Jamais d'injonction » : on propose, on ne donne pas d'ordre.
+Cas concret : tu ouvres « Ranger le bureau » et tu touches « Changer les étapes ». L'app affiche « Touche une étape pour la changer. » Fait du code : la phrase est à l'impératif (`app/src/screens/TaskDetail.tsx`, ligne 40). `docs/copy-tone.md` (règle 2) dit « Jamais d'injonction » : on propose, on ne donne pas d'ordre.
 
 - La garder : elle est courte et dit quoi faire ; elle peut se lire comme un ordre.
 - « Tu peux toucher une étape pour la changer. » : elle propose, elle est un peu plus longue, le reste ne change pas.
@@ -745,7 +745,7 @@ Défaut : la phrase actuelle reste jusqu'à ta réponse.
 
 Que fait-on des restes laissés par le travail, sur le Mac et sur GitHub ?
 
-Cas concret : la place prise sur ton Mac et la liste des branches du dépôt grossissent à chaque ticket. Relevé le 2027-01-02 : des dossiers de vérification sous `/tmp` (15 Go pour `verif26` à `verif36` et leurs voisins, d'autres plus anciens), 37 branches distantes hors `main` avec celles des PR 37 et 38 (36 fusionnées, une jamais fusionnée : `feat/A5-apk-signe`, la PR 14 remplacée par la 15), et 18 caches Actions, environ 5,0 Go. Le détail est dans `PLAN.md`, « Résidus hors dépôt ».
+Cas concret : la place prise sur ton Mac et la liste des branches du dépôt grossissent à chaque ticket. Relevé le 2027-01-02 : des dossiers de vérification sous `/tmp` (15 Go pour `verif26` à `verif36` et leurs voisins, d'autres plus anciens), 40 branches distantes hors `main` avant la PR 42, 41 avec elle (39 fusionnées avant elle, une jamais fusionnée : `feat/A5-apk-signe`, la PR 14 remplacée par la 15), et 18 caches Actions, environ 5,0 Go. Le détail est dans `PLAN.md`, « Résidus hors dépôt ».
 
 - Tout garder : rien à faire, la place reste prise ; tout reste consultable.
 - Supprimer les dossiers `/tmp` : le Mac récupère la place ; les journaux et essais des vérifications sont perdus.
@@ -759,7 +759,7 @@ Défaut : rien n'est supprimé.
 
 Les descriptions de PR doivent-elles porter la ligne « Generated with Claude Code » ?
 
-Cas concret : un visiteur du dépôt public ouvre une PR et lit cette ligne au bas de sa description. Relevé le 2027-01-02 : les PR 1 à 21 et 23 à 36 la portent, pas les PR 22, 37 et 38. Les commits, eux, ne portent aucune attribution.
+Cas concret : un visiteur du dépôt public ouvre une PR et lit cette ligne au bas de sa description. Relevé le 2027-01-02 : les PR 1 à 21 et 23 à 36 la portent, pas les PR 22 et 37 à 42. Les commits, eux, ne portent aucune attribution.
 
 - La garder : le visiteur voit qu'un outil d'IA a servi à préparer la PR.
 - La retirer des prochaines : les nouvelles descriptions ne la portent plus, les anciennes la gardent.
@@ -813,14 +813,15 @@ Le nom du bouton d'arrêt, au-dessus de l'anneau :
 - « Je fais une pause » avec l'anneau, « J'arrête le chrono » sans lui (aucune durée prévue, durée hors de 1 à 1440 minutes en base, heure du téléphone reculée ou heure de départ illisible) : chaque nom va avec ce que tu vois, mais le même geste en a deux.
 - « Je fais une pause » partout : un seul nom, même sans anneau à reprendre.
 
-À noter : après « Je fais une pause », cinq textes parlent d'arrêt, pas de pause. Ils sont vrais, et gardés :
+À noter : après « Je fais une pause », six textes parlent d'arrêt, pas de pause. Ils sont vrais, et gardés :
 
 - pendant la pause : « Le chrono est arrêté. » ;
 - pause refusée : « Le chrono n'a pas pu s'arrêter. Il tourne toujours. » ;
 - chrono relancé, avec l'anneau : « Arrêt précédent. Temps gardé : 12 min. » ;
-- après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. », ou, si c'est refusé, « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
+- après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. », ou, si c'est refusé, « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. » ;
+- chrono lancé ensuite sur une autre tâche, et sur son écran : « Le chrono de « Ranger » est arrêté. Temps gardé : 12 min. »
 
-Ma proposition, si cela te gêne, vraie dans tous les cas : « Le chrono ne tourne pas. », « Ce n'est pas enregistré. Le chrono tourne toujours. », « Séance précédente. Temps gardé : 12 min. », « Le temps de cette séance ne compte plus. », « Le temps de cette séance n'a pas pu s'enlever. Il compte toujours. » Pas « C'est en pause. » : « Le chrono est arrêté. » s'affiche aussi avant tout lancement et après un redémarrage de l'app. Le dire seulement après une pause demanderait au code de distinguer ces cas.
+Ma proposition, si cela te gêne, vraie dans tous les cas : « Le chrono ne tourne pas. », « Ce n'est pas enregistré. Le chrono tourne toujours. », « Séance précédente. Temps gardé : 12 min. », « Le temps de cette séance ne compte plus. », « Le temps de cette séance n'a pas pu s'enlever. Il compte toujours. », « Séance précédente sur « Ranger ». Temps gardé : 12 min. » Pas « C'est en pause. » : « Le chrono est arrêté. » s'affiche aussi avant tout lancement et après un redémarrage de l'app. Le dire seulement après une pause demanderait au code de distinguer ces cas.
 
 Défaut : l'anneau s'en va et reprend à 12 minutes ; deux boutons « C'est fait » ; « Je fais une pause » seulement avec l'anneau.
 
@@ -845,10 +846,10 @@ Ces textes te conviennent-ils, et des minutes plutôt que « 14:12 » ?
 Cas concret : « Ranger le bureau », 25 minutes prévues, tu lances le chrono et tu le regardes de temps en temps.
 
 - au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 100, le nombre seul, sinon il serait coupé en gros caractères (10) ;
-- sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » ;
-- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. », une fois chacune par séance, en plus de « Le chrono tourne. » au lancement. Ce qui était déjà passé quand tu ouvres la tâche ne se dit pas ; si tu allonges la durée après coup, rien ne se redit, sauf si l'app a été arrêtée entre-temps ;
+- sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » La phrase garde sa place jusqu'à 99 999 min passées (69 jours) : au-delà, ce qui est dessous peut bouger. Un changement du nombre, de la teinte ou de la phrase peut se voir jusqu'à une seconde après ;
+- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. », une fois chacune par séance, en plus de « Le chrono tourne. » au lancement. Ce qui était déjà passé quand tu ouvres la tâche ne se dit pas ; si tu allonges la durée après coup, rien ne se redit, sauf si l'app a été arrêtée entre-temps. Si les deux seuils sont franchis pendant que l'app est en arrière-plan, seule la fin se dit, au retour ;
 - les boutons : « Je fais une pause » et « C'est fait ». Le second « C'est fait », sous l'anneau, est lu « C'est fait : Ranger le bureau », pour le distinguer de celui du haut, comme « À faire maintenant » dans l'Inbox ;
-- si « C'est fait » tarde ou est refusé, le texte du haut (38) est répété sous ce bouton, sans être annoncé deux fois.
+- si « C'est fait » ou « Je la laisse de côté » tarde ou est refusé, le texte du haut (38) est répété sous le second « C'est fait », tant que l'anneau est là, sans être annoncé deux fois.
 
 Les minutes changent rarement : rien ne défile, comme le chrono d'aujourd'hui. « 14:12 », comme dans l'esquisse, montre que le temps passe, mais chaque seconde défile sous tes yeux.
 
@@ -863,5 +864,63 @@ Cas concret : tu poses le téléphone à côté de toi, l'écran s'éteint.
 - Rien : l'écran s'éteint comme d'habitude. Quand tu le rallumes, l'anneau est juste. Rien ne te prévient à la fin.
 - Écran allumé tant que l'anneau tourne : tu le vois d'un coup d'œil, la batterie se vide plus vite. Un paquet de plus à déclarer (`expo-keep-awake`, MIT).
 - Vibration à la fin : tu es prévenu si l'app est encore à l'écran, au prix d'une permission sur Android, aujourd'hui bloquée.
+- Une notification : demandée par le ticket, garée, car il faut une permission et un paquet de plus.
 
 Défaut : rien.
+
+## 61
+
+La copie de tes données doit-elle avoir un mot de passe ?
+
+Cas concret : tu copies tes données, puis tu prêtes ton téléphone. La personne ouvre le fichier et lit tout.
+
+- (a) Un fichier lisible, avec un avertissement à l'écran : rien à retenir, lisible partout, même sans Cortex, aucune dépendance de plus. Qui a le fichier lit tout. C'est un écart à `docs/architecture.md`, qui demande de chiffrer le fichier d'export.
+- (b) Un mot de passe que tu choisis : deux champs à remplir. Mot de passe perdu : la copie est illisible, sans recours. Trois paquets à ajouter, licences à vérifier, environ 200 lignes. La durée du chiffrement ne se mesure pas sans téléphone.
+- (c) Pas de bouton d'export pour l'instant : aucun fichier ne traîne, et un téléphone perdu, c'est tout perdu. Le protocole du panel demande pourtant un export (`docs/research-protocol.md`).
+
+À savoir : sans écran d'import, un fichier chiffré ne serait lisible par personne, pas même par toi.
+
+Défaut : (a), à trancher avant le premier APK distribué, avec les entrées 4 et 7.
+
+## 62
+
+Où va la copie de tes données ?
+
+Cas concret : tu touches « Je copie mes données ».
+
+- Un dossier que tu choisis : Android demande alors l'accès à tout ce dossier, et cet accès dure. Rien ne s'ajoute aux permissions de l'app. Lu dans le code d'`expo-file-system` 58.0.18, pas essayé : l'accès est pris pour durer, et les permissions que le paquet déclare sont bloquées dans `app/app.json`.
+- La feuille de partage : plus rapide, mais elle mène d'abord aux messageries et au cloud. Un paquet de plus.
+
+Si un autre programme synchronise le dossier choisi, c'est lui qui envoie la copie, pas Cortex.
+
+Défaut : le dossier choisi. Si tu juges que cet accès durable est une permission au sens d'`AGENTS.md` (8), seule la dernière PR de B6 (le bouton) se gare.
+
+## 63
+
+Quand Cortex saura-t-il relire une copie ?
+
+Cas concret : tu changes de téléphone avec ta copie : Cortex ne sait pas la relire. Fait du code : aucun écran d'import n'existe, et B6 n'en prévoit pas.
+
+- L'import en Phase 6, comme le dit la planification : B6 reste petit. Jusque-là, la copie garde tes données, mais ne les remet pas dans l'app.
+- L'import avant le premier APK distribué : tu retrouves tes données en changeant de téléphone. Un ticket de plus avant de distribuer. C'est la préférence de la session.
+
+Défaut : Phase 6, et l'écran le dit : « Cortex ne sait pas encore le relire. »
+
+## 64
+
+Ces textes de Réglages et de la copie te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton. Ils sont proposés, pas encore codés.
+
+Cas concret : tu ouvres Réglages et tu copies tes données. Selon le moment :
+
+- dans la carte « Données » : « Tout est sur ce téléphone. Cortex n'envoie rien. » ;
+- pour la copie : « Tu peux copier dans un fichier tout ce que Cortex garde. », « Ce fichier n'a pas de mot de passe : qui l'ouvre peut tout lire. », « Cortex ne sait pas encore le relire. », « Ton téléphone te demandera l'accès au dossier choisi. » ;
+- le bouton : « Je copie mes données » ;
+- après : « La copie est dans le dossier que tu as choisi. » ;
+- si elle échoue : « La copie n'a pas pu se faire. Rien n'a changé dans Cortex. » ;
+- si elle dure : « La copie prend son temps. »
+
+Si un fichier incomplet ne peut pas être retiré du dossier, il faudra un texte de plus, écrit avec le bouton.
+
+Les options : les garder, ou en changer un.
+
+Défaut : ces textes.
