@@ -39,25 +39,30 @@ export function NavigationRestauree({ settings }: { settings: { getState: () => 
 
   // Un fond uni le temps de lire : afficher Aujourd'hui d'abord ferait sauter l'écran ensuite.
   if (!start) return <View style={styles.waiting} />;
-  return (
-    <Barriere onError={memory.forget}>
-      {(restarted) =>
-        start.stage === 'accueil' && !restarted ? (
+  // Sa propre barrière : s'il plante, l'app s'ouvre à la place gardée, que `memory.forget` effacerait.
+  if (start.stage === 'accueil')
+    return (
+      <Barriere key="accueil" onError={() => setStart({ ...start, stage: 'app' })}>
+        {() => (
           <Accueil
             onLeave={(chosen) => {
               setStart({ ...start, stage: 'arrivée' });
               void endOnboarding(settings.getState(), chosen);
             }}
           />
-        ) : (
-          <View style={styles.app} pointerEvents={start.stage === 'arrivée' ? 'none' : 'auto'}>
-            <Navigation
-              initialState={restarted ? undefined : start.from}
-              onStateChange={(state) => memory.save(state)}
-            />
-          </View>
-        )
-      }
+        )}
+      </Barriere>
+    );
+  return (
+    <Barriere onError={memory.forget}>
+      {(restarted) => (
+        <View style={styles.app} pointerEvents={start.stage === 'arrivée' ? 'none' : 'auto'}>
+          <Navigation
+            initialState={restarted ? undefined : start.from}
+            onStateChange={(state) => memory.save(state)}
+          />
+        </View>
+      )}
     </Barriere>
   );
 }

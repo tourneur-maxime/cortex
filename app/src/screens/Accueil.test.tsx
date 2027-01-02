@@ -39,6 +39,8 @@ const LABELS = [
 ] as const;
 const PASS = 'Je passe cette question';
 const DONE = { onboarding_done: true };
+const PASSED = { ...DONE, onboarding_answers: null };
+const INBOX = { version: 1, tab: 'Inbox', taskId: null };
 
 let folder: string;
 let path: string;
@@ -82,16 +84,20 @@ async function launch(wrap: (db: NodeDatabase) => Database = (db) => db) {
   const storage = createStorage(async () => connection);
   const settings = createSettingsStore(storage);
   const save = jest.spyOn(settings.getState(), 'saveAll');
-  const view = await render(
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <NavigationRestauree settings={settings} />
-    </SafeAreaProvider>,
-  );
+  const show = () =>
+    render(
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <NavigationRestauree settings={settings} />
+      </SafeAreaProvider>,
+    );
+  const view = await show();
   return {
     db,
     settings,
     save,
     unmount: view.unmount,
+    /** L'app rouverte sans que le téléphone l'ait arrêtée : même store, même connexion. */
+    show,
     /** Attend que la file soit vide : une opération de plus passe après toutes les autres. */
     settled: () =>
       act(async () => {
@@ -111,6 +117,13 @@ async function launch(wrap: (db: NodeDatabase) => Database = (db) => db) {
 async function inBase(db: NodeDatabase) {
   const rows = await db.getAll<{ key: string; value: string }>('SELECT * FROM settings');
   return Object.fromEntries(rows.map(({ key, value }) => [key, JSON.parse(value) as unknown]));
+}
+
+/** Un lancement précédent a laissé l'Inbox ouverte. */
+async function keepInbox() {
+  const db = await openMigrated(path);
+  await db.getAll('INSERT INTO settings VALUES (?, ?)', ['navigation', JSON.stringify(INBOX)]);
+  db.close();
 }
 
 /** La base refuse toute écriture de réglage. */
@@ -153,8 +166,8 @@ test('premier lancement : la question, rien de coché, rien d’écrit', async (
 });
 
 test.each([
-  ['passer sans rien cocher', [], PASS, DONE],
-  ['passer après avoir coché : la coche n’est pas gardée', [0], PASS, DONE],
+  ['passer sans rien cocher', [], PASS, PASSED],
+  ['passer après avoir coché : la coche n’est pas gardée', [0], PASS, PASSED],
   ['continuer sans rien cocher', [], 'Continuer', { ...DONE, onboarding_answers: [] }],
   ['une case', [2], 'Continuer', { ...DONE, onboarding_answers: ['belongings'] }],
   ['cochée puis décochée', [1, 3, 1], 'Continuer', { ...DONE, onboarding_answers: ['overload'] }],
@@ -192,7 +205,7 @@ test('seconde touche dans la demi-seconde : elle n’atteint pas l’app, la sui
 
 test.each([
   ['Continuer', PASS, { ...DONE, onboarding_answers: ['start'] }],
-  [PASS, 'Continuer', DONE],
+  [PASS, 'Continuer', PASSED],
 ])('« %s » puis « %s » dans le même instant : le premier compte', async (one, two, kept) => {
   const { db, save } = await launch();
   await tick(LABELS[0]);
@@ -210,6 +223,12 @@ test.each([
   ['vrai', 'true', false],
   ['faux', 'false', true],
   ['illisible', '{tru', true],
+  ['"0"', '"0"', true],
+  ['"false"', '"false"', true],
+  ['1', '1', true],
+  ['"true"', '"true"', true],
+  ['null', 'null', true],
+  ['chaîne vide', '""', true],
 ])('drapeau %s en base', async (_name, raw, welcome) => {
   const db = await openMigrated(path);
   await db.getAll('INSERT INTO settings VALUES (?, ?)', ['onboarding_done', raw]);
@@ -218,16 +237,13 @@ test.each([
 });
 
 test('base déjà utilisée, sans drapeau : l’accueil une fois, puis l’onglet gardé', async () => {
-  const before = await openMigrated(path);
-  const place = { version: 1, tab: 'Inbox', taskId: null };
-  await before.getAll('INSERT INTO settings VALUES (?, ?)', ['navigation', JSON.stringify(place)]);
-  before.close();
+  await keepInbox();
 
   const { db } = await launch();
   expectWelcome();
   await tap(PASS);
   expect(screen.getByRole('header')).toHaveAccessibleName('Inbox');
-  expect(await inBase(db)).toEqual({ navigation: place, ...DONE });
+  expect(await inBase(db)).toEqual({ navigation: INBOX, ...PASSED });
 });
 
 test('lecture refusée : l’app s’ouvre sans accueil, qui vient au lancement suivant', async () => {
@@ -305,7 +321,7 @@ test('écriture lente : l’app est déjà ouverte, rien ne change quand la base
   answer();
   await settled();
   expectApp();
-  expect(await inBase(db)).toEqual(DONE);
+  expect(await inBase(db)).toEqual(PASSED);
   await quit();
   await expectNext(false);
 });
@@ -324,7 +340,7 @@ test('app démontée pendant l’écriture : elle va au bout, et son minuteur es
   expect(clear).toHaveBeenCalledWith(timer);
   answer();
   await settled();
-  expect(await inBase(db)).toEqual(DONE);
+  expect(await inBase(db)).toEqual(PASSED);
   expect(log).not.toHaveBeenCalled();
   await quit();
   await expectNext(false);
@@ -374,10 +390,41 @@ test('mise en page : hors de la barre système, « Continuer » mis en avant, pu
   expect(app).toHaveStyle({ flex: 1 });
 });
 
-test('accueil qui plante : l’app s’ouvre quand même', async () => {
+test('accueil qui plante : l’app s’ouvre à la place gardée, rien n’est effacé, il est retenté', async () => {
+  await keepInbox();
   mockBroken = true;
-  await launch();
-  expectApp();
+  for (let i = 0; i < 2; i++) {
+    const { db, save, quit } = await launch();
+    expect(screen.getByRole('header')).toHaveAccessibleName('Inbox');
+    expect(save).not.toHaveBeenCalled();
+    expect(await inBase(db)).toEqual({ navigation: INBOX });
+    // Personne n'a touché l'accueil : aucun appui n'est retenu.
+    await tap('Aujourd’hui');
+    expectApp();
+    await tap('Inbox');
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(await inBase(db)).toEqual({ navigation: INBOX });
+    await quit();
+  }
+  mockBroken = false;
+  await expectNext(true);
+});
+
+test('app rouverte pendant une écriture muette : la question revient, la dernière réponse gagne', async () => {
+  const { wrap, hush, answer } = silence();
+  const { db, settled, unmount, show } = await launch(wrap);
+  hush();
+  await tick(LABELS[0]);
+  await tap('Continuer');
+  await unmount();
+  await show();
+  await pass(LOAD_LIMIT_MS);
+  expectWelcome();
+  await tap(PASS);
+
+  answer();
+  await settled();
+  expect(await inBase(db)).toEqual(PASSED);
 });
 
 test('lecteur d’écran : titre, cases cochées ou non, boutons, et aucune annonce ajoutée', async () => {

@@ -40,6 +40,7 @@ test('premier lancement : accueil passé, puis App garde l’onglet et la captur
   await screen.findByText('du pain');
   await first.unmount();
   expect(await db.getAll('SELECT * FROM settings')).toEqual([
+    { key: 'onboarding_answers', value: 'null' },
     { key: 'onboarding_done', value: 'true' },
     { key: 'navigation', value: '{"version":1,"tab":"Inbox","taskId":null}' },
   ]);

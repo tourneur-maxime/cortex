@@ -2,17 +2,19 @@
  * L'accueil du premier lancement (B5) : une question, puis l'app. Il ne change rien d'autre (QUESTIONS.md 48).
  *
  * Réglages : `onboarding_done` vaut `true` une fois l'accueil quitté ; `onboarding_answers` liste les cases
- * cochées, vide si aucune, absente si la personne a passé. Une seule transaction écrit les deux.
+ * cochées, vide si aucune, `null` si la personne a passé. Une seule transaction écrit les deux.
  *
  * Points de défaillance. Lecture des réglages (`position.ts`), décidée une seule fois, à l'ouverture :
  * - Refusée, ou muette plus de `LOAD_LIMIT_MS` : pas d'accueil, l'app s'ouvre. Une réponse tardive ne le fait
  *   pas surgir ; il vient au lancement suivant. Une première ouverture lente (base à créer) est dans ce cas.
  *   App rouverte sans que le téléphone l'ait arrêtée : la dernière lecture réussie compte encore.
+ *   L'accueil peut alors revenir pendant une écriture muette : la dernière réponse donnée, ou passée, gagne.
  * - App quittée ou démontée pendant la lecture : rien n'est affiché ni écrit.
  * - Drapeau absent, illisible ou autre que `true` : accueil. Une base déjà remplie aussi (QUESTIONS.md 50).
  *
  * Cases : en mémoire seulement. App quittée ou arrêtée avant un bouton : l'accueil revient, cases vides
- * (QUESTIONS.md 32). S'il plante au rendu, `Barriere` ouvre l'app.
+ * (QUESTIONS.md 32). S'il plante au rendu : l'app s'ouvre à la place gardée, rien n'est écrit ni effacé. Sans
+ * drapeau, il est retenté au lancement suivant, et l'app s'ouvre de même s'il plante encore.
  *
  * Écriture, lancée à l'appui et jamais attendue : l'app s'ouvre tout de suite, sans dire « enregistré ».
  * - Refusée, ou base fermée : journalisé, rien n'est écrit. L'accueil revient au lancement suivant.
@@ -35,6 +37,6 @@ export const needsOnboarding = ({ loaded, values }: SettingsState) =>
 
 /** `null` : la personne a passé la question. Ne rejette jamais. */
 export const endOnboarding = ({ saveAll }: SettingsState, chosen: Answer[] | null) =>
-  saveAll({ ...(chosen && { [ANSWERS_KEY]: chosen }), [DONE_KEY]: true }).catch((error: unknown) =>
+  saveAll({ [ANSWERS_KEY]: chosen, [DONE_KEY]: true }).catch((error: unknown) =>
     console.error('Accueil non enregistré', error),
   );
