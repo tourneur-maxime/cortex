@@ -234,6 +234,17 @@ test('avec l’anneau : « Je fais une pause » au-dessus, un second « C’est 
   expect(button('C’est fait : Bureau')).toBeEnabled();
 });
 
+test('les deux « C’est fait » ont la même allure, pas celle de la pause', async () => {
+  await show();
+  await tap(START);
+  const look = (name: string, label = DONE) => [
+    button(name).props.style,
+    within(button(name)).getByText(label).props.style,
+  ];
+  expect(look(DONE_BELOW)).toEqual(look(DONE));
+  expect(look(DONE)).not.toEqual(look(PAUSE, PAUSE));
+});
+
 test.each(['durée effacée', 'horloge reculée'])(
   '%s : le bouton d’arrêt reprend son nom, le second « C’est fait » s’en va, le chrono s’arrête',
   async (how) => {
