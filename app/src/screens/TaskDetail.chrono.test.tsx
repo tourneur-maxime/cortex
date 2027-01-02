@@ -126,10 +126,10 @@ type Node = NonNullable<typeof screen.root>;
 function texts(node: Node | string = screen.root!): string[] {
   return typeof node === 'string' ? [node] : node.children.flatMap((child) => texts(child as Node));
 }
-/** Le bloc du chrono, de haut en bas. */
+/** Le bloc du chrono, de haut en bas, jusqu'à la durée prévue. */
 const block = () => {
   const all = texts();
-  return all.slice(all.indexOf('Jeter') + 1, all.indexOf('Ajouter des étapes'));
+  return all.slice(all.indexOf('Jeter') + 1, all.indexOf('Ajouter une durée prévue'));
 };
 
 async function show(taskId = 'Ranger') {

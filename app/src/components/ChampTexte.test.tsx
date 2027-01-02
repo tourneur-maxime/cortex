@@ -56,3 +56,14 @@ test.each([
   await fireEvent.changeText(field(), 'du pain et du lait');
   expect(onChange).toHaveBeenCalledTimes(disabled ? 0 : 1);
 });
+
+test('un nombre : clavier à chiffres, une seule ligne, et rien n’est filtré', async () => {
+  const onChange = jest.fn();
+  const view = await render(<ChampTexte numeric label="Une note" value="25" onChange={onChange} />);
+  expect(field().props).toMatchObject({ multiline: false, keyboardType: 'number-pad' });
+  await fireEvent.changeText(field(), 'dix, ou 12,5');
+  expect(onChange.mock.calls).toEqual([['dix, ou 12,5']]);
+  // Sans ce réglage, le clavier reste celui du téléphone.
+  await view.rerender(<ChampTexte label="Une note" value="25" onChange={onChange} />);
+  expect(field().props.keyboardType).toBeUndefined();
+});

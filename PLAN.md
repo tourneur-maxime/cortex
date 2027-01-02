@@ -5,10 +5,10 @@
 1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27).
 2. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
 3. Répondre à 6 (B3 part sur son défaut), valider les textes (26, 31), décider du sort des brouillons (32).
-4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45).
+4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45), changer la durée prévue d'une tâche faite (46).
 5. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
 
-**État au 2027-01-01** : `main` à `255d611` après la PR 33, 1001 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). B3a à B3d et les données de B3e sont fusionnés ; la PR en cours montre le chrono. Il reste à B3 un écran pour la durée prévue, pas commencé. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-02** : `main` à `fb80d16` après la PR 34, 1101 tests de l'app avec la PR en cours et 24 des scripts (4 sautés sans JDK). La PR en cours, la durée prévue à l'écran, est la dernière de B3 : avec elle, B3 est terminé côté code, en dix PR. Rien n'est « fait » : aucun essai sur appareil.
 
 ## But
 
@@ -30,7 +30,7 @@ Dans l'ordre du backlog. Avant chaque ticket, relire les entrées de `QUESTIONS.
 2. B2, coupé en deux (entrées 4 et 7) :
    - B2a, capture au clavier (fusionné, pas fait ; entrées 28 à 33) : le socle (champ de texte, requêtes, store), puis l'écran Inbox, deux PR pour rester sous 400 lignes ;
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
-3. B3 : tâches, micro-étapes, chronométrage, en dix PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 45)
+3. B3 : tâches, micro-étapes, chronométrage, en dix PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 46)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
 5. B5 : onboarding en 3 questions (entrée 9)
 6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
@@ -96,6 +96,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - Horloge du téléphone reculée : rien n'est compté, et le texte le dit. Horloge avancée : indétectable par l'app, d'où le bouton « Ne pas le compter » (`QUESTIONS.md` 37).
 - « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Plus possible si l'app s'est arrêtée entre-temps, si un autre arrêt a eu lieu ou si cette durée a changé : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
 - L'heure retenue est celle de l'appui, pas celle où la base répond. `actual_min` garde le temps exact, seul l'affichage arrondit (42). Durée prévue : de 1 minute à un jour (43).
+- La durée prévue s'affiche sous le temps passé, jamais comparée à lui : ni reste, ni pourcentage, ni couleur. Elle se fixe, se change et s'efface quel que soit le statut, comme le nom (46). Un champ vide n'efface rien : effacer a son bouton.
 - À l'écran, des minutes, pas des secondes : rien ne défile (`docs/copy-tone.md`, règle 4). Ce nombre est celui que l'arrêt garderait. Aucune écriture tant que le chrono tourne.
 
 ### Retour arrière d'une coche (`QUESTIONS.md` 25)
@@ -112,7 +113,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 
 ## État
 
-**Où on en est, le 2027-01-01** : les PR 1 à 33 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La deuxième PR de B3e, l'écran du chrono, est en cours. La troisième, l'écran de la durée prévue, n'est pas commencée : elle a été séparée pour tenir la taille d'une PR, et elle termine B3. Prochain numéro libre de `QUESTIONS.md` : 46. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-02** : les PR 1 à 34 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La troisième PR de B3e, l'écran de la durée prévue, est en cours et termine B3 côté code : dix PR, de la 26 à celle-ci, sans compter la conception (PR 25). Une fois fusionnée, B3 sera fusionné, pas fait : il lui manque l'essai sur appareil (20). Prochain numéro libre de `QUESTIONS.md` : 47. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -185,7 +186,11 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - toucher une case pendant que la base se tait ne fait rien, et `Case` ne l'annonce pas `disabled` : à juger sur un appareil (20) ;
   - toucher « J'ajoute ces étapes » au repos peut fermer le clavier, l'Inbox l'évite : à juger sur un appareil (20) ;
   - dans l'Inbox, « C'est capturé ✓ » et « La suite est encore dans le champ. » font deux annonces de suite : à écouter sur un appareil (20).
-- B3e, pour la PR de la durée prévue : la fixer, la changer, l'effacer dans le détail. Hors bornes, ou tâche non ouverte : ne pas dire « réessaie ». Texte saisi gardé après un refus. `ChampTexte` n'a pas de clavier numérique.
+- B3e, durée prévue, aucun essai sur appareil (`QUESTIONS.md` 20). Restes, à juger sur un appareil :
+  - le clavier à chiffres réel : seul le réglage est prouvé (`number-pad`), et il peut ne pas avoir de touche pour se fermer ;
+  - clavier ouvert, le champ, ses boutons et le texte d'un refus peuvent être cachés ;
+  - une espace collée au bord (« 25 » suivi d'un blanc) laisse « J'enregistre cette durée » inactif, et l'espace ne se voit pas ;
+  - une durée effacée ne se dit pas à voix haute : la ligne et le champ s'en vont, sans annonce.
 - B3e, chrono, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
   - à juger sur un appareil : les minutes au retour d'arrière-plan et après la fermeture de l'app par le système ; le lecteur d'écran, qui doit lire le temps quand on le parcourt, sans l'annoncer chaque minute ; « C'est fait » avec un chrono en cours, qui fait deux annonces de suite ;
   - cocher dans Aujourd'hui une tâche chronométrée arrêterait le chrono sans le dire : hors d'atteinte par le parcours ordinaire, seule la première tâche s'ouvre et elle n'a pas de case (44) ; à reprendre si Aujourd'hui change ;
@@ -274,6 +279,7 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 31 (B3d, troisième PR) fusionnée, `main` à `8b2368c`, 801 tests. Renommer en PR, entrée 41 ouverte.
 - 2027-01-01 : PR 32 (B3d, quatrième PR) fusionnée, `main` à `3e3e8c5`, 866 tests. B3e coupé en deux, données et état en PR : B3 compte neuf PR. Entrées 42 et 43 ouvertes.
 - 2027-01-01 : PR 33 (B3e, première PR) fusionnée, `main` à `255d611`, 939 tests. Écran du chrono en PR, durée prévue coupée pour tenir la taille : B3 compte dix PR. Entrées 44 et 45 ouvertes.
+- 2027-01-02 : PR 34 (B3e, deuxième PR) fusionnée, `main` à `fb80d16`. Durée prévue en PR, la dernière de B3. Entrée 46 ouverte.
 
 ## Rétrospective de la Phase 0
 

@@ -18,15 +18,25 @@ type Props = {
   /** Affichée tant que le champ est vide. */
   placeholder?: string;
   disabled?: boolean;
+  /** Un nombre entier : clavier à chiffres, une seule ligne. Rien n'est filtré, un collage passe tel quel. */
+  numeric?: boolean;
 };
 
 /** Plusieurs lignes : « Entrée » va à la ligne. Correction et suggestions : celles du téléphone. */
-export function ChampTexte({ label, value, onChange, placeholder, disabled = false }: Props) {
+export function ChampTexte({
+  label,
+  value,
+  onChange,
+  placeholder,
+  disabled = false,
+  numeric = false,
+}: Props) {
   return (
     <View style={styles.group}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        multiline
+        multiline={!numeric}
+        keyboardType={numeric ? 'number-pad' : undefined}
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         editable={!disabled}

@@ -23,3 +23,10 @@ export const MAX_ESTIMATE_MIN = 24 * 60;
 /** Une durée prévue : des minutes entières, d'une minute à un jour. « Pas de durée » est `null`, pas 0. */
 export const isEstimate = (minutes: number) =>
   Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_ESTIMATE_MIN;
+
+/**
+ * Ce qui est tapé, en minutes, ou `undefined` si ce n'est pas une durée prévue. Des chiffres de 0 à 9 et rien
+ * d'autre : ni bords vides, ni signe, ni virgule. `Number` seul lirait « 1e2 », et « » comme 0.
+ */
+export const toEstimate = (text: string) =>
+  /^[0-9]+$/.test(text) && isEstimate(Number(text)) ? Number(text) : undefined;

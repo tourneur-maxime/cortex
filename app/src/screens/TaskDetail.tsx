@@ -11,6 +11,7 @@ import { Page } from '../components/Page';
 import { Pilule } from '../components/Pilule';
 import { hasMore } from '../lib/draft';
 import { isBlank } from '../lib/lines';
+import { MAX_ESTIMATE_MIN, toEstimate } from '../lib/timer';
 import { type stepsDraft, useNames, useTaskDetail } from '../lib/useTaskDetail';
 import { detailClosed } from '../lib/useToday';
 import type { Mark } from '../lib/writes';
@@ -59,6 +60,10 @@ const UNSAVED = {
   stop: 'Le chrono n’a pas pu s’arrêter. Il tourne toujours.',
   discard: 'Le temps de cet arrêt n’a pas pu s’enlever. Il compte toujours.',
 };
+// Sans espace dans le nombre : il se tape comme il s'affiche.
+const ACCEPTED = `De 1 à ${MAX_ESTIMATE_MIN} minutes, avec des chiffres seulement.`;
+// Pour la fixer, la changer ou l'effacer.
+const NOT_PLANNED = 'Ce changement de durée n’a pas pu s’enregistrer.';
 const ADDED = {
   saved: 'C’est ajouté.',
   more: 'C’est ajouté. La suite est encore dans le champ.',
@@ -74,7 +79,7 @@ const question = (steps: number) => {
   return `Supprimer cette tâche${and} ? Ce sera définitif.`;
 };
 
-/** Une tâche, son statut, ses étapes, son chrono, sa suppression. Les défaillances : `useTaskDetail`. */
+/** Une tâche, son statut, ses étapes, son chrono, sa durée prévue, sa suppression. Les défaillances : `useTaskDetail`. */
 export function TaskDetail(props: StackProps<'TaskDetail'>) {
   // Une autre tâche sur le même écran repart de zéro : une confirmation ouverte ne la viserait pas.
   return <Detail key={props.route.params.taskId} {...props} />;
@@ -177,6 +182,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
             <Avis key={id} text={notTicked(title)} />
           ))}
           <Chrono detail={detail} />
+          <Duree detail={detail} />
           <Ajout draft={detail.draft} busy={busy} onAdd={() => void detail.addSteps()} />
           <Nom
             detail={detail}
@@ -299,6 +305,60 @@ function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
         />
       )}
       <Suite mark={timer.mark} refused={unsaved ? UNSAVED[unsaved] : ''} />
+    </>
+  );
+}
+
+/** À côté du temps passé, jamais comparée à lui (QUESTIONS.md 45). À part : taper ne redessine pas la tâche. */
+function Duree({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
+  const { task, busy, estimateField: field } = detail;
+  const text = useNames((names) => names[field]);
+  const planned = task?.estimated_min == null ? '' : `Durée prévue : ${task.estimated_min} min.`;
+  const accepted = text !== undefined && toEstimate(text) !== undefined;
+  useSaid(planned);
+  // Déjà à l'écran : dit quand la saisie cesse d'être acceptée, le bouton devient inactif.
+  useSaid(accepted || isBlank(text ?? '') ? '' : ACCEPTED);
+  return (
+    <>
+      {planned !== '' && <Text style={styles.avis}>{planned}</Text>}
+      {text === undefined ? (
+        <BoutonDoux
+          label={planned ? 'Changer la durée prévue' : 'Ajouter une durée prévue'}
+          disabled={busy}
+          onPress={() => detail.openName(field)}
+        />
+      ) : (
+        <>
+          <ChampTexte
+            numeric
+            label="Durée prévue, en minutes"
+            value={text}
+            onChange={(next) => detail.typeName(field, next)}
+          />
+          <Text style={styles.avis}>{ACCEPTED}</Text>
+          <BoutonDoux
+            label="J’enregistre cette durée"
+            disabled={busy || !accepted}
+            onPress={() => void detail.saveEstimate()}
+          />
+          <BoutonDoux
+            variant="secondary"
+            label="Je ne change rien"
+            accessibilityLabel="Je ne change rien à la durée prévue"
+            disabled={busy}
+            onPress={() => detail.keepName(field)}
+          />
+          {planned !== '' && (
+            <BoutonDoux
+              variant="secondary"
+              label="J’efface la durée prévue"
+              disabled={busy}
+              onPress={() => void detail.clearEstimate()}
+            />
+          )}
+        </>
+      )}
+      <Suite mark={detail.estimating} refused={NOT_PLANNED} />
     </>
   );
 }

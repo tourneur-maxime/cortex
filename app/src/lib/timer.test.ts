@@ -1,4 +1,4 @@
-import { elapsed, isEstimate, MAX_ESTIMATE_MIN, wholeMinutes } from './timer';
+import { elapsed, isEstimate, MAX_ESTIMATE_MIN, toEstimate, wholeMinutes } from './timer';
 
 const START = '2027-01-04T08:00:00.000Z';
 
@@ -41,4 +41,12 @@ test('durée prévue : des minutes entières, d’une minute à un jour', () => 
   expect([1, 20, 1440].map(isEstimate)).toEqual([true, true, true]);
   for (const refused of [0, -1, -20, 0.5, 20.5, 1441, 1e9, NaN, Infinity, -Infinity])
     expect(isEstimate(refused)).toBe(false);
+});
+
+test('durée tapée : des chiffres de 0 à 9 et rien d’autre, dans les bornes', () => {
+  expect(['1', '25', '025', '1440'].map(toEstimate)).toEqual([1, 25, 25, 1440]);
+  for (const text of ['', ' ', '0', '00', '-5', '+5', '12,5', '12.5', '1441', '9'.repeat(400)])
+    expect(toEstimate(text)).toBeUndefined();
+  for (const text of [' 25', '25 ', '25\n', '1 440', '1e2', '0x10', '25 min', 'dix', '٢٥', '２５'])
+    expect(toEstimate(text)).toBeUndefined();
 });
