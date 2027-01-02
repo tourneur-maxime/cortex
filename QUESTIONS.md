@@ -810,10 +810,17 @@ Pour finir :
 
 Le nom du bouton d'arrêt, au-dessus de l'anneau :
 
-- « Je fais une pause » avec l'anneau, « J'arrête le chrono » sans lui (aucune durée prévue) : chaque nom va avec ce que tu vois, mais le même geste en a deux.
+- « Je fais une pause » avec l'anneau, « J'arrête le chrono » sans lui (aucune durée prévue, durée hors de 1 à 1440 minutes en base, heure du téléphone reculée ou heure de départ illisible) : chaque nom va avec ce que tu vois, mais le même geste en a deux.
 - « Je fais une pause » partout : un seul nom, même sans anneau à reprendre.
 
-À noter : après « Je fais une pause », l'écran dit « Le chrono est arrêté. », et si l'écriture est refusée « Le chrono n'a pas pu s'arrêter. Il tourne toujours. » Les deux sont vrais, mais parlent d'arrêt, pas de pause. Ils sont gardés. Ma proposition, si cela te gêne : « C'est en pause. » et « La pause n'a pas pu se faire. Le chrono tourne toujours. »
+À noter : après « Je fais une pause », cinq textes parlent d'arrêt, pas de pause. Ils sont vrais, et gardés :
+
+- pendant la pause : « Le chrono est arrêté. » ;
+- pause refusée : « Le chrono n'a pas pu s'arrêter. Il tourne toujours. » ;
+- chrono relancé, avec l'anneau : « Arrêt précédent. Temps gardé : 12 min. » ;
+- après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. », ou, si c'est refusé, « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
+
+Ma proposition, si cela te gêne, vraie dans tous les cas : « Le chrono ne tourne pas. », « Ce n'est pas enregistré. Le chrono tourne toujours. », « Séance précédente. Temps gardé : 12 min. », « Le temps de cette séance ne compte plus. », « Le temps de cette séance n'a pas pu s'enlever. Il compte toujours. » Pas « C'est en pause. » : « Le chrono est arrêté. » s'affiche aussi avant tout lancement et après un redémarrage de l'app. Le dire seulement après une pause demanderait au code de distinguer ces cas.
 
 Défaut : l'anneau s'en va et reprend à 12 minutes ; deux boutons « C'est fait » ; « Je fais une pause » seulement avec l'anneau.
 

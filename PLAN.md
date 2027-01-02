@@ -10,7 +10,7 @@
 
 **À signaler** : `AGENTS.md` (4.3 et 7) suppose un test no-network en CI. Il n'existe pas encore (B6). Ce fichier t'appartient : détail sous « Ce qui reste, par ticket ».
 
-**État au 2027-01-02** : PR 1 à 40 fusionnées, sauf la 14, fermée ; `main` à `8a588ad`. Pause et Fini, dernière PR de code de B4, sont dans la PR 41. 1300 tests de l'app avec elle et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. B4, limité à l'anneau, à la teinte et à Pause/Fini, est terminé côté code avec la PR 41 : pas fait, pour la même raison (« Conception de B4 »).
+**État au 2027-01-02** : PR 1 à 40 fusionnées, sauf la 14, fermée ; `main` à `8a588ad`. Pause et Fini, dernière PR de code de B4, sont dans la PR 41. 1301 tests de l'app avec elle et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. B4, limité à l'anneau, à la teinte et à Pause/Fini, est terminé côté code avec la PR 41 : pas fait, pour la même raison (« Conception de B4 »).
 
 ## But
 
