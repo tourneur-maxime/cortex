@@ -59,7 +59,7 @@ Base : `cortex.db` (SQLite via expo-sqlite), WAL activé, `foreign_keys = ON`.
 | `title` | TEXT | NOT NULL | Libellé court |
 | `bucket` | TEXT | NOT NULL DEFAULT 'inbox', CHECK ∈ (inbox, now, week, someday, idea) | Emplacement courant |
 | `status` | TEXT | NOT NULL DEFAULT 'open', CHECK ∈ (open, done, dropped) | `dropped` ≠ supprimé : abandon sans jugement |
-| `estimated_min` | INTEGER | NULL | Estimation initiale (min) |
+| `estimated_min` | INTEGER | NULL | Durée prévue : minutes entières de 1 à 1 440 (contrôle du code, `lib/timer.ts`), ou rien ; se change et s'efface à tout moment |
 | `actual_min` | REAL | NULL | Durée réelle mesurée par le chrono |
 | `energy_cost` | INTEGER | NULL, CHECK 1-5 | Coût énergétique estimé |
 | `due_at` | TEXT | NULL | Échéance ISO 8601 (rare, non punitive) |
@@ -143,6 +143,8 @@ Base : `cortex.db` (SQLite via expo-sqlite), WAL activé, `foreign_keys = ON`.
 
 Accueil (B5) : `onboarding_done` vaut `true` une fois l'accueil quitté. `onboarding_answers` liste les cases cochées (`start`, `time`, `belongings`, `overload`), vide si aucune, `null` si la question est passée. Les deux s'écrivent dans la même transaction ; aucun écran ne lit encore les réponses.
 
+Navigation (A4) : `navigation` garde où reprendre, `{ version, tab, taskId }` (`app/src/navigation/position.ts`). Une valeur illisible ou d'une autre version est écartée : départ sur Aujourd'hui.
+
 ### 4.8 Règles de migration
 
 - Une migration = un fichier `NNN_description.sql` + test aller-retour.
@@ -194,3 +196,14 @@ export interface AiEngine {
 - Base SQLite chiffrée au repos (SQLCipher ou équivalent) dès V1.5 ; avant, chiffrement du fichier d'export.
 - Aucune permission système sans justification écrite dans le ticket (micro = capture vocale uniquement, activé à l'usage).
 - Journal d'audit des accès réseau dans les builds de debug.
+
+## 9. Écritures des écrans de tâche
+
+`app/src/lib/writes.ts` lance les écritures de ces écrans et dit où elles en sont, hors de React : une marque survit à l'écran quitté, pas à l'arrêt de l'app.
+
+- Une écriture à la fois par clé : un second appui est ignoré tant que la première n'a pas répondu.
+- Sans réponse après 1 s, la marque passe à « lent » : pas de second essai.
+- Refusée, la marque passe à « refusé » : rien n'a changé en base, le même bouton réessaie. Quitter l'écran efface les refus déjà affichés.
+- Ligne disparue : marque « manquant », l'écran relit la base.
+- Aucune marque ne dit « enregistré » : c'est le store des données qui le montre, après COMMIT.
+- `writes.ts` ne garde pas le texte saisi. Pour les captures et les étapes, `app/src/lib/draft.ts` le remet dans le champ après un refus.

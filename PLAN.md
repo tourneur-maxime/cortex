@@ -3,13 +3,12 @@
 ## Ce qui t'attend
 
 1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27).
-2. Choisir comment essayer l'app sur un téléphone : personne ne l'a encore vue tourner (20).
-3. Répondre à 6 (B3 part sur son défaut), valider les textes (26, 31), décider du sort des brouillons (32).
-4. B3 avance sur des défauts que tu peux changer : où arrive une tâche créée à la main (34), où la créer (35), les textes de son écran (36 et 38), le chrono resté lancé (37), la place du texte d'une coche refusée (39), nommer ou non l'étape à retirer (40), le bouton qui abandonne un nouveau nom (41), une séance de quelques secondes (42), la plus longue durée prévue (43), où proposer « Ne pas le compter » (44), la place du chrono (45), changer la durée prévue d'une tâche faite (46).
-5. B5, l'accueil du premier lancement, avance aussi sur des défauts : une question ou trois (47), à quoi servent les réponses (48), ses textes (49), qui le voit (50).
-6. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
+2. Choisir comment essayer l'app sur un téléphone, personne ne l'a encore vue tourner (20), et que faire du contrôle local instable (51).
+3. Valider ce qui est construit sur des défauts : les textes (26, 31, 36, 38, 49, 52), puis les choix de B3 et B5 (6, 32, 34, 35, 37, 39 à 48, 50).
+4. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
+5. Les autres, sans urgence : 1, 3, 5, 8 à 19, 22 à 25, 28 à 30, 33. Prochain numéro libre : 53.
 
-**État au 2027-01-02** : `main` à `677b12b` après la PR 35, 1115 tests de l'app et 24 des scripts (4 sautés sans JDK). B3 est terminé côté code, en dix PR (26 à 35). B5, l'accueil du premier lancement, est en PR. Rien n'est « fait » : aucun essai sur appareil.
+**État au 2027-01-02** : `main` à `1da701c` après la PR 36, 1153 tests de l'app et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. Suite possible : B4 limité à l'anneau, à la teinte et à Pause/Fini, en attente d'une consigne de ta part.
 
 ## But
 
@@ -19,7 +18,7 @@ Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de 
 
 **Séance ouverte le 2027-01-01.** Mots du propriétaire : « Continue d'avancer, on verra les questions plus tard ». La suite est l'interprétation de la session (pas ses mots) : la Phase 1 reprend sur le défaut écrit de chaque entrée ouverte. Cela ferme l'entrée 21, et aucune autre.
 
-- Borne de la séance : B3, découpé en PR de 400 lignes au plus, puis B5. B5 passe donc avant B4, contre l'ordre du backlog : choix de la session du 2027-01-01, pas une décision du propriétaire.
+- Borne de la séance : B3, découpé en PR de 400 lignes au plus, puis B5. B5 passe donc avant B4, contre l'ordre du backlog : choix de la session du 2027-01-01, pas une décision du propriétaire. Borne atteinte le 2027-01-02 (PR 36).
 - B4 : limité à l'anneau, à la teinte et à Pause/Fini. Sa notification reste garée : nouvelle permission système et nouveau paquet.
 - B2b reste garé : le défaut de l'entrée 27 est d'attendre sa réponse.
 - B6 : pas avant une entrée de `QUESTIONS.md`, avec un défaut, sur le chiffrement de l'export.
@@ -33,7 +32,7 @@ Dans l'ordre du backlog, sauf B5 avant B4. Avant chaque ticket, relire les entr�
    - B2b, tri, explication en une ligne et « Tout accepter » : **garé**, `AGENTS.md` (4.2) et le planning se contredisent (entrée 27).
 3. B3 : tâches, micro-étapes, chronométrage, en dix PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 46)
 4. B4 : anneau de temps (entrée 10 avec ce ticket, puis 11 et 12). Sa notification persistante peut demander une permission système.
-5. B5 : accueil du premier lancement, avant B4 (en PR ; entrées 32 et 47 à 50)
+5. B5 : accueil du premier lancement, avant B4 (fusionné, pas fait ; entrées 32 et 47 à 50)
 6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
@@ -46,7 +45,7 @@ Faite le 2027-01-01, avant tout code. Les choix de cette section sont ceux de la
 
 ### Constat
 
-- Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:39`).
+- Une tâche créée sans rangement prend « inbox » (`app/src/db/queries/tasks.ts:40`).
 - Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts:30`).
 - L'onglet Inbox ne montre que les captures (`Captures`, dans `app/src/screens/Inbox.tsx`).
 - Aucun écran ne crée de tâche : l'action `create` de `app/src/stores/useTasks.ts` n'est appelée que par les tests.
@@ -84,7 +83,7 @@ B3a et B3b ne s'atteignent dans l'app qu'après B3c : jusque-là, seuls les test
 
 ### Suppression
 
-La migration 001 fait déjà partir les étapes avec la tâche (`ON DELETE CASCADE`, `app/src/db/migrations/001_initial_schema.ts:24`) et refuse la suppression tant qu'une capture pointe vers la tâche. Le code détache la capture puis supprime la tâche, dans une seule transaction (`app/src/db/queries/tasks.ts:131-134`), ce qui est déjà testé (`app/src/stores/useTasks.test.ts`). Aucune migration n'est nécessaire pour cela (`QUESTIONS.md` 4 et 6).
+La migration 001 fait déjà partir les étapes avec la tâche (`ON DELETE CASCADE`, `app/src/db/migrations/001_initial_schema.ts:24`) et refuse la suppression tant qu'une capture pointe vers la tâche. Le code détache la capture puis supprime la tâche, dans une seule transaction (`app/src/db/queries/tasks.ts:144-147`), ce qui est déjà testé (`app/src/stores/useTasks.test.ts`). Aucune migration n'est nécessaire pour cela (`QUESTIONS.md` 4 et 6).
 
 Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'Inbox. Aucun texte ne doit promettre le contraire (`QUESTIONS.md` 35).
 
@@ -114,7 +113,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 
 ## État
 
-**Où on en est, le 2027-01-02** : les PR 1 à 35 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). B5 est en PR. Prochain numéro libre de `QUESTIONS.md` : 51. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-02** : les PR 1 à 36 sont traitées (la 14 fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance est atteinte ; B4 limité attend une consigne. Prochain numéro libre de `QUESTIONS.md` : 53. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -144,18 +143,18 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - A5 (premier APK) : essai sur un téléphone (`QUESTIONS.md` 20), écoute avec TalkBack et VoiceOver, et les modules natifs compilés dans l'APK d'essai mais jamais exécutés. `react-native-screens` et `react-native-safe-area-context` s'essaient avec cet APK ; `react-native-svg` ne le peut qu'avec un écran qui dessine l'anneau (`QUESTIONS.md` 16). Le retour matériel, le geste de retour et la barre d'onglets en très gros caractères sont à essayer là : les tests n'en vérifient que les réglages. Le reste : « Avant le premier APK distribué ».
 - B1, aucun essai sur appareil. Restes :
   - l'ordre selon l'énergie du créneau, sans données aujourd'hui (`QUESTIONS.md` 23) ;
-  - base muette : la file de lectures n'a pas de plafond (11 en file après 10 retours, toutes exécutées, état final correct) ;
+  - base muette : la file de lectures n'a pas de plafond (11 en file après 10 retours, toutes exécutées, état final correct) : ce que cela fait sur un téléphone se juge avec `QUESTIONS.md` 20 ;
   - la dernière correction (dans `useToday.ts` et `useReading.ts` : un refus arrivé pendant l'absence reste affiché au retour) a été fusionnée sans contrôle préalable, puis contrôlée après coup (« Écarts de procédure ») ;
   - sur iPhone, un passage bref hors de l'app (état « inactive ») compte comme un départ et efface le texte d'une coche refusée, et aussi « C'est capturé ✓ » (B2a) (`QUESTIONS.md` 33) ;
-  - une tâche cochée gardée 500 ms s'annonce `checked`, sans `disabled` ;
-  - le 2027-01-01, pendant la mise au point, un processus Jest est mort une fois en SIGSEGV : cause inconnue. Aucune récidive en 35 passages sur la branche, 35 sur `main` et 24 lancements indépendants (description de la PR 19).
+  - une tâche cochée gardée 500 ms s'annonce `checked`, et `Case` n'a pas d'état `disabled` (`app/src/components/Case.tsx`) : à écouter sur un appareil (20) ;
+  - le 2027-01-01, pendant la mise au point, un processus Jest est mort une fois en SIGSEGV : cause inconnue. Pas revu alors en 35 passages sur la branche, 35 sur `main` et 24 lancements indépendants (description de la PR 19). Un worker Jest est de nouveau mort en SIGSEGV le 2027-01-02 (« Contrôle local instable », plus bas ; `QUESTIONS.md` 51).
 - B2a, aucun essai sur appareil. Restes :
   - au clavier ouvert, l'appui du premier coup et le champ jamais masqué : seuls les réglages sont prouvés ;
   - une capture ne se modifie pas et ne se retire pas (`QUESTIONS.md` 29) ; le texte pas encore enregistré se perd si l'app s'arrête (32) ;
   - « moins de 3 s » : à mesurer sur un appareil (`QUESTIONS.md` 20), après avoir choisi le point de départ du compte (30) ;
-  - « fonctionne en mode avion » (critère de B2). Prouvé : les tests échouent si `fetch` ou une connexion TCP de Node est tenté (`app/jest.setup.ts`, revérifié après chaque test de l'Inbox), et le code de l'app n'a aucun appel réseau. Pas prouvé : aucun essai sur un téléphone en mode avion (20).
-- B2a, MINEUR de la seconde passe de vérification (2027-01-01), non corrigés, à reprendre avec B2b ou B3 :
-  - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/lines.ts`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:3`) ;
+  - « fonctionne en mode avion » (critère de B2), « mode avion complet » (B3), et de même B5 : non essayé sur appareil, à juger avec `QUESTIONS.md` 20. Prouvé : dans toutes les suites de l'app, que la CI lance, `fetch` et toute connexion TCP de Node échouent (`app/jest.setup.ts`, revérifié après chaque test de l'Inbox) ; le 2027-01-02, une recherche de `fetch`, `XMLHttpRequest`, `WebSocket` et d'adresses `http` dans le code hors tests ne trouve rien. Le test no-network de la CI n'existe pas encore (B6).
+- B2a, MINEUR de la seconde passe de vérification (2027-01-01), non corrigés. B3 s'est terminé sans les reprendre : ils se reprennent avec B2b (`QUESTIONS.md` 27) :
+  - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/lines.ts`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:6`) ;
   - la coupe de fin de ligne a un coût quadratique (`END`, `app/src/lib/lines.ts`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; la durée sur un téléphone se mesure avec `QUESTIONS.md` 20 ;
   - trou de test : rien ne tombe si le message de lenteur et le texte montré s'effacent en quittant l'écran ;
   - trou de test : rien ne tombe si `restore` supprime les lignes vides et les retraits de la saisie en cours ;
@@ -164,14 +163,19 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - à savoir : l'ordre des lignes peut changer au retour (`a,b,c` envoyé et `b` retapé donnent `a,c,b`) ;
   - à savoir : le champ n'est pas verrouillé pendant l'enregistrement (choix de l'implémenteur, pour ne pas fermer le clavier : déduit, non essayé sur appareil, `QUESTIONS.md` 20) ;
   - à savoir : le vidage du champ pendant une composition au clavier (correction automatique, saisie asiatique) n'est pas prouvable sous Jest (`QUESTIONS.md` 20) ;
-  - le 2027-01-01, au premier `npm test` d'une vérification, deux tests ont dépassé 5 s (`app/App.test.tsx`, `app/src/tokens.test.tsx`) pendant que d'autres suites tournaient ; pas revus en quatre relances.
+  - le 2027-01-01, au premier `npm test` d'une vérification, deux tests ont dépassé 5 s (`app/App.test.tsx`, `app/src/tokens.test.tsx`) pendant que d'autres suites tournaient ; pas revus en quatre relances. D'autres dépassements ont été mesurés le 2027-01-02 (ci-dessous).
+- Contrôle local instable (`QUESTIONS.md` 51). Mesuré par la revue de complétion le 2027-01-02, machine à 10 cœurs, cinq `npm test` à la suite sur `1da701c` :
+  - 2 verts (1153 tests) ;
+  - 2 rouges par `Exceeded timeout of 5000 ms for a test` (2 puis 3 tests, parmi « rouvert au lancement au-dessus de Reglages » dans `app/src/screens/TaskDetail.test.tsx`, « fixer : champ vide » dans `TaskDetail.duree.test.tsx`, « lancer puis arrêter » dans `TaskDetail.chrono.test.tsx`) ;
+  - 1 rouge par un worker Jest mort en SIGSEGV sur `app/App.restart.test.tsx` (1152 tests réussis, cause non établie).
+  - Les fichiers relancés seuls sont verts (3 sur 3, et 5 sur 5 pour `App.restart.test.tsx`). La CI est verte sur la même pointe. Charge de la machine au départ des passages : 11 à 25 ; un des passages rouges est parti d'une charge de 11.
 - B2b : garé (`QUESTIONS.md` 27). Jusque-là, rien n'est trié automatiquement : ce qui est capturé reste dans l'Inbox, et n'arrivera sur Aujourd'hui que par ton geste, avec le bouton de B3c (`QUESTIONS.md` 35).
 - B3b et B3c, aucun essai sur appareil : la place exacte des boutons sous le doigt et la lecture à voix haute ne sont prouvées que par les réglages (`QUESTIONS.md` 20).
 - B3c, restes :
   - un refus ou une lenteur ajoute un texte sous le bouton et pousse les cartes du dessous, sans retenir les appuis : à juger sur un appareil (`QUESTIONS.md` 20) ;
   - les textes de la saisie (lenteur, refus, départ de « C'est capturé ✓ ») déplacent aussi les cartes, sans garde (`app/src/lib/useInbox.ts`) : à juger sur un appareil (20) ;
   - après « Je la remets », « + N choses cachées » et « Je m'y mets → » répondent tout de suite, seules les cases attendent : à juger sur un appareil (20) ;
-  - « Tu as coché : » apparaît sans annonce à voix haute : un lecteur d'écran ne la trouve qu'en parcourant l'écran ;
+  - « Tu as coché : » apparaît sans annonce à voix haute, le code n'en demande aucune (`app/src/screens/Aujourdhui.tsx`) : à écouter sur un appareil (20) ;
   - une tâche terminée ou laissée de côté depuis son détail ne se retrouve plus une fois le détail quitté (`QUESTIONS.md` 25).
 - B3d, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
   - sur une longue liste, le texte d'une coche refusée peut être hors de l'écran (39) ;
@@ -204,12 +208,12 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est aujourd'hui absent de l'export Android de production ; il y reviendra dès qu'un écran de production importera le paquet (l'anneau, B4). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
-- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 170). Laissés tels quels : ils deviendront exacts avec B6.
+- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 184). Laissés tels quels : ils deviendront exacts avec B6.
 - D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
 
 ### Limites de la garde de style du lint
 
-Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, que la revue de PR doit voir :
+Critère « aucun style ad hoc » d'A3. Mesuré le 2027-01-02, ESLint sur un extrait passé en entrée standard : un nombre en dur et une couleur par son nom dans `color` sont refusés. Ces formes passent :
 
 - une couleur en `#` ou par son nom dans `boxShadow` ;
 - une valeur négative ou calculée, un pourcentage, une clé entre guillemets ;
@@ -234,13 +238,13 @@ Critère « aucun style ad hoc » d'A3. La garde laisse passer au moins ceci, qu
 
 ### Résidus hors dépôt
 
-Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien supprimé.
+Inventaire du 2027-01-02, relevé avant la PR de clôture. Rien n'a été supprimé : la suppression, sur le Mac comme sur GitHub, attend ton accord.
 
-- Sur le Mac, environ 8,6 Go laissés sous `/tmp` par la séance : `/tmp/cx` (2,9 Go), `/tmp/verif17`, `verif19`, `verif19b`, `verif22`, `verif22-rep`, `verif22-socle`, `verif22b` et `/tmp/revue-nuit*` (environ 0,7 Go par dossier de travail). Ils disparaissent au redémarrage du Mac, ou se suppriment à la main.
-- Sur GitHub : 21 branches distantes de PR (22 avec celle de la clôture), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
-- 18 caches Actions, environ 5,0 Go, dont 2 caches Gradle d'environ 1,2 Go chacun laissés par les premiers tags d'essai (le workflow n'en crée plus). Chaque PR peut en ajouter.
+- Sur le Mac, sous `/tmp` : les dossiers `verif26` à `verif36` (724 à 726 Mo chacun, environ 8 Go), leurs dossiers voisins (`verif26b`, `verif31-mut` et autres), des journaux et scripts `verif3*` et `v35-*`. Avec ces voisins, `du` compte 15 Go pour `verif26` à `verif36` et `v35-*`. Restent aussi des dossiers plus anciens : `cx`, `verif17`, `verif19*`, `verif22*` et `revue-nuit*`.
+- Sur GitHub : 35 branches distantes hors `main` avant la PR de clôture (36 avec elle), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
+- 18 caches Actions, environ 5,0 Go. Chaque PR peut en ajouter.
 - Un APK de debug en artefact par tag d'essai, gardé 90 jours.
-- Descriptions de PR : les PR 17 à 21 finissent par « Generated with Claude Code », pas la 22 (ligne retirée par un agent, sans demande). Aucun commit n'a d'attribution.
+- Descriptions de PR : les PR 17 à 21 et 23 à 36 finissent par « Generated with Claude Code », pas la 22 (ligne retirée par un agent, sans demande). Aucun commit n'a d'attribution.
 
 ### Journal
 
@@ -286,6 +290,8 @@ Inventaire du 2027-01-01, relevé avant la PR de clôture. Aucun agent n'a rien 
 - 2027-01-01 : PR 33 (B3e, première PR) fusionnée, `main` à `255d611`, 939 tests. Écran du chrono en PR, durée prévue coupée pour tenir la taille : B3 compte dix PR. Entrées 44 et 45 ouvertes.
 - 2027-01-02 : PR 34 (B3e, deuxième PR) fusionnée, `main` à `fb80d16`. Durée prévue en PR, la dernière de B3. Entrée 46 ouverte.
 - 2027-01-02 : PR 35 (B3e, troisième PR) fusionnée, `main` à `677b12b`, 1115 tests : B3 est terminé côté code, pas fait. B5 en PR, avant B4 (« Ordre de travail »). Entrées 47 à 50 ouvertes.
+- 2027-01-02 : PR 36 (B5, l'accueil) fusionnée, `main` à `1da701c`, 1153 tests. B5 terminé côté code, pas fait. Borne de la séance atteinte.
+- 2027-01-02 : revue de complétion MINEUR, écarts de documents corrigés par cette PR. Entrées 51 et 52 ouvertes.
 
 ## Rétrospective de la Phase 0
 
