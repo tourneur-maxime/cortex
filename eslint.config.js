@@ -53,6 +53,21 @@ const svgStaticOnly = {
   message: SVG_NETWORK,
 };
 
+// Couche 1 du test no-network (docs/architecture.md, section 6) : le code de l'app, hors tests.
+const NO_NETWORK =
+  'Aucun appel réseau hors d’app/src/ai/models.ts, le téléchargement opt-in de modèles (AGENTS.md 4.3).';
+const NETWORK_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
+// Ce qui charge ou ouvre une adresse, ou donne le natif sans passer par un paquet.
+const NETWORK_EXPORTS =
+  'Image ImageBackground Linking Share NativeModules Networking TurboModuleRegistry'.split(' ');
+const NETWORK_PATHS = ['expo/fetch', 'expo/build/*', 'expo-asset', 'react-native/*'];
+// Comme svgStaticOnly : import() et require() contourneraient la liste.
+const networkStaticOnly = {
+  selector:
+    ':matches(ImportExpression, CallExpression[callee.name="require"]) > :matches(Literal[value=/^(react-native|expo-asset|expo\\/(fetch|build))($|\\/)/], TemplateLiteral[quasis.0.value.raw=/^(react-native|expo-asset|expo\\/(fetch|build))($|\\/)/])',
+  message: NO_NETWORK,
+};
+
 const DEMO_IN_BUNDLE =
   'La démo entrerait dans le bundle de production : `__DEV__ ? require(...) : null`, comme dans Reglages.tsx.';
 const demoNeverImported = { regex: '(^|/)Demo(\\.\\w+)?$', message: DEMO_IN_BUNDLE };
@@ -99,7 +114,13 @@ module.exports = defineConfig([
     files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     ignores: ['app/src/db/open.ts'],
     rules: {
-      'no-restricted-syntax': ['error', sqliteOnlyInOpen, svgStaticOnly, demoOnlyInDev],
+      'no-restricted-syntax': [
+        'error',
+        sqliteOnlyInOpen,
+        svgStaticOnly,
+        networkStaticOnly,
+        demoOnlyInDev,
+      ],
     },
   },
   {
@@ -112,11 +133,51 @@ module.exports = defineConfig([
     },
   },
   {
+    // Ce bloc remplace les imports du précédent : il en reprend les règles. L'exception retombe dessus.
+    files: ['app/{App,index}.{ts,tsx}', 'app/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    ignores: ['app/src/ai/models.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...NETWORK_GLOBALS.map((name) => ({ name, message: NO_NETWORK })),
+      ],
+      // Sur tout objet : globalThis.fetch, window['fetch'], const { fetch } = globalThis.
+      'no-restricted-properties': [
+        'error',
+        ...[...NETWORK_GLOBALS, 'sendBeacon'].map((property) => ({
+          property,
+          message: NO_NETWORK,
+        })),
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...svgWithoutNetwork.paths,
+            { name: 'react-native', importNames: NETWORK_EXPORTS, message: NO_NETWORK },
+          ],
+          patterns: [
+            ...svgWithoutNetwork.patterns,
+            { group: NETWORK_PATHS, message: NO_NETWORK },
+            demoNeverImported,
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Les tests ne sont pas dans le bundle : la démo a les siens.
     files: ['app/**/*.test.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', svgWithoutNetwork] },
+    rules: {
+      'no-restricted-imports': ['error', svgWithoutNetwork],
+      'no-restricted-globals': 'off',
+      'no-restricted-properties': 'off',
+    },
   },
-  { files: ['app/src/db/open.ts'], rules: { 'no-restricted-syntax': ['error', svgStaticOnly] } },
+  {
+    files: ['app/src/db/open.ts'],
+    rules: { 'no-restricted-syntax': ['error', svgStaticOnly, networkStaticOnly] },
+  },
   {
     // Ce bloc remplace le premier sur ces fichiers : il reprend donc aussi ses deux règles.
     files: ['app/App.tsx', 'app/src/{components,navigation,screens}/**/*.{ts,tsx}'],
@@ -126,6 +187,7 @@ module.exports = defineConfig([
         'error',
         sqliteOnlyInOpen,
         svgStaticOnly,
+        networkStaticOnly,
         demoOnlyInDev,
         ...noAdHocStyle,
       ],

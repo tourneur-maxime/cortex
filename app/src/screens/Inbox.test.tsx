@@ -1,7 +1,6 @@
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AccessibilityInfo, AppState, type AppStateStatus } from 'react-native';
@@ -59,7 +58,6 @@ let folder: string;
 let db: NodeDatabase;
 let log: jest.SpyInstance;
 let announce: jest.SpyInstance;
-let network: jest.SpyInstance[];
 let appState: (state: AppStateStatus) => void;
 const unhandled = jest.fn();
 
@@ -85,14 +83,6 @@ beforeEach(async () => {
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
   // Déjà un faux dans le réglage de Jest, que `restoreAllMocks` ne vide pas.
   announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
-  const offline = () => {
-    throw new Error('hors ligne');
-  };
-  // XMLHttpRequest n'existe pas sous Jest : restent `fetch` et les connexions de Node.
-  network = [
-    jest.spyOn(globalThis, 'fetch').mockImplementation(offline),
-    jest.spyOn(Socket.prototype, 'connect').mockImplementation(offline),
-  ];
   const listeners = new Set<(state: AppStateStatus) => void>();
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
     listeners.add(listener);
@@ -108,8 +98,6 @@ afterEach(async () => {
   expect(unhandled).not.toHaveBeenCalled();
   process.off('unhandledRejection', unhandled);
   unhandled.mockClear();
-  // Hors ligne : aucun test de ce fichier n'a tenté `fetch` ni une connexion TCP.
-  for (const way of network) expect(way).not.toHaveBeenCalled();
   jest.useRealTimers();
   jest.restoreAllMocks();
   db.close();

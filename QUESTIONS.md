@@ -122,14 +122,14 @@ Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qu
 - Un dessin SVG fourni en texte peut citer une image distante, que la bibliothèque irait chercher. Le lint refuse maintenant aussi ce qui affiche un tel texte (`SvgXml`, `SvgFromXml`, `SvgAst`, `parse`).
 - React Native contient déjà de quoi faire un appel réseau (`XMLHttpRequest`, retrouvé dans le même export). Retirer celui de la bibliothèque ne rend donc pas l'app incapable d'en faire.
 
-Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). Le test no-network arrive avec la première PR de code de B6 : il fige la liste des modules réseau des dépendances, ceux de cette bibliothèque compris. Ce qu'il ne prouve pas est dans `PLAN.md`, « Conception de B6 ».
+Depuis B6a (PR 43), le lint interdit aussi le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`), et le test no-network de la CI relit l'app assemblée : aucune API réseau dans le code de Cortex, et la liste des modules réseau des dépendances est figée. Cette bibliothèque y a trois modules (`fetchData.ts`, `xml.tsx`, `ReactNativeSVG.ts`). Si une montée de version en ajoute ou en retire un, la CI échoue. Ce que ce test ne prouve pas est dans `PLAN.md`, « Conception de B6 ».
 
 Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement de `react-native-svg` (sa partie native et son JavaScript) ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
 
 Les options :
 
 - L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. La partie native inutilisée et le JavaScript restent visibles pour qui inspecte l'app.
-- L'exclure de l'app par la configuration de Metro, l'outil qui assemble l'app : rien ne change à l'écran, et l'inspection ne trouve plus ce JavaScript (la partie native, elle, reste). Le travail est à chiffrer et à revoir à chaque montée de version. Il se ferait avec le test no-network (B6).
+- L'exclure de l'app par la configuration de Metro, l'outil qui assemble l'app : rien ne change à l'écran, et l'inspection ne trouve plus ce JavaScript (la partie native, elle, reste). Le travail est à chiffrer et à revoir à chaque montée de version. La liste figée du test no-network montrerait qu'il en est sorti.
 - Dessiner l'anneau sans cette bibliothèque : plus de code de ce genre venant d'elle. L'anneau et son animation (B4) sont à refaire autrement.
 
 Défaut : l'accepter, avec la garde du lint.

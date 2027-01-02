@@ -24,7 +24,7 @@ npm run lint && npm run typecheck && npm test   # vérifier
 1. **1 ticket = 1 branche = 1 PR**, ≤ 400 lignes de diff (hors tests et générés).
 2. TypeScript strict, ESLint et Prettier doivent passer en CI.
 3. Tout écran doit rester **100 % fonctionnel sans IA** : n'importe jamais `llama.rn`/`whisper.rn` hors de `app/src/ai/`. Tout passe par `engine.ts`.
-4. **Aucun appel réseau** dans le code produit hors de `app/src/ai/models.ts` (téléchargement opt-in). Un test no-network en CI échoue sinon.
+4. **Aucun appel réseau** dans le code produit hors de `app/src/ai/models.ts` (téléchargement opt-in). Un test no-network en CI échoue sinon (`npm run test:no-network`, à la racine).
 5. Nouvelle dépendance = note de licence (MIT, Apache-2.0, BSD, ISC OK ; AGPL discuté en issue ; tout non-OS refusé).
 6. Commits conventionnels : `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 

@@ -15,7 +15,8 @@
     "typecheck": "npm run typecheck --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm test --workspace app && node --test \"scripts/**/*.test.mjs\""
+    "test": "npm test --workspace app && node --test \"scripts/**/*.test.mjs\"",
+    "test:no-network": "node scripts/no-network/check-bundle.mjs"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
