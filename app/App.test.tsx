@@ -4,6 +4,7 @@ import { Socket } from 'node:net';
 import { StatusBar, useColorScheme } from 'react-native';
 
 import App from './App';
+import { takeNetworkAttempts } from './jest.network';
 import { openDatabase } from './src/db/open';
 import { openMigrated } from './src/db/testing/appDatabase';
 import type { NodeDatabase } from './src/db/testing/nodeDatabase';
@@ -56,11 +57,18 @@ test.each([
   expect(screen.getAllByRole('header')).toHaveLength(headings);
 });
 
-test('dans les tests, fetch et les connexions TCP échouent (jest.setup.ts)', () => {
-  expect(() => fetch('http://localhost')).toThrow('Connexion coupée');
+test('dans les tests, chaque sortie réseau échoue et reste notée (jest.network.ts)', async () => {
+  await expect(fetch('http://localhost')).rejects.toThrow('Connexion coupée');
   expect(() => new Socket().connect(80)).toThrow('Connexion coupée');
   expect(() => get('http://localhost')).toThrow('Connexion coupée');
-  expect(typeof XMLHttpRequest).toBe('undefined');
+  expect(() => new XMLHttpRequest()).toThrow('Connexion coupée');
+  // Relevé vidé ici, exprès : sans cela, ce test tomberait après coup.
+  expect(takeNetworkAttempts()).toEqual([
+    expect.stringMatching(/: fetch \(http:\/\/localhost\)$/),
+    expect.stringMatching(/: net\.Socket\.connect$/),
+    expect.stringMatching(/: net\.Socket\.connect$/),
+    expect.stringMatching(/: XMLHttpRequest$/),
+  ]);
 });
 
 test('téléphone en mode sombre : les icônes de la barre d’état restent sombres', async () => {
