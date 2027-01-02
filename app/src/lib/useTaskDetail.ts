@@ -80,6 +80,22 @@
  *   c'est Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace aucune case, même si la base refuse ou
  *   tarde : seule la même case attend, après l'appui, puis quand son texte (lenteur, refus) arrive ou part.
  * - L'anneau arrive ou part sous le bouton du chrono : lui répond, tout ce qui est dessous attend.
+ * - « Je fais une pause » est l'arrêt du chrono (`useTimer`), et le second « C'est fait », sous l'anneau, celui
+ *   du haut : même clé d'écriture (`status`), même exclusion. Seule sa place est à lui (`finish`).
+ *   - Double appui sur « Je lance le chrono » : le second tombe sur « Je fais une pause », qui a pris sa place,
+ *     ou sur le second « C'est fait », qui arrive avec l'anneau. Les deux l'ignorent.
+ *   - Pause et « C'est fait », ou les deux « C'est fait », dans le même instant : le premier part, l'autre est
+ *     ignoré (`taken`). Une écriture, le temps compté une fois. Ensuite, tous sont inactifs (`busy`).
+ *   - « C'est fait » réussi, pause réussie : l'anneau et ce bouton partent, ce qui remonte attend, « Ne pas le
+ *     compter » compris.
+ *   - Statut refusé, lent ou muet : dit en haut, et répété sous ce bouton tant que l'anneau est là, sans
+ *     seconde annonce. Le texte du haut pousse les deux boutons : le second appui est ignoré, un suivant réessaie.
+ *   - Pause refusée, lente ou muette : dite en bas du bloc du chrono, donc déjà près de l'anneau, une fois.
+ *     L'anneau repart à jour, le même bouton réessaie et compte jusqu'au nouvel appui.
+ *   - Écran quitté : l'écriture va au bout. Un refus attend le retour, aux deux endroits, annoncé une fois.
+ *   - L'anneau part de lui-même (horloge reculée, durée effacée) : ce bouton et le texte répété partent avec
+ *     lui. Ceux du haut restent, et le chrono s'arrête encore, sous son libellé sans anneau.
+ *   - Tâche disparue : écran neutre, comme depuis le haut. App arrêtée : tout ou rien (`db/queries/timer.ts`).
  * - Ce qui est au-dessus d'un contrôle le déplace, ce qui est dessous jamais : `TaskDetail` ne laisse pas la
  *   page rétrécir, sinon, défilée en bas, elle glisserait entière. Le texte d'un statut refusé garde sa
  *   hauteur quand `moved` le change.
@@ -134,6 +150,7 @@ export function useTaskDetail(id: string) {
     // Sans écriture à eux : leur place seulement.
     mode: `${scope}mode`,
     taking: `${scope}taking`,
+    finish: `${scope}finish`,
     renaming: `${scope}renaming`,
     discard: `${scope}discard`,
   };
@@ -210,6 +227,8 @@ export function useTaskDetail(id: string) {
     [keys.renaming]: naming.join(),
     [keys.taking]: tools.join(),
     [keys.timer]: [...list, timer.running, shown(timer.mark)].join(),
+    // Sous l'anneau, au-dessus du reste du bloc : un arrêt précédent qui s'en va ne le déplace pas.
+    [keys.finish]: [...list, timer.ring !== undefined].join(),
     [keys.discard]: timed.join(),
     [keys.estimate]: planned.join(),
     // Un succès ajoute des étapes, ce qui le place déjà. Taper efface le texte dessous, sans le déplacer.
@@ -244,6 +263,11 @@ export function useTaskDetail(id: string) {
     } catch (error) {
       console.error('Tâches non relues', error);
     }
+  };
+
+  const putStatus = async (next: TaskStatus, place: string) => {
+    if (sameTap(place) || taken()) return;
+    await settle(await write(keys.status, () => useTasks.getState().setStatus(id, next), now));
   };
 
   const changeStep = async (
@@ -359,10 +383,9 @@ export function useTaskDetail(id: string) {
       setConfirming(open);
       setChanging(changing && { step: changing.step });
     },
-    setStatus: async (next: TaskStatus) => {
-      if (sameTap(keys.status) || taken()) return;
-      await settle(await write(keys.status, () => useTasks.getState().setStatus(id, next), now));
-    },
+    setStatus: (next: TaskStatus) => putStatus(next, keys.status),
+    /** Le « C'est fait » sous l'anneau. */
+    finish: () => putStatus('done', keys.finish),
     time: async (action: TimerAction) => {
       if (sameTap(action === 'discard' ? keys.discard : keys.timer) || taken()) return;
       const outcome = await timer.run(action);

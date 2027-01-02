@@ -49,6 +49,9 @@ const SAVE_NAME = 'J’enregistre le nouveau nom';
 const KEEP_NAME = 'Je garde ce nom';
 const START = 'Je lance le chrono';
 const STOP = 'J’arrête le chrono';
+/** Le même geste, quand l'anneau est là : relancer le reprend au même point (QUESTIONS.md 57). */
+const PAUSE = 'Je fais une pause';
+const FINISH = 'C’est fait';
 const DISCARD = 'Ne pas le compter';
 const RUNS = 'Le chrono tourne.';
 const RUNS_BACK = `${RUNS} L’heure du téléphone a reculé.`;
@@ -97,7 +100,7 @@ export function TaskDetail(props: StackProps<'TaskDetail'>) {
 
 function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   const detail = useTaskDetail(route.params.taskId);
-  const { state, task, steps, status, removal, busy, confirm, setStatus } = detail;
+  const { state, task, steps, removal, busy, confirm, setStatus } = detail;
   const text = TEXT[state];
 
   // Le bouton touché a disparu : rien d'autre ne dit ce que la tâche est devenue.
@@ -131,7 +134,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
             <>
               <BoutonDoux
                 variant="primary"
-                label="C’est fait"
+                label={FINISH}
                 disabled={busy}
                 onPress={() => void setStatus('done')}
               />
@@ -149,11 +152,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
               onPress={() => void setStatus('open')}
             />
           )}
-          <Suite
-            mark={status}
-            refused={detail.moved ? NOT_CHANGED_BUT : NOT_CHANGED}
-            instead={detail.moved ? NOT_CHANGED : NOT_CHANGED_BUT}
-          />
+          <Statut detail={detail} />
           {steps.length === 0 ? (
             <Text style={styles.avis}>{NO_STEP}</Text>
           ) : (
@@ -291,12 +290,22 @@ function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
       {task?.status === 'open' && (
         <>
           <BoutonDoux
-            label={running ? STOP : START}
+            label={timer.ring ? PAUSE : running ? STOP : START}
             disabled={busy}
             onPress={() => void time(running ? 'stop' : 'start')}
           />
           {timer.ring ? (
-            <Minuteur key={timer.ring.startedAt} ring={timer.ring} />
+            <>
+              <Minuteur key={timer.ring.startedAt} ring={timer.ring} />
+              <BoutonDoux
+                variant="primary"
+                label={FINISH}
+                accessibilityLabel={`${FINISH} : ${task.title}`}
+                disabled={busy}
+                onPress={() => void detail.finish()}
+              />
+              <Statut detail={detail} repeated />
+            </>
           ) : (
             <Text style={styles.avis}>
               {running ? now : other === undefined ? IDLE : runsOn(other)}
@@ -493,11 +502,20 @@ function Ajout({ draft, busy, onAdd }: AjoutProps) {
   );
 }
 
-type SuiteProps = { mark: Mark | undefined; refused: string; instead?: string };
+type StatutProps = { detail: ReturnType<typeof useTaskDetail>; repeated?: boolean };
+/** Ce que devient un changement de statut. `repeated` : sous l'anneau, d'où le haut ne se voit pas. */
+function Statut({ detail, repeated }: StatutProps) {
+  const [refused, instead] = detail.moved
+    ? [NOT_CHANGED_BUT, NOT_CHANGED]
+    : [NOT_CHANGED, NOT_CHANGED_BUT];
+  return <Suite mark={detail.status} refused={refused} instead={instead} silent={repeated} />;
+}
+
+type SuiteProps = { mark: Mark | undefined; refused: string; instead?: string; silent?: boolean };
 /** Ce qu'une écriture devient, sous son bouton. */
-function Suite({ mark, refused, instead }: SuiteProps) {
-  if (mark === 'slow') return <Avis key={mark} text={SLOW} />;
-  return mark === 'refused' && <Avis key={mark} text={refused} instead={instead} />;
+function Suite({ mark, refused, ...others }: SuiteProps) {
+  if (mark === 'slow') return <Avis key={mark} text={SLOW} silent={others.silent} />;
+  return mark === 'refused' && <Avis key={mark} text={refused} {...others} />;
 }
 
 /** Lit à voix haute ce qui change, pas ce qui est là à l'arrivée. `gone` : ce qui se dit quand le texte s'en va. */
@@ -510,9 +528,12 @@ function useSaid(text: string, gone = '') {
   }, [text, gone]);
 }
 
-/** Lu aussi à voix haute à son arrivée. `instead` peut le remplacer : la place est déjà celle du plus haut. */
-function Avis({ text, instead }: { text: string; instead?: string }) {
-  useEffect(() => AccessibilityInfo.announceForAccessibility(text), [text]);
+type AvisProps = { text: string; instead?: string; silent?: boolean };
+/** Lu aussi à voix haute à son arrivée, sauf `silent`. `instead` peut le remplacer : la place est déjà celle du plus haut. */
+function Avis({ text, instead, silent = false }: AvisProps) {
+  useEffect(() => {
+    if (!silent) AccessibilityInfo.announceForAccessibility(text);
+  }, [text, silent]);
   if (instead === undefined) return <Text style={styles.avis}>{text}</Text>;
   return <Pile text={text} instead={instead} />;
 }
