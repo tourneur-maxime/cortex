@@ -8,9 +8,9 @@
 4. Avant le premier APK distribué : entrées 4, 7 et 61 (ta copie de données aura-t-elle un mot de passe ?), puis ta clé de signature (`docs/release.md`).
 5. Les autres, sans urgence : les restes à supprimer ou non (54) et la ligne d'attribution des descriptions de PR (55), puis 1, 3, 5, 8 à 19, 22 à 25, 28 à 30, 33. Prochain numéro libre : 65.
 
-**À signaler** : `AGENTS.md` (4.3 et 7) suppose un test no-network en CI. Il n'existe pas encore : il arrive avec la première PR de code de B6 (« Conception de B6 »). Ce fichier t'appartient : détail sous « Ce qui reste, par ticket ».
+**À signaler** : le test no-network qu'`AGENTS.md` (4.3, 6.2 et 7) suppose existe depuis la PR 43 (B6a). Il ne prouve pas tout : « Conception de B6 », « B6a ».
 
-**État au 2027-01-02** : PR 1 à 41 fusionnées, sauf la 14, fermée. Le code est celui de `a210b07` (PR 41) ; la PR 42 ne change que des documents. 1301 tests de l'app et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35), B5 (PR 36) et B4 limité à l'anneau, à la teinte et à Pause/Fini (PR 40 et 41) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). B6 : conception écrite, code à venir en quatre PR (« Conception de B6 »).
+**État au 2027-01-02** : PR 1 à 41 fusionnées, sauf la 14, fermée. Le code est celui de `a210b07` (PR 41) ; la PR 42 ne change que des documents. La PR 43 (B6a, test no-network) est codée : avec elle, 1318 tests de l'app et 38 des scripts (4 sautés sans JDK). B3 (PR 26 à 35), B5 (PR 36) et B4 limité à l'anneau, à la teinte et à Pause/Fini (PR 40 et 41) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). B6 : B6a codé, trois PR de code à venir (« Conception de B6 »).
 
 ## But
 
@@ -39,7 +39,7 @@ Dans l'ordre du backlog, sauf B5 avant B4. Avant chaque ticket, relire les entr�
 3. B3 : tâches, micro-étapes, chronométrage, en dix PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 46)
 4. B4 : anneau de temps limité, en deux PR de code, terminé côté code avec la PR 41, pas fait (« Conception de B4 » ; entrées à relire : 10, 11, 12, 20, 45 et 56 à 60). La notification persistante est garée.
 5. B5 : accueil du premier lancement, avant B4 (fusionné, pas fait ; entrées 32 et 47 à 50)
-6. B6 : réglages, export JSON, test no-network : conception écrite, code à venir en quatre PR (« Conception de B6 » ; entrées à relire : 7, 8, 11, 20 et 61 à 64)
+6. B6 : réglages, export JSON, test no-network : quatre PR de code, la première codée (B6a, PR 43 ; « Conception de B6 » ; entrées à relire : 7, 8, 11, 20 et 61 à 64)
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
 
@@ -175,8 +175,8 @@ Aucune transaction nouvelle. Attentes touchées : écriture du chrono, écriture
 | PR | Contenu | Lignes hors tests |
 | --- | --- | --- |
 | Conception | Cette section et les entrées 56 à 60 (PR 39) | documents |
-| L'anneau et sa teinte (PR 40, codée) | Token, prop `ending`, calcul pur dans `app/src/lib/timer.ts`, pas réglable, composant feuille dans `TaskDetail.tsx`. Utilisable seule avec les boutons actuels, sans écriture nouvelle | ~200 |
-| Pause et Fini (PR 41, codée) | Libellé, second « C'est fait », refus près de l'anneau | ~120 |
+| L'anneau et sa teinte (PR 40, fusionnée) | Token, prop `ending`, calcul pur dans `app/src/lib/timer.ts`, pas réglable, composant feuille dans `TaskDetail.tsx`. Utilisable seule avec les boutons actuels, sans écriture nouvelle | ~200 |
+| Pause et Fini (PR 41, fusionnée) | Libellé, second « C'est fait », refus près de l'anneau | ~120 |
 
 La dernière PR permet de renoncer au second bouton sans toucher à l'anneau.
 
@@ -207,25 +207,27 @@ La PR 42 (documents), puis quatre PR de code, notées B6a à B6d. Tailles estim�
 
 | PR | Contenu | Lignes |
 | --- | --- | --- |
-| B6a | Test no-network, quatre couches | ~230 |
+| B6a (PR 43, codée) | Test no-network, quatre couches | ~230, réel : ~350, plus la liste figée (52) |
 | B6b | Réglages : la carte « Données » | ~50 |
 | B6c | Lecture complète de la base et aller-retour | ~80 |
 | B6d | Le bouton d'export | ~230 |
 
 ### B6a : test no-network
 
-1. **Lint.** `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `expo/fetch`, ainsi que `Linking`, `Share`, `Image` et `NativeModules` de React Native, interdits dans le code de l'app. Exception par chemin pour `app/src/ai/models.ts`, sans effet aujourd'hui : le fichier n'existe pas.
-2. **Jest.** Chaque tentative réseau est notée, et zéro est exigé après chaque test. Aujourd'hui `app/jest.setup.ts` lève une erreur qu'un `catch` peut avaler : le test reste alors vert.
-3. **Bundle.** Export Android et lecture du source map : aucun module réseau dans le code de l'app hors `models.ts`, et la liste des modules réseau des dépendances égale à un fichier attendu, comme `scripts/release/expected-permissions.txt`.
-4. **Configuration.** `INTERNET` reste bloquée dans `app/app.json` et absente des permissions attendues.
+Codé (PR 43). Chaque couche a été essayée sur un changement fait exprès, hors du dépôt : elle tombe.
+
+1. **Lint** (`eslint.config.js`, dans `npm run lint`). `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `expo/fetch`, ainsi que `Linking`, `Share`, `Image`, `ImageBackground`, `NativeModules`, `Networking` et `TurboModuleRegistry` de React Native, interdits dans le code de l'app hors tests. Exception par chemin pour `app/src/ai/models.ts`, sans effet aujourd'hui : le fichier n'existe pas.
+2. **Jest** (`app/jest.network.ts`, dans `npm test`). Chaque tentative (`fetch`, TCP, UDP, DNS, faux `XMLHttpRequest`, `WebSocket` et `EventSource`, ponts natifs simulés) est notée puis refusée, et zéro est exigé après chaque test et en fin de fichier. Avant, un `catch` pouvait avaler le refus : le test restait vert.
+3. **Bundle** (`npm run test:no-network`, étape de CI). Export Android et source map : aucune API réseau dans le code de l'app hors `models.ts`, et les modules réseau des dépendances égaux à `scripts/no-network/expected-network-modules.txt`. Critère : un mot du réseau dans le chemin du module ou dans son code livré, sans ses commentaires (les deux listes de mots sont dans `check-bundle.mjs`). 50 modules sur 1004 : React Native 24, Expo 14, `@expo/devtools` 4, `expo-asset` 3, `react-native-svg` 3, `expo-sqlite` 1, `whatwg-fetch` 1.
+4. **Configuration** (même commande, et `npm test`). `INTERNET` reste bloquée dans `app/app.json` et absente des permissions attendues.
 
 Limites :
 
 - « Zéro API réseau dans le bundle » est impossible : React Native et Expo en embarquent, comme le `fetchText` de `react-native-svg` (`fetchData.ts`). La liste figée les couvre (`QUESTIONS.md` 11).
-- Non prouvé : le code natif, iOS, et un nom d'API calculé que nul test n'exécute (`QUESTIONS.md` 8 et 20).
-- Sur Android, la vraie preuve est l'absence d'`INTERNET`. Elle n'est contrôlée sur l'APK que sur tag (20). Le ticket C2 (téléchargement de modèles) rétablira cette permission.
+- Non prouvé : le code natif, iOS, et un nom d'API calculé que nul test n'exécute (`QUESTIONS.md` 8 et 20). De même un paquet dont seul le natif touche au réseau sans qu'aucun mot de son JavaScript le dise, un processus enfant ou un worker lancé par un test, et l'adresse donnée à un `<Image>` rendu sous Jest (le lint et le bundle refusent `Image`).
+- Sur Android, la vraie preuve est l'absence d'`INTERNET`. Elle n'est contrôlée sur l'APK que sur tag (20). Le ticket C2 (téléchargement de modèles) rétablira cette permission, et changera alors la couche 4.
 
-B6a rendrait vrais `AGENTS.md` (4.3 et 7) et les lignes de `CONTRIBUTING.md` sur le test no-network. `docs/architecture.md` (ligne 184, « tout octet sortant ») resterait plus fort que la preuve (11). Durée de CI ajoutée, estimée : 15 à 25 s, à mesurer.
+Deviennent vraies avec B6a, sans y toucher : dans `AGENTS.md`, « Le test no-network en CI échoue sinon » (4.3), « no-network si réseau » (6.2) et « CI verte (lint, typecheck, tests, no-network) » (7) ; dans `CONTRIBUTING.md`, la règle 4, qui nomme maintenant la commande, et « Tests verts en CI (unitaires + migration + no-network) ». `docs/architecture.md` (ligne 184, « tout octet sortant ») reste plus fort que la preuve (11). Durée de CI ajoutée : 18 s mesurées le 2027-01-02 (job de 116 s, contre 73 à 103 s pour les trois derniers de `main`).
 
 ### B6b : Réglages
 
@@ -245,7 +247,7 @@ B6a rendrait vrais `AGENTS.md` (4.3 et 7) et les lignes de `CONTRIBUTING.md` sur
 
 - `app/src/lib/fichier.ts`, seul à importer `expo-file-system` (gardé par le lint), `app/src/lib/useExport.ts`, et le bouton dans Réglages.
 - Seule dépendance ajoutée : `expo-file-system` `~58.0.18` (MIT). `expo` en dépend déjà (`package-lock.json`) : il serait donc déjà compilé dans l'APK (APK non ouvert). À déclarer et à noter dans `docs/licences-dependances.md`.
-- Le paquet contient du téléchargement : ce que l'export Android en reprend, la liste figée de B6a le montrera (11). Son manifeste Android déclare `INTERNET` et les deux permissions de stockage, toutes trois bloquées dans `app/app.json`.
+- Le paquet contient du téléchargement : importé dans une copie d'essai, il ajoute cinq modules à la liste figée de B6a (`File.js`, `NetworkTasks.js`, `NetworkTasks.types.js`, `index.js`, `legacyWarnings.js`), à relire puis à figer avec cette PR (11). Son manifeste Android déclare `INTERNET` et les deux permissions de stockage, toutes trois bloquées dans `app/app.json`.
 - Destination : un dossier choisi par toi (62). Nom : `cortex-2027-01-02-143005.json`.
 - Ordre : sélecteur (hors de la file d'écriture), lecture de la base, création, écriture, relecture, puis annonce.
 
@@ -295,7 +297,7 @@ Restent en attente : B2b (27), la notification de B4 (60), les essais sur appare
 
 ## État
 
-**Où on en est, le 2027-01-02** : les PR 1 à 41 sont fusionnées, sauf la 14 (fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Les PR 37 à 39 ne changent que des documents. B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance a été atteinte avec B5, puis B4 limité a suivi (ancienne entrée 53, fermée le 2027-01-02) : conception (PR 39), l'anneau et sa teinte (PR 40), Pause et Fini (PR 41). Il est terminé côté code : fusionné, pas fait. Le code est celui de `a210b07` (PR 41), 1301 tests ; la PR 42 ne change que des documents. La suite est B6, selon « Conception de B6 » : l'entrée 61 remplit la condition posée sur le chiffrement de l'export. B2b attend toujours la réponse à l'entrée 27. Prochain numéro libre de `QUESTIONS.md` : 65. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-02** : les PR 1 à 41 sont fusionnées, sauf la 14 (fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Les PR 37 à 39 ne changent que des documents. B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance a été atteinte avec B5, puis B4 limité a suivi (ancienne entrée 53, fermée le 2027-01-02) : conception (PR 39), l'anneau et sa teinte (PR 40), Pause et Fini (PR 41). Il est terminé côté code : fusionné, pas fait. Le code est celui de `a210b07` (PR 41), 1301 tests ; la PR 42 ne change que des documents. B6a, le test no-network, est codé (PR 43). La suite est B6b, selon « Conception de B6 » : l'entrée 61 remplit la condition posée sur le chiffrement de l'export. B2b attend toujours la réponse à l'entrée 27. Prochain numéro libre de `QUESTIONS.md` : 65. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -334,7 +336,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - au clavier ouvert, l'appui du premier coup et le champ jamais masqué : seuls les réglages sont prouvés ;
   - une capture ne se modifie pas et ne se retire pas (`QUESTIONS.md` 29) ; le texte pas encore enregistré se perd si l'app s'arrête (32) ;
   - « moins de 3 s » : à mesurer sur un appareil (`QUESTIONS.md` 20), après avoir choisi le point de départ du compte (30) ;
-  - « fonctionne en mode avion » (critère de B2), « mode avion complet » (B3), et de même B5 : non essayé sur appareil, à juger avec `QUESTIONS.md` 20. Prouvé : dans toutes les suites de l'app, que la CI lance, `fetch` et toute connexion TCP de Node échouent (`app/jest.setup.ts`, revérifié après chaque test de l'Inbox) ; le 2027-01-02, une recherche de `fetch`, `XMLHttpRequest`, `WebSocket` et d'adresses `http` dans le code hors tests ne trouve rien. Le test no-network de la CI n'existe pas encore (B6).
+  - « fonctionne en mode avion » (critère de B2), « mode avion complet » (B3), et de même B5 : non essayé sur appareil, à juger avec `QUESTIONS.md` 20. Prouvé : dans toutes les suites de l'app, que la CI lance, chaque tentative réseau est notée et refusée, et zéro est exigé après chaque test (`app/jest.network.ts`) ; le test no-network de la CI ne trouve aucune API réseau dans le code livré de l'app (« Conception de B6 », B6a).
 - B2a, MINEUR de la seconde passe de vérification (2027-01-01), non corrigés. B3 s'est terminé sans les reprendre : ils se reprennent avec B2b (`QUESTIONS.md` 27) :
   - des caractères de direction et de liaison sont coupés en bord de ligne (`app/src/lib/lines.ts`) : aucune lettre ne manque, mais un texte en hébreu ou en arabe avec marques de direction peut s'afficher autrement, ce qui contredit « tel quel » (`app/src/db/queries/captures.ts:6`) ;
   - la coupe de fin de ligne a un coût quadratique (`END`, `app/src/lib/lines.ts`) : sous Node, 183 ms pour une ligne de 10 000 espaces internes, 4,6 s pour 50 000 ; la durée sur un téléphone se mesure avec `QUESTIONS.md` 20 ;
@@ -387,10 +389,9 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - à juger sur un appareil : les deux boutons sur un petit écran ou en gros caractères (il faut peut-être défiler), la place du lecteur d'écran quand l'accueil laisse l'app, et « moins de 60 s » ;
   - prouvé par le réglage seulement (20) : l'app qui ignore les appuis 500 ms après l'accueil. Déduit, non essayé : le retour d'Android quitte l'app depuis l'accueil, qui revient au lancement suivant ;
   - à mesurer avec `LOAD_LIMIT_MS` : si créer la base au premier lancement prend plus d'une seconde, l'accueil n'arrive qu'au deuxième (50).
-- B6 : conception écrite, code à venir en quatre PR (« Conception de B6 ») ; le contenu provisoire de Réglages part avec elles.
+- B6 : B6a codé (PR 43), B6b à B6d à venir (« Conception de B6 ») ; le contenu provisoire de Réglages part avec elles.
 - B4, aucun essai sur appareil (`QUESTIONS.md` 20). Hors du code : la notification de fin (garée, « Ordre de travail »). À écouter sur un appareil : les deux « C'est fait ». Ce qui s'y juge aussi, dont les 60 fps non prouvés, les bouts ronds et la largeur du texte central, est sous « Conception de B4 ».
-- B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est dans l'export Android de production depuis l'anneau de B4 (`fetchText` et `SvgUri` retrouvés le 2027-01-02). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network en tient compte dans sa liste figée (« Conception de B6 »).
-- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 184). Laissés tels quels : la première PR de code de B6 les rend exacts, sauf la ligne de l'architecture, plus forte que la preuve (« Conception de B6 »).
+- B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est dans l'export Android de production depuis l'anneau de B4 (`fetchText` et `SvgUri` retrouvés le 2027-01-02). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : la liste figée du test no-network contient ses trois modules (« Conception de B6 »).
 - D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
 
 ### Limites de la garde de style du lint
@@ -483,6 +484,7 @@ Inventaire du 2027-01-02, relevé avant la PR 37. Rien n'a été supprimé : la 
 - 2027-01-02 : PR 40 fusionnée, `main` à `8a588ad`, 1262 tests. Pause et Fini en PR 41, sur les défauts des entrées 57 et 59 : B4 limité est terminé côté code avec elle.
 - 2027-01-02 : PR 41 fusionnée, `main` à `a210b07`, 1301 tests. B4 limité terminé côté code, fusionné, pas fait.
 - 2027-01-02 : revue de complétion de B4 MINEUR, écarts de documents corrigés par la PR 42, qui écrit aussi la conception de B6. Entrées 61 à 64 ouvertes.
+- 2027-01-02 : PR 42 fusionnée. B6a, le test no-network en quatre couches, en PR 43.
 
 ## Rétrospective de la Phase 0
 
