@@ -564,6 +564,27 @@ test.each(['enregistrée', 'refusée'])(
   },
 );
 
+test('champ resté ouvert après l’enregistrement : la ligne apparue au-dessus compte aussi', async () => {
+  await seed();
+  await show();
+  await fill('25');
+  const answer = silence();
+  await tap(SAVE);
+  await type('30');
+  await pass(SAME_TAP);
+  await answer();
+  expect(screen.getByText(planned(25))).toBeOnTheScreen();
+  expect(field()).toHaveDisplayValue('30');
+  await pass(SAME_TAP - 1);
+  for (const name of [SAVE, KEEP, ERASE, REMOVE]) await tapNow(name);
+  expect(field()).toHaveDisplayValue('30');
+  expect(button(REMOVE)).toBeOnTheScreen();
+  expect(await inBase()).toEqual([25, 7]);
+  await pass(1);
+  await tapNow(SAVE);
+  expect(await inBase()).toEqual([30, 7]);
+});
+
 test('changée ailleurs pendant la saisie : le texte reste, « la même » suit la nouvelle durée', async () => {
   await seed(25);
   await show();
