@@ -57,24 +57,14 @@ const svgStaticOnly = {
 const NO_NETWORK =
   'Aucun appel réseau hors d’app/src/ai/models.ts, le téléchargement opt-in de modèles (AGENTS.md 4.3).';
 const NETWORK_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
-const networkImports = {
-  paths: [
-    {
-      name: 'react-native',
-      // Ce qui charge ou ouvre une adresse, ou donne le natif sans passer par un paquet.
-      importNames: [
-        ...['Image', 'ImageBackground', 'Linking', 'Share'],
-        ...['NativeModules', 'Networking', 'TurboModuleRegistry'],
-      ],
-      message: NO_NETWORK,
-    },
-  ],
-  patterns: [{ group: ['expo/fetch', 'expo/build/*', 'react-native/*'], message: NO_NETWORK }],
-};
+// Ce qui charge ou ouvre une adresse, ou donne le natif sans passer par un paquet.
+const NETWORK_EXPORTS =
+  'Image ImageBackground Linking Share NativeModules Networking TurboModuleRegistry'.split(' ');
+const NETWORK_PATHS = ['expo/fetch', 'expo/build/*', 'expo-asset', 'react-native/*'];
 // Comme svgStaticOnly : import() et require() contourneraient la liste.
 const networkStaticOnly = {
   selector:
-    ':matches(ImportExpression, CallExpression[callee.name="require"]) > :matches(Literal[value=/^(react-native|expo\\/(fetch|build))($|\\/)/], TemplateLiteral[quasis.0.value.raw=/^(react-native|expo\\/(fetch|build))($|\\/)/])',
+    ':matches(ImportExpression, CallExpression[callee.name="require"]) > :matches(Literal[value=/^(react-native|expo-asset|expo\\/(fetch|build))($|\\/)/], TemplateLiteral[quasis.0.value.raw=/^(react-native|expo-asset|expo\\/(fetch|build))($|\\/)/])',
   message: NO_NETWORK,
 };
 
@@ -162,8 +152,15 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: [...svgWithoutNetwork.paths, ...networkImports.paths],
-          patterns: [...svgWithoutNetwork.patterns, ...networkImports.patterns, demoNeverImported],
+          paths: [
+            ...svgWithoutNetwork.paths,
+            { name: 'react-native', importNames: NETWORK_EXPORTS, message: NO_NETWORK },
+          ],
+          patterns: [
+            ...svgWithoutNetwork.patterns,
+            { group: NETWORK_PATHS, message: NO_NETWORK },
+            demoNeverImported,
+          ],
         },
       ],
     },

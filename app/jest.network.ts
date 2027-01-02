@@ -1,6 +1,6 @@
 // Couche 2 du test no-network (AGENTS.md 4.3) : pendant les tests, toute tentative de sortie est notée,
 // puis refusée. Le refus seul ne suffit pas, un `catch` l'avale : zéro tentative est exigé après chaque test.
-// Non vus : processus enfants, workers, et l'adresse donnée à un <Image>, que le natif seul charge.
+// Non vus : processus enfants, workers, autres ponts natifs, et l'adresse donnée à un <Image>.
 import dgram from 'node:dgram';
 import dns from 'node:dns';
 import net from 'node:net';

@@ -49,6 +49,7 @@ test('une API réseau dans le code de l’app est refusée, sauf dans models.ts'
     'new WebSocket(u)',
     'navigator.sendBeacon(u)',
     'r(d[0]).Image',
+    'r(d[0]).Asset.loadAsync(u)',
     'r(d[0]).Linking.openURL(u)',
     'r(d[0]).NativeModules.Autre.send()',
     "r(d[0]).requireNativeModule('Autre')",
@@ -104,11 +105,11 @@ test('INTERNET reste bloquée dans app.json et absente des permissions attendues
 });
 
 test('un export en échec, introuvable ou sans fin est une erreur', async () => {
-  const node = (code, limit) => run(process.execPath, ['-e', code], { folder: tmpdir(), limit });
+  const node = (code, limit) => run(process.execPath, ['-e', code], tmpdir(), limit);
   await node('').done;
   await assert.rejects(node('process.exit(3)').done, /code 3/);
   await assert.rejects(node('setInterval(() => {}, 1000)', 200).done, /pas fini en 0\.2 s/);
-  await assert.rejects(run('commande-absente', [], { folder: tmpdir() }).done, /ENOENT/);
+  await assert.rejects(run('commande-absente', [], tmpdir()).done, /ENOENT/);
 });
 
 test('zéro ou deux bundles, ou un source map absent, sont refusés', (t) => {

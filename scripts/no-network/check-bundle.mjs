@@ -28,7 +28,7 @@ const NETWORK_CODE =
   /fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|WebTransport|RTCPeerConnection|Networking|download|upload/i;
 // Dans le code de Cortex, aussi ce qui charge ou ouvre une adresse, ou donne le natif sans paquet.
 const APP_CODE =
-  /\b(Image|ImageBackground|Linking|Share|NativeModules|TurboModuleRegistry|require(Optional)?NativeModule)\b/;
+  /\b(Asset|Image|ImageBackground|Linking|Share|NativeModules|TurboModuleRegistry|require(Optional)?NativeModule)\b/;
 
 const unexpected = (why) => new Error(`Format inattendu, rien n'est prouvé : ${why}`);
 
@@ -101,7 +101,7 @@ export function checkConfig(appJson, permissions) {
 }
 
 /** Exporte dans `folder`. Rend la fin de l'export, et de quoi l'arrêter avec ses workers. */
-export function run(command, args, { folder, limit = EXPORT_LIMIT_MS }) {
+export function run(command, args, folder, limit = EXPORT_LIMIT_MS) {
   const env = { ...process.env, TMPDIR: folder, EXPO_OFFLINE: '1', EXPO_NO_TELEMETRY: '1' };
   const child = spawn(command, args, { cwd: 'app', env, stdio: 'inherit', detached: true });
   const stop = () => {
@@ -134,24 +134,16 @@ export function readOnly(folder, pattern) {
 async function exported() {
   const folder = mkdtempSync(join(tmpdir(), 'cortex-no-network-'));
   const cli = createRequire(join(process.cwd(), 'app/package.json')).resolve('expo/bin/cli');
-  const options = ['--platform', 'android', '--no-bytecode', '--source-maps'];
   const output = join(folder, 'export');
-  const { done, stop } = run(
-    process.execPath,
-    [cli, 'export', ...options, '--output-dir', output],
-    {
-      folder,
-    },
-  );
+  const args = 'export --platform android --no-bytecode --source-maps --output-dir'.split(' ');
+  const { done, stop } = run(process.execPath, [cli, ...args, output], folder);
   const clean = () => {
     stop();
     rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
   };
-  const interrupted = () => {
-    clean();
-    process.exit(130);
-  };
-  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, interrupted);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(signal, () => (clean(), process.exit(130)));
+  }
   try {
     await done;
     return modulesOf(readOnly(output, '**/*.js'), readOnly(output, '**/*.js.map'));

@@ -1,5 +1,5 @@
 # Modules des dépendances qui touchent au réseau, dans le bundle Android. Critère et contrôle : check-bundle.mjs.
-# Cortex n'appelle aucune de leurs API réseau. Un écart, en plus ou en moins, fait échouer la CI : à lire, puis `npm run test:no-network -- --update`.
+# Leur présence est figée, pas leur usage. Un écart, en plus ou en moins, fait échouer la CI : à lire, puis `npm run test:no-network -- --update`.
 /node_modules/@expo/devtools/build/DevToolsPluginClient.js
 /node_modules/@expo/devtools/build/WebSocketBackingStore.js
 /node_modules/@expo/devtools/build/WebSocketWithReconnect.js

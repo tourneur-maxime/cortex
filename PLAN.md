@@ -207,7 +207,7 @@ La PR 42 (documents), puis quatre PR de code, notées B6a à B6d. Tailles estim�
 
 | PR | Contenu | Lignes |
 | --- | --- | --- |
-| B6a (PR 43, codée) | Test no-network, quatre couches | ~230, réel : ~350, plus la liste figée (52) |
+| B6a (PR 43, codée) | Test no-network, quatre couches | ~230, réel : 396 modifiées, `.md` compris, hors tests et liste figée (52) |
 | B6b | Réglages : la carte « Données » | ~50 |
 | B6c | Lecture complète de la base et aller-retour | ~80 |
 | B6d | Le bouton d'export | ~230 |
@@ -216,18 +216,18 @@ La PR 42 (documents), puis quatre PR de code, notées B6a à B6d. Tailles estim�
 
 Codé (PR 43). Chaque couche a été essayée sur un changement fait exprès, hors du dépôt : elle tombe.
 
-1. **Lint** (`eslint.config.js`, dans `npm run lint`). `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `expo/fetch`, ainsi que `Linking`, `Share`, `Image`, `ImageBackground`, `NativeModules`, `Networking` et `TurboModuleRegistry` de React Native, interdits dans le code de l'app hors tests. Exception par chemin pour `app/src/ai/models.ts`, sans effet aujourd'hui : le fichier n'existe pas.
-2. **Jest** (`app/jest.network.ts`, dans `npm test`). Chaque tentative (`fetch`, TCP, UDP, DNS, faux `XMLHttpRequest`, `WebSocket` et `EventSource`, ponts natifs simulés) est notée puis refusée, et zéro est exigé après chaque test et en fin de fichier. Avant, un `catch` pouvait avaler le refus : le test restait vert.
+1. **Lint** (`eslint.config.js`, dans `npm run lint`). `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `expo/fetch`, ainsi que `Linking`, `Share`, `Image`, `ImageBackground`, `NativeModules`, `Networking` et `TurboModuleRegistry` de React Native, et `expo-asset`, interdits dans le code de l'app hors tests. Exception par chemin pour `app/src/ai/models.ts`, sans effet aujourd'hui : le fichier n'existe pas.
+2. **Jest** (`app/jest.network.ts`, dans `npm test`). Chaque tentative (`fetch`, TCP, UDP, DNS, faux `XMLHttpRequest`, `WebSocket`, `EventSource` et `sendBeacon`, et les faux natifs `Networking`, `WebSocketModule`, `ImageLoader`, `ExpoFetchModule` et `Linking`) est notée puis refusée, et zéro est exigé après chaque test et en fin de fichier. Avant, un `catch` pouvait avaler le refus : le test restait vert.
 3. **Bundle** (`npm run test:no-network`, étape de CI). Export Android et source map : aucune API réseau dans le code de l'app hors `models.ts`, et les modules réseau des dépendances égaux à `scripts/no-network/expected-network-modules.txt`. Critère : un mot du réseau dans le chemin du module ou dans son code livré, sans ses commentaires (les deux listes de mots sont dans `check-bundle.mjs`). 50 modules sur 1004 : React Native 24, Expo 14, `@expo/devtools` 4, `expo-asset` 3, `react-native-svg` 3, `expo-sqlite` 1, `whatwg-fetch` 1.
 4. **Configuration** (même commande, et `npm test`). `INTERNET` reste bloquée dans `app/app.json` et absente des permissions attendues.
 
 Limites :
 
 - « Zéro API réseau dans le bundle » est impossible : React Native et Expo en embarquent, comme le `fetchText` de `react-native-svg` (`fetchData.ts`). La liste figée les couvre (`QUESTIONS.md` 11).
-- Non prouvé : le code natif, iOS, et un nom d'API calculé que nul test n'exécute (`QUESTIONS.md` 8 et 20). De même un paquet dont seul le natif touche au réseau sans qu'aucun mot de son JavaScript le dise, un processus enfant ou un worker lancé par un test, et l'adresse donnée à un `<Image>` rendu sous Jest (le lint et le bundle refusent `Image`).
+- Non prouvé : le code natif, iOS, et un nom d'API calculé que nul test n'exécute (`QUESTIONS.md` 8 et 20). La liste figée dit quels modules réseau sont là, pas que l'app ne s'en sert pas : une fonction d'une dépendance qui télécharge sous un nom anodin passerait, si aucun test ne l'exécute. `expo-asset` (`Asset.loadAsync`) était ce cas : le lint et le bundle le refusent maintenant par son nom, mais Jest ne le note pas. Passeraient aussi un paquet dont seul le natif touche au réseau sans qu'aucun mot de son JavaScript le dise, un processus enfant ou un worker lancé par un test, et l'adresse donnée à un `<Image>` rendu sous Jest (le lint et le bundle refusent `Image`).
 - Sur Android, la vraie preuve est l'absence d'`INTERNET`. Elle n'est contrôlée sur l'APK que sur tag (20). Le ticket C2 (téléchargement de modèles) rétablira cette permission, et changera alors la couche 4.
 
-Deviennent vraies avec B6a, sans y toucher : dans `AGENTS.md`, « Le test no-network en CI échoue sinon » (4.3), « no-network si réseau » (6.2) et « CI verte (lint, typecheck, tests, no-network) » (7) ; dans `CONTRIBUTING.md`, la règle 4, qui nomme maintenant la commande, et « Tests verts en CI (unitaires + migration + no-network) ». `docs/architecture.md` (ligne 184, « tout octet sortant ») reste plus fort que la preuve (11). Durée de CI ajoutée : 18 s mesurées le 2027-01-02 (job de 116 s, contre 73 à 103 s pour les trois derniers de `main`).
+Deviennent vraies avec B6a, sans y toucher : dans `AGENTS.md`, « Le test no-network en CI échoue sinon » (4.3), « no-network si réseau » (6.2) et « CI verte (lint, typecheck, tests, no-network) » (7) ; dans `CONTRIBUTING.md`, la règle 4, qui nomme maintenant la commande, et « Tests verts en CI (unitaires + migration + no-network) ». `docs/architecture.md` (ligne 184, « tout octet sortant ») reste plus fort que la preuve (11). Durée de CI ajoutée : 18 s pour l'étape, mesurées le 2027-01-02. `npm test` prend 53 s, contre 35 à 56 s sur les trois derniers jobs de `main` ; le job entier 116 s, contre 73 à 103 s.
 
 ### B6b : Réglages
 

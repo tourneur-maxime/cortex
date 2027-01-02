@@ -32,6 +32,7 @@ const ATTEMPTS = [
   "import Image from 'react-native/Libraries/Image/Image'; Image;",
   "require('react-native').Image;",
   "import('expo/fetch');",
+  "import { Asset } from 'expo-asset'; Asset;",
 ];
 
 test('chaque accès au réseau est refusé, dans un écran, App.tsx, un store et la base', async () => {
