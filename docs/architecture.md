@@ -141,6 +141,8 @@ Base : `cortex.db` (SQLite via expo-sqlite), WAL activé, `foreign_keys = ON`.
 | `key` | TEXT | PRIMARY KEY | ex. `onboarding_done`, `tone_level`, `ai_opt_in`, `night_jobs_enabled` |
 | `value` | TEXT | NOT NULL | JSON encodé |
 
+Accueil (B5) : `onboarding_done` vaut `true` une fois l'accueil quitté. `onboarding_answers` liste les cases cochées (`start`, `time`, `belongings`, `overload`), vide si aucune, absente si la question est passée. Les deux s'écrivent dans la même transaction ; aucun écran ne lit encore les réponses.
+
 ### 4.8 Règles de migration
 
 - Une migration = un fichier `NNN_description.sql` + test aller-retour.
