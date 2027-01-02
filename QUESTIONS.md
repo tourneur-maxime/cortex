@@ -684,7 +684,9 @@ Cas concret, de haut en bas, au premier lancement :
 
 Lus à voix haute, ce sont les mêmes, sans texte de plus. L'esquisse disait « démarre mal », « perds le fil du temps », « oublie les objets », « tout déborde » : des défauts de la personne, dont un mot que le ton écarte. Les cases nomment des situations. « Retrouver mes affaires » ne couvre pas « partir sans ses clés ». « Skip, je découvre tout seul » devient « Je passe cette question ». Si l'enregistrement est refusé, aucun texte ne le dit : l'app s'ouvre, et la question revient une autre fois.
 
-Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/Accueil.tsx`.
+À savoir : `AGENTS.md` (8) interdit de promettre un diagnostic ou un soin. Demander ce qui coûte s'en approche : aucun texte ne parle de santé, ni ne conclut quoi que ce soit de tes réponses.
+
+Les options : les garder, en changer un, ou retirer la question si elle te semble trop proche de cette limite. Ils sont dans `app/src/screens/Accueil.tsx`.
 
 Défaut : ces textes.
 

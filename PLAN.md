@@ -199,6 +199,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
 - B5, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
   - le « pré-réglage de l'écran Aujourd'hui et des rappels » du ticket n'est pas fait : les réponses sont gardées, rien ne les lit (48) ;
   - à juger sur un appareil : les deux boutons sur un petit écran ou en gros caractères (il faut peut-être défiler), la place du lecteur d'écran quand l'accueil laisse l'app, et « moins de 60 s » ;
+  - prouvé par le réglage seulement (20) : l'app qui ignore les appuis 500 ms après l'accueil. Déduit, non essayé : le retour d'Android quitte l'app depuis l'accueil, qui revient au lancement suivant ;
   - à mesurer avec `LOAD_LIMIT_MS` : si créer la base au premier lancement prend plus d'une seconde, l'accueil n'arrive qu'au deuxième (50).
 - B6 : remplacer le contenu provisoire de Réglages.
 - B4 : animation de l'anneau, teinte à 80 %, bouts ronds qui se touchent au-delà d'environ 96 %, largeur du texte central pour un titre long.
