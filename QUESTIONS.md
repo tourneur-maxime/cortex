@@ -99,7 +99,7 @@ Défaut : les valeurs livrées. Un APK construit après B2a montre les couleurs,
 
 Quand le téléphone est réglé sur de très gros caractères, que doit faire le texte au centre de l'anneau ?
 
-Cas concret : tu vois mal de près et tu as réglé ton téléphone sur des caractères deux fois plus gros. Tu ouvres le minuteur. Fait établi par le calcul : au centre de l'anneau, deux lignes de texte ont la place de grandir de 25 %. Au-delà, elles passeraient sur l'arc.
+Cas concret : tu vois mal de près et tu as réglé ton téléphone sur des caractères deux fois plus gros. Tu ouvres le minuteur. Fait établi par le calcul : au centre de l'anneau, deux lignes de texte ont la place de grandir de 25 %. Au-delà, elles passeraient sur l'arc. Mesuré le 2027-01-02 avec la police du Mac, à 125 %, pour 88 de large : « 99 min » fait 87,6 ; « 996 min » ferait 105,5, donc le nombre s'écrit seul à partir de 100 (71,7 au plus jusqu'à 9999). À partir de 10 000 minutes passées, près de sept jours de chrono, il peut être coupé à 125 % ; la phrase dessous reste entière.
 
 - Arrêter ce texte à 125 % : l'anneau garde sa taille et reste net. Le temps restant est plus petit que le reste de tes textes.
 - Agrandir l'anneau avec le texte : le temps restant suit ton réglage. L'anneau prend plus de place et pousse le reste de l'écran vers le bas.
@@ -832,9 +832,9 @@ Ces textes te conviennent-ils, et des minutes plutôt que « 14:12 » ?
 
 Cas concret : « Ranger le bureau », 25 minutes prévues, tu lances le chrono et tu le regardes de temps en temps.
 
-- au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 1000, le nombre seul ;
+- au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 100, le nombre seul, sinon il serait coupé en gros caractères (10) ;
 - sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » ;
-- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. », une fois chacune par séance, en plus de « Le chrono tourne. » au lancement. Ce qui était déjà passé quand tu ouvres la tâche ne se dit pas ; si tu allonges la durée après coup, rien ne se redit ;
+- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. », une fois chacune par séance, en plus de « Le chrono tourne. » au lancement. Ce qui était déjà passé quand tu ouvres la tâche ne se dit pas ; si tu allonges la durée après coup, rien ne se redit, sauf si l'app a été arrêtée entre-temps ;
 - les boutons, dans la PR suivante : « Je fais une pause » et « C'est fait ».
 
 Les minutes changent rarement : rien ne défile, comme le chrono d'aujourd'hui. « 14:12 », comme dans l'esquisse, montre que le temps passe, mais chaque seconde défile sous tes yeux.

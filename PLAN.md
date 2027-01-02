@@ -10,7 +10,7 @@
 
 **À signaler** : `AGENTS.md` (4.3 et 7) suppose un test no-network en CI. Il n'existe pas encore (B6). Ce fichier t'appartient : détail sous « Ce qui reste, par ticket ».
 
-**État au 2027-01-02** : PR 1 à 39 fusionnées, sauf la 14, fermée. Le code de `main` est celui de `1da701c` (PR 36) ; les PR 37 à 39 ne changent que des documents. L'anneau de B4 et sa teinte sont dans la PR 40. 1245 tests de l'app avec elle et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. Suite : B4 limité à l'anneau, à la teinte et à Pause/Fini. L'anneau est codé (PR 40), Pause et Fini sont à venir (« Conception de B4 »).
+**État au 2027-01-02** : PR 1 à 39 fusionnées, sauf la 14, fermée. Le code de `main` est celui de `1da701c` (PR 36) ; les PR 37 à 39 ne changent que des documents. L'anneau de B4 et sa teinte sont dans la PR 40. 1262 tests de l'app avec elle et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. Suite : B4 limité à l'anneau, à la teinte et à Pause/Fini. L'anneau est codé (PR 40), Pause et Fini sont à venir (« Conception de B4 »).
 
 ## But
 
@@ -126,7 +126,7 @@ En une phrase : l'anneau est une vue du chrono de B3. Il s'affiche quand le chro
 - Un seul temps, celui qui alimente déjà `actual_min`. Part restante = 1 − (`actual_min` + séance en cours) / `estimated_min`, sans arrondi. Compter la séance seule ferait repartir l'anneau de zéro après chaque pause.
 - Sans durée prévue : le chrono d'aujourd'hui, inchangé, pas d'anneau (« Ajouter une durée prévue » est juste dessous). Durée prévue hors bornes en base : pas d'anneau (`QUESTIONS.md` 56).
 - Durée atteinte ou dépassée : piste vide et « 31 min passées. La durée prévue est atteinte. », sans compter le surplus. Une tâche reprise à 40 min sur 25 s'ouvre dans cet état (56).
-- Horloge reculée, ou heure de départ illisible en base : pas d'anneau, le texte de B3 reste. L'horloge qui recule pendant qu'il tourne l'ôte au réveil suivant du chrono, une minute au plus ; d'ici là il garde sa dernière valeur juste.
+- Horloge reculée, ou heure de départ illisible en base : pas d'anneau, le texte de B3 reste. L'horloge qui recule pendant qu'il tourne l'ôte à son réveil suivant (2 s environ pour 25 min prévues, une minute avec « réduire les animations » ou la durée atteinte), ou dès que l'écran se redessine ; d'ici là il garde la valeur d'avant le recul, jamais une autre.
 
 ### Pause et Fini
 
@@ -139,9 +139,9 @@ En une phrase : l'anneau est une vue du chrono de B3. Il s'affiche quand le chro
 - Dans le bloc chrono du détail, sous les étapes (suit l'entrée 45). Aucune route nouvelle. Écarté : un écran à part comme l'esquisse, car `app/src/navigation/position.ts` ne restaure que `TaskDetail`. Prix : sur une longue liste, l'anneau est plus bas que l'écran.
 - Recalcul au minuteur dans un composant feuille (`Minuteur`, `app/src/screens/TaskDetail.tsx`) : ses pas ne redessinent ni le détail ni la liste. Le réveil de B3, un par minute, les redessine toujours. `Anneau` reste pur, ses tests ne changent pas, `progress` reçoit la part restante.
 - `Animated` écarté : son pilote natif n'accepte que `style`, et les tests d'`Anneau` interdisent transformation et opacité.
-- Pas = le temps pour avancer de 0,5 dp, borné entre 1 s et 10 s : 25 min prévues, un réveil toutes les 1,9 s environ ; 1 min, un par seconde. S'y ajoute un réveil à l'instant où le nombre, la teinte ou la phrase change : 800 en tout sur 25 min, compté par un test. Plus de pas rapide une fois la durée atteinte. Aucun réveil en arrière-plan, écran quitté, chrono arrêté ou arrêt en cours d'écriture.
+- Pas = le temps pour avancer de 0,5 dp, borné entre 1 s et 10 s : 25 min prévues, un réveil toutes les 1,9 s environ ; 1 min, un par seconde. S'y ajoute un réveil à l'instant où le nombre, la teinte ou la phrase change : 800 en tout sur 25 min, compté par un test. Jamais deux réveils en moins d'une seconde, quoi que dise l'horloge : un de ces changements peut donc se voir jusqu'à une seconde après. Plus de pas rapide une fois la durée atteinte. Aucun réveil en arrière-plan, écran quitté, chrono arrêté ou arrêt en cours d'écriture.
 - « Réduire les animations » du téléphone : un pas par minute, quand le nombre change, plus un à 80 % et un à 100 %. De même tant que le système n'a pas répondu, ou s'il refuse.
-- Lecteur d'écran : l'anneau se lit « Il reste 13 min sur 25. » quand on le parcourt. L'anneau fait deux annonces au plus par séance, à 80 % et à 100 % ; « Le chrono tourne. » de B3 reste au lancement, en plus. Ce qui était franchi à l'ouverture ne se dit pas, ni ce qui l'est une seconde fois (durée allongée) ; les deux franchis en arrière-plan : seule la fin se dit, au retour (59).
+- Lecteur d'écran : l'anneau se lit « Il reste 13 min sur 25. » quand on le parcourt. L'anneau fait deux annonces au plus par séance, à 80 % et à 100 % ; « Le chrono tourne. » de B3 reste au lancement, en plus. Ce qui était franchi à l'ouverture ne se dit pas, ni ce qui l'est une seconde fois (durée allongée) ; les deux franchis en arrière-plan : seule la fin se dit, au retour (59). Ce qui a été annoncé est gardé en mémoire : app arrêtée puis durée allongée, une annonce peut revenir dans la même séance (59).
 - Critère « 60 fps » du backlog : non prouvé, à mesurer sur téléphone (`QUESTIONS.md` 20).
 
 ### Teinte, temps et textes
@@ -149,8 +149,8 @@ En une phrase : l'anneau est une vue du chrono de B3. Il s'affiche quand le chro
 - À 80 % du temps passé, la teinte change : nouveau token `ring.arcEnd`, nouvelle prop `ending` sur `Anneau`. Défaut (58) : encre `#1f2937`, 11,9:1 sur la piste, 3,04:1 contre l'arc gris, déjà dans la palette. C'est la seule qui se voit sans percevoir les couleurs. Écartés : sarcelle `#115e59` (1,57:1 contre l'arc gris) ; ambre, que le test « aucune couleur ne tire vers le rouge » (`app/src/tokens.test.tsx`) refuserait une fois `ring.arcEnd` ajouté à sa liste. La longueur de l'arc et le nombre donnent la même information.
 - Minutes restantes, pas mm:ss : cohérent avec B3 et avec « pas de compteur qui panique » (`docs/copy-tone.md`, règle 4) (59).
 - B4 lève le choix « jamais comparée » de B3 seulement pendant que l'anneau tourne ; au repos rien ne change. Avec l'anneau, sa phrase remplace « Le chrono tourne : N min. » ; « Temps passé avant » reste.
-- Nombre = prévu − passé, arrondi, au moins 1 tant que la durée n'est pas atteinte. Au centre : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 1000, le nombre seul.
-- Sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » À voix haute seulement : « Tu approches de la durée prévue. » à 80 %, « La durée prévue est atteinte. » à 100 %. La phrase garde la place de la plus longue des deux : à la fin, rien ne bouge dessous. Boutons, dans la PR suivante : « Je fais une pause » et « C'est fait ».
+- Nombre = prévu − passé, arrondi, au moins 1 tant que la durée n'est pas atteinte. Au centre : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 100, le nombre seul : « 100 min » dépasserait les 88 de large en gros caractères (`QUESTIONS.md` 10).
+- Sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » À voix haute seulement : « Tu approches de la durée prévue. » à 80 %, « La durée prévue est atteinte. » à 100 %. La phrase garde la place de la plus longue possible, jusqu'à 99 999 min passées (69 jours) : rien ne bouge dessous, au prix d'une ligne vide sur beaucoup d'écrans. Boutons, dans la PR suivante : « Je fais une pause » et « C'est fait ».
 - Écran, son, vibration : rien (60). L'écran s'éteint selon le téléphone ; au retour l'anneau est juste. `VIBRATE` reste bloquée (`app/app.json`). Option notée : `expo-keep-awake` (MIT, déjà installé par `expo`, aucune permission dans son manifeste Android) deviendrait une dépendance directe.
 
 ### Points de défaillance attendus du code
@@ -187,7 +187,7 @@ La dernière PR permet de renoncer au second bouton sans toucher à l'anneau.
 
 ### À juger seulement sur téléphone
 
-Avec `QUESTIONS.md` 20 : la fluidité et les 60 fps, la batterie, les sauts visibles sur 1 à 5 min, la lisibilité de la teinte, la relecture spontanée de la barre de progression par VoiceOver et TalkBack, et les bouts ronds (l'anneau paraît plein pendant les premiers 3,6 %, soit 54 s sur 25 min).
+Avec `QUESTIONS.md` 20 : la fluidité et les 60 fps, la batterie, les sauts visibles sur 1 à 5 min, la lisibilité de la teinte, la relecture spontanée de la barre de progression par VoiceOver et TalkBack, la largeur du texte central (elle tient par le calcul avec la police du Mac, à 0,4 près pour « 99 min » à 125 % ; pas mesurée avec celle d'Android), et les bouts ronds (l'anneau paraît plein pendant les premiers 3,6 %, soit 54 s sur 25 min).
 
 ### Contradictions des documents
 
@@ -278,7 +278,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - clavier ouvert, le champ, ses boutons et le texte d'un refus peuvent être cachés ;
   - une espace collée au bord (« 25 » suivi d'un blanc) laisse « J'enregistre cette durée » inactif, et l'espace ne se voit pas.
 - B3e, chrono, aucun essai sur appareil (`QUESTIONS.md` 20). Restes :
-  - à juger sur un appareil : les minutes au retour d'arrière-plan et après la fermeture de l'app par le système ; le lecteur d'écran, qui doit lire le temps quand on le parcourt, sans l'annoncer chaque minute ; « C'est fait » avec un chrono en cours, qui fait deux annonces de suite ;
+  - à juger sur un appareil : les minutes au retour d'arrière-plan et après la fermeture de l'app par le système ; le lecteur d'écran, qui doit lire le temps quand on le parcourt, sans l'annoncer chaque minute ; « C'est fait » avec un chrono en cours, qui fait deux annonces de suite ; un refus arrivé pendant que l'app est en arrière-plan, affiché au retour mais pas redit à voix haute ;
   - cocher dans Aujourd'hui une tâche chronométrée arrêterait le chrono sans le dire : hors d'atteinte par le parcours ordinaire, seule la première tâche s'ouvre et elle n'a pas de case (44) ; à reprendre si Aujourd'hui change ;
   - `lastStop` ne garde que le dernier arrêt, en mémoire : ensuite, aucun écran ne permet de corriger la durée comptée (37) ;
   - sur une longue liste d'étapes, le chrono est plus bas que l'écran (45) ; l'anneau de B4 aussi.
@@ -288,7 +288,7 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - prouvé par le réglage seulement (20) : l'app qui ignore les appuis 500 ms après l'accueil. Déduit, non essayé : le retour d'Android quitte l'app depuis l'accueil, qui revient au lancement suivant ;
   - à mesurer avec `LOAD_LIMIT_MS` : si créer la base au premier lancement prend plus d'une seconde, l'accueil n'arrive qu'au deuxième (50).
 - B6 : remplacer le contenu provisoire de Réglages.
-- B4 : Pause et Fini, la PR suivante. L'anneau n'a aucun essai sur appareil (`QUESTIONS.md` 20) ; ce qui s'y juge, dont les 60 fps non prouvés, les bouts ronds et la place du texte central, est sous « Conception de B4 ».
+- B4 : Pause et Fini, la PR suivante. L'anneau n'a aucun essai sur appareil (`QUESTIONS.md` 20) ; ce qui s'y juge, dont les 60 fps non prouvés, les bouts ronds et la largeur du texte central, est sous « Conception de B4 ».
 - B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est dans l'export Android de production depuis l'anneau de B4 (`fetchText` et `SvgUri` retrouvés le 2027-01-02). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
 - B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 184). Laissés tels quels : ils deviendront exacts avec B6.
 - D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
