@@ -199,7 +199,7 @@ export interface AiEngine {
 
 ## 9. Écritures des écrans de tâche
 
-`app/src/lib/writes.ts` lance les écritures de ces écrans et dit où elles en sont, hors de React : une marque survit à l'écran quitté, pas à l'arrêt de l'app.
+`app/src/lib/writes.ts` lance les écritures de ces écrans, sauf l'ajout d'étapes, que `app/src/lib/draft.ts` lance et suit. Il dit où en sont les siennes, hors de React : une marque survit à l'écran quitté, pas à l'arrêt de l'app.
 
 - Une écriture à la fois par clé : un second appui est ignoré tant que la première n'a pas répondu.
 - Sans réponse après 1 s, la marque passe à « lent » : pas de second essai.

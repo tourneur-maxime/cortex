@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 51, 6, 34, 35, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 51, 53, 6, 34, 35, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54, quand tu veux.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -711,7 +711,7 @@ Défaut : tous ceux qui ne l'ont pas encore quitté.
 
 Le contrôle lancé sur l'ordinateur avant un commit tombe parfois rouge sans qu'un test soit faux. Que fait-on ?
 
-Cas concret : avant d'enregistrer un changement, l'agent lance tous les tests sur le Mac. Sur cinq lancements à la suite du même code, trois ont été rouges et deux verts. Le contrôle de GitHub, sur le même code, est vert.
+Cas concret : avant d'enregistrer un changement, l'agent lance tous les tests sur le Mac. Sur cinq lancements du même code, trois ont été rouges et deux verts. Le contrôle de GitHub, sur le même code, est vert.
 
 Faits mesurés le 2027-01-02 sur `1da701c`, machine à 10 cœurs : deux rouges viennent de tests qui ont dépassé 5 secondes (2 puis 3 tests), un rouge d'un processus de test mort en SIGSEGV, cause non établie. Les fichiers relancés seuls sont verts. La charge de la machine allait de 11 à 25 au départ des lancements. Le détail est dans `PLAN.md`, « Contrôle local instable ».
 
@@ -734,3 +734,29 @@ Cas concret : tu ouvres « Ranger le bureau » et tu touches « Changer les éta
 - « Tu peux toucher une étape pour la changer. » : elle propose, elle est un peu plus longue, le reste ne change pas.
 
 Défaut : la phrase actuelle reste jusqu'à ta réponse.
+
+## 53
+
+Que fait-on après B5 ?
+
+Cas concret : tu peux noter une tâche, la découper en étapes, la chronométrer (B3), et répondre à la question d'accueil (B5). Ces écrans sont dans l'app, personne ne les a encore essayés sur un téléphone. La borne que la session s'était donnée, « B3 puis B5 », est atteinte. B4, l'anneau de temps, peut se faire sans nouvelle permission s'il est limité à l'anneau, à la teinte et à Pause/Fini. Sa notification reste garée : nouvelle permission système et nouveau paquet.
+
+- B4 limité maintenant : tu auras un anneau de temps, sa teinte et Pause/Fini. Aucune notification ne te préviendra à la fin.
+- Attendre d'abord un essai sur téléphone (question 20) : rien de nouveau dans l'app entre-temps ; les défauts des écrans déjà là se trouvent avant d'en ajouter.
+- Un autre ordre, par exemple B6 (réglages et export de tes données) avant B4 : tu pourrais sortir tes données plus tôt, l'anneau attend. Avant B6, une question sur le chiffrement de l'export te sera posée, avec un défaut.
+
+Défaut : la prochaine séance commence par B4 limité.
+
+## 54
+
+Que fait-on des restes laissés par le travail, sur le Mac et sur GitHub ?
+
+Cas concret : la place prise sur ton Mac et la liste des branches du dépôt grossissent à chaque ticket. Relevé le 2027-01-02 : des dossiers de vérification sous `/tmp` (15 Go pour `verif26` à `verif36` et leurs voisins, d'autres plus anciens), 36 branches distantes hors `main` avec celle de la PR de clôture (35 fusionnées, une jamais fusionnée : `feat/A5-apk-signe`, la PR 14 remplacée par la 15), et 18 caches Actions, environ 5,0 Go. Le détail est dans `PLAN.md`, « Résidus hors dépôt ».
+
+- Tout garder : rien à faire, la place reste prise ; tout reste consultable.
+- Supprimer les dossiers `/tmp` : le Mac récupère la place ; les journaux et essais des vérifications sont perdus.
+- Supprimer aussi les branches fusionnées : la liste du dépôt redevient courte ; leur contenu reste dans `main`. La branche jamais fusionnée est gardée.
+
+L'app ne change dans aucun cas.
+
+Défaut : rien n'est supprimé.
