@@ -481,7 +481,7 @@ Les textes de l'écran d'une tâche (B3) te conviennent-ils ? Ils suivent `docs/
 
 Cas concret : tu notes « appeler le dentiste », tu touches « À faire maintenant », puis tu ouvres la tâche. Selon le moment :
 
-- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ce n'est pas enregistré. Ton texte est toujours ici. » Le bouton est lu à voix haute « À faire maintenant : <texte> », par exemple « À faire maintenant : appeler le dentiste » ;
+- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ce n'est pas enregistré. Ton texte est toujours ici. » Le bouton est lu à voix haute « À faire maintenant : `<texte>` », par exemple « À faire maintenant : appeler le dentiste » ;
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
