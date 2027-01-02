@@ -1,6 +1,7 @@
 /**
  * Ce qui fait vivre le détail d'une tâche : la lire, changer son statut, ajouter, cocher, déplacer, renommer
- * et retirer ses étapes, la renommer, la supprimer. Son chrono, et ses points de défaillance : `useTimer`.
+ * et retirer ses étapes, la renommer, prévoir sa durée, la supprimer. Son chrono, et ses points de
+ * défaillance : `useTimer`.
  *
  * La lecture, et ses points de défaillance : `useReading`. L'écran lit lui-même : rouvert au lancement,
  * l'onglet dessous n'a pas le focus et n'a rien lu. « Plus ici » n'est dit qu'après une lecture réussie ou
@@ -47,6 +48,24 @@
  *   - Rien de visible dans le champ : bouton inactif, rien n'est écrit. Double appui : le second est ignoré.
  *   - App arrêtée : l'ancien nom ou le nouveau, jamais entre les deux. Le texte saisi est perdu (QUESTIONS.md 32).
  *   - Un nom plus long ou plus court déplace ce qui est dessous : `places` compte les titres.
+ * - Durée prévue fixée, changée ou effacée : le patron du nom, texte saisi dans `useNames`. Elle a sa clé
+ *   (`estimate`) : sous celle du nom, son refus se dirait comme celui d'un nom. Une seule écriture de la tâche
+ *   à la fois quand même : `busy` retient les boutons, et `taken` ce qui part dans le même instant.
+ *   - Saisie hors de `toEstimate` : bouton inactif, rien n'est écrit, la base n'a rien à refuser. Sous le champ,
+ *     un texte fixe dit ce qui est accepté. Un champ vide n'efface pas : effacer a son bouton.
+ *   - Refus : la durée d'avant reste, le champ garde le texte, le même bouton réessaie. Un seul texte pour
+ *     fixer et effacer, vrai dans les deux cas, sans dire « réessaie ».
+ *   - Réussie : dite à voix haute, effacement compris, une fois la durée changée dans le store, donc après
+ *     COMMIT. Écran quitté entre-temps : rien ne se dit, ni alors ni au retour.
+ *   - Lente ou muette : dit après 1 s. Le champ reste modifiable : au succès, il reste ouvert avec ce qui
+ *     s'y est tapé depuis.
+ *   - Écran quitté, autre tâche ouverte : l'écriture va au bout pour la tâche visée, le texte et le refus
+ *     attendent son retour. Supprimée, le texte part avec elle.
+ *   - Tâche disparue : écran neutre, même si la relecture est refusée.
+ *   - Durée changée ailleurs, champ ouvert : le texte saisi reste. « La même durée » se compare à celle du
+ *     store au moment de l'appui : rien n'est écrit, le champ se ferme. Sinon, la dernière écriture gagne.
+ *   - App arrêtée : l'ancienne durée ou la nouvelle. Le texte saisi est perdu (QUESTIONS.md 32).
+ *   - Faite ou laissée de côté : elle se change aussi, comme le nom (QUESTIONS.md 46).
  * - Écriture lente : tous les boutons qui écrivent attendent, « Revenir » marche. Partie, l'écriture ne
  *   s'annule pas : « Je la garde » ne le promet donc pas.
  * - Suppression réussie : retour à l'écran d'avant si celui-ci est encore là. S'il a été quitté, rien ne
@@ -54,7 +73,8 @@
  * - L'écran passe à une autre tâche sans se fermer : `TaskDetail` le remonte, la confirmation ne suit pas.
  * - Tâche disparue : écran neutre aussitôt, puis le store est relu pour les autres écrans. Relecture refusée
  *   ou muette : journalisée, l'écran reste neutre.
- * - Supprimer deux fois : la seconde est sans effet. Supprimer puis changer le statut : tâche disparue.
+ * - Supprimer deux fois : la seconde est sans effet. Supprimer et changer le statut, le nom, la durée ou le
+ *   chrono dans le même instant : le premier part, l'autre est ignoré (`taken`).
  * - Double appui : les boutons changent sous le doigt (« C'est fait » devient « Je la reprends »). Un contrôle
  *   arrivé, changé ou déplacé ignore les appuis `SAME_TAP_MS` ; les autres répondent (`places`). À la sortie,
  *   c'est Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace aucune case, même si la base refuse ou
@@ -69,6 +89,7 @@ import { create, useStore } from 'zustand';
 import { type Step, type StepDirection, type TaskStatus, useTasks } from '../stores/useTasks';
 import { createDraft } from './draft';
 import { isBlank, oneLine } from './lines';
+import { toEstimate } from './timer';
 import { useReading } from './useReading';
 import { type TimerAction, useTimer } from './useTimer';
 import { tooSoon } from './useToday';
@@ -90,7 +111,7 @@ export function stepsDraft(taskId: string) {
   return draft;
 }
 
-/** Les noms en cours de saisie, d'une étape ou d'une tâche. Un champ est ouvert tant que son texte est ici. */
+/** Les noms et durées prévues en cours de saisie. Un champ est ouvert tant que son texte est ici. */
 export const useNames = create<Record<string, string | undefined>>()(() => ({}));
 
 export function useTaskDetail(id: string) {
@@ -107,6 +128,7 @@ export function useTaskDetail(id: string) {
     removal: `${scope}removal`,
     change: `${scope}change`,
     name: `${scope}name`,
+    estimate: `${scope}estimate`,
     timer: `${scope}timer`,
     // Sans écriture à eux : leur place seulement.
     mode: `${scope}mode`,
@@ -120,6 +142,7 @@ export function useTaskDetail(id: string) {
   const removal = marks[keys.removal];
   const change = marks[keys.change];
   const name = marks[keys.name];
+  const estimate = marks[keys.estimate];
   const timer = useTimer(id, isWriting(status) ? at[keys.status] : undefined);
   const [what, target] = from[keys.change]?.split('/') ?? [];
   // Toute la tâche et ce qui se voit de ses étapes : ce qui est relu à l'identique n'a pas bougé.
@@ -145,6 +168,7 @@ export function useTaskDetail(id: string) {
   const chosenKey = stepKey(chosen?.id ?? '');
   const namingStep = useNames((names) => names[chosenKey] !== undefined);
   const namingTask = useNames((names) => names[keys.name] !== undefined);
+  const planning = useNames((names) => names[keys.estimate] !== undefined);
   const { reading, read } = useReading({
     store: useTasks,
     failure: 'Tâche non lue',
@@ -173,7 +197,9 @@ export function useTaskDetail(id: string) {
   // Sans les minutes : elles changent seules, sur la même ligne.
   const still = { minutes: 0, spent: timer.spent === undefined, mark: shown(timer.mark) };
   const timed = [...list, JSON.stringify({ ...timer, ...still })];
-  const end = [...timed, notice, namingTask, shown(name)];
+  // Sans les minutes prévues : elles changent sur la même ligne.
+  const planned = [...timed, task?.estimated_min == null, planning, shown(estimate)];
+  const end = [...planned, notice, namingTask, shown(name)];
   const places: Record<string, string> = {
     [keys.status]: top.join(),
     [keys.mode]: [...top, inMode, steps.length > 0].join(),
@@ -183,8 +209,9 @@ export function useTaskDetail(id: string) {
     [keys.taking]: tools.join(),
     [keys.timer]: [...list, timer.running, shown(timer.mark)].join(),
     [keys.discard]: timed.join(),
+    [keys.estimate]: planned.join(),
     // Un succès ajoute des étapes, ce qui le place déjà. Taper efface le texte dessous, sans le déplacer.
-    [keys.adding]: [...timed, notice === 'refused'].join(),
+    [keys.adding]: [...planned, notice === 'refused'].join(),
     [keys.name]: end.join(),
     [keys.removal]: [...end, confirming, shown(removal)].join(),
   };
@@ -203,6 +230,9 @@ export function useTaskDetail(id: string) {
   const sameTap = (key: string) => tooSoon(movedAt.current[key] ?? -Infinity);
   /** Partie dans le même instant, une écriture n'a pas encore désactivé les autres boutons. */
   const started = (key: string) => isWriting(useWrites.getState().marks[key]);
+  /** Une écriture de la tâche elle-même. Celles de ses étapes ne touchent pas sa ligne. */
+  const taken = () =>
+    [keys.status, keys.timer, keys.name, keys.estimate, keys.removal].some(started);
 
   const settle = async (outcome: Outcome) => {
     if (outcome !== 'missing') return;
@@ -226,27 +256,48 @@ export function useTaskDetail(id: string) {
     return outcome;
   };
 
-  // « Renommer » : `key` désigne un nom en cours de saisie, celui de la tâche ou de l'étape choisie.
-  const isTask = (key: string) => key === keys.name;
+  // `key` désigne un texte en cours de saisie : le nom de la tâche, sa durée, ou le nom de l'étape choisie.
+  const isTask = (key: string) => key === keys.name || key === keys.estimate;
   const placeOf = (key: string) => (isTask(key) ? key : keys.renaming);
   const writeOf = (key: string) => (isTask(key) ? key : keys.change);
-  const titleOf = (key: string) => (isTask(key) ? task?.title : chosen?.title);
+  const titleOf = (key: string) =>
+    key === keys.estimate
+      ? String(task?.estimated_min ?? '')
+      : isTask(key)
+        ? task?.title
+        : chosen?.title;
   const putName = (key: string, text?: string) => {
     useNames.setState({ [key]: text });
     const refused = isTask(key)
-      ? name === 'refused'
+      ? marks[key] === 'refused'
       : unchanged?.what === 'name' && stepKey(target!) === key;
     // Plus de texte : dire qu'il est encore là serait faux.
     if (refused && isBlank(text ?? '')) leave(writeOf(key));
   };
-  const rename = async (key: string, title: string) => {
-    const { renameStep, update } = useTasks.getState();
-    if (!isTask(key)) return changeStep('name', chosen!.id, () => renameStep(chosen!.id, title));
-    const outcome = await write(key, () => update(id, { title }));
+  const changeTask = async (key: string, action: () => Promise<unknown>) => {
+    const outcome = await write(key, action);
     // Comme un statut : l'écran est neutre sans attendre la relecture.
     if (outcome === 'missing') lost(keys.status);
     await settle(outcome);
     return outcome;
+  };
+  const rename = (key: string, title: string) => {
+    const { renameStep, update } = useTasks.getState();
+    return isTask(key)
+      ? changeTask(key, () => update(id, { title }))
+      : changeStep('name', chosen!.id, () => renameStep(chosen!.id, title));
+  };
+  /** Le champ se ferme une fois `text` écrit, sauf si on y a tapé autre chose depuis. */
+  const closeField = (key: string, text: string, outcome: Outcome) => {
+    const typed = useNames.getState()[key];
+    if (outcome === 'saved' && typed === text) putName(key);
+    // Effacé pendant l'écriture : le texte refusé revient. Sans `putName`, qui ôterait le refus.
+    if (outcome === 'refused' && isBlank(typed ?? '')) useNames.setState({ [key]: text });
+  };
+  const putEstimate = async (minutes: number | null) => {
+    const text = useNames.getState()[keys.estimate] ?? '';
+    const action = () => useTasks.getState().setEstimate(id, minutes);
+    closeField(keys.estimate, text, await changeTask(keys.estimate, action));
   };
 
   return {
@@ -269,11 +320,14 @@ export function useTaskDetail(id: string) {
     moved,
     removal,
     timer,
-    busy: [status, removal, change, name, timer.mark].some(isWriting) || adding,
+    busy: [status, removal, change, name, estimate, timer.mark].some(isWriting) || adding,
     /** Les noms en cours de saisie : leurs clés dans `useNames`, et où en est celui de la tâche. */
     stepName: chosenKey,
     taskName: keys.name,
     naming: name,
+    /** La même chose pour la durée prévue. */
+    estimateField: keys.estimate,
+    estimating: estimate,
     typeName: putName,
     openName: (key: string) => {
       if (!sameTap(placeOf(key))) putName(key, titleOf(key));
@@ -284,13 +338,18 @@ export function useTaskDetail(id: string) {
     },
     saveName: async (key: string) => {
       const text = useNames.getState()[key] ?? '';
-      if (sameTap(placeOf(key)) || isBlank(text)) return;
+      if (sameTap(placeOf(key)) || isBlank(text) || (isTask(key) && taken())) return;
       if (oneLine(text) === titleOf(key)) return putName(key);
-      const outcome = await rename(key, text);
-      const typed = useNames.getState()[key];
-      if (outcome === 'saved' && typed === text) putName(key);
-      // Effacé pendant l'écriture : le texte refusé revient.
-      if (outcome === 'refused' && isBlank(typed ?? '')) putName(key, text);
+      closeField(key, text, await rename(key, text));
+    },
+    saveEstimate: async () => {
+      const minutes = toEstimate(useNames.getState()[keys.estimate] ?? '');
+      if (minutes === undefined || sameTap(keys.estimate) || taken()) return;
+      if (minutes === task?.estimated_min) return putName(keys.estimate);
+      await putEstimate(minutes);
+    },
+    clearEstimate: async () => {
+      if (!sameTap(keys.estimate) && !taken()) await putEstimate(null);
     },
     confirming,
     confirm: (open: boolean) => {
@@ -299,11 +358,11 @@ export function useTaskDetail(id: string) {
       setChanging(changing && { step: changing.step });
     },
     setStatus: async (next: TaskStatus) => {
-      if (sameTap(keys.status) || started(keys.timer)) return;
+      if (sameTap(keys.status) || taken()) return;
       await settle(await write(keys.status, () => useTasks.getState().setStatus(id, next), now));
     },
     time: async (action: TimerAction) => {
-      if (sameTap(action === 'discard' ? keys.discard : keys.timer) || started(keys.status)) return;
+      if (sameTap(action === 'discard' ? keys.discard : keys.timer) || taken()) return;
       const outcome = await timer.run(action);
       if (outcome === 'missing' && action === 'start') lost(keys.status);
       await settle(outcome);
@@ -344,7 +403,7 @@ export function useTaskDetail(id: string) {
     },
     /** Vrai si la tâche vient d'être supprimée. */
     remove: async () => {
-      if (sameTap(keys.removal)) return false;
+      if (sameTap(keys.removal) || taken()) return false;
       const removed = (await write(keys.removal, () => useTasks.getState().remove(id))) === 'saved';
       if (removed) {
         drafts.delete(id);

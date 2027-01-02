@@ -427,7 +427,7 @@ Défaut : ces textes.
 
 Un texte que tu n'as pas encore posé doit-il survivre à l'arrêt de l'app ?
 
-Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche. Le nouveau nom que tu tapes, pour une étape ou pour la tâche, se perd aussi ; lui reste dans le champ pendant l'enregistrement.
+Cas concret : tu écris quatre lignes, le téléphone sonne, tu reviens une heure plus tard. Si l'app tourne encore, ton texte est dans le champ, même après un détour par un autre onglet. Si le téléphone l'a arrêtée entre-temps, le champ est vide et les quatre lignes sont perdues. Même perte si tu as appuyé, que le téléphone tarde à enregistrer, et que l'app s'arrête avant la fin : ton texte a quitté le champ et n'est pas encore gardé. La première seconde, il n'est visible nulle part ; ensuite il est affiché sous le bouton. Il en va de même des étapes que tu tapes dans une tâche. Le nouveau nom que tu tapes, pour une étape ou pour la tâche, se perd aussi ; lui reste dans le champ pendant l'enregistrement. Pareil pour une durée prévue.
 
 - Garder ainsi : rien n'est enregistré avant ton appui. Une longue saisie interrompue peut se perdre.
 - Enregistrer le brouillon au fil de la frappe : tu retrouves tout. Ce que tu as tapé puis laissé reste alors sur le téléphone, et l'app écrit en base pendant que tu tapes.
@@ -485,6 +485,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
 - les étapes : « Pas encore d'étape. La première peut être toute petite. », « Ajouter des étapes », « Une étape par ligne », « J'ajoute ces étapes » (les déplacer, les renommer, les retirer : question 38) ;
 - le chrono : « Je lance le chrono », « J'arrête le chrono », « Temps gardé : 22 min. », « Ne pas le compter » (ses autres textes : question 38) ;
+- la durée prévue : « Durée prévue : 25 min. », « Ajouter une durée prévue » ou « Changer la durée prévue » (le champ et ses boutons : question 38) ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
 Les options : les garder, ou en changer un. Ils s'écrivent au fil des PR B3b à B3e et peuvent encore bouger.
@@ -526,12 +527,14 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - une étape cochée, mais refusée : « « Trier les papiers » : l'enregistrement n'a pas pu se faire. La case n'a pas changé. » (il ne parle que de la case : il reste vrai si tu déplaces ou renommes l'étape) ;
 - pour changer l'ordre ou retirer une étape : « Changer les étapes », « Touche une étape pour la changer. », « Monter », « Descendre », « Retirer », puis « J'ai fini de changer ». Avant un retrait : « Retirer cette étape ? Ce sera définitif. », « Je la garde », « Je la retire » ;
 - l'ordre n'est pas enregistré : « L'ordre n'a pas pu s'enregistrer. Tes étapes n'ont pas bougé. » Le retrait non plus : « L'étape n'a pas pu partir. Elle est toujours là. » ;
-- pour changer un nom : « Renommer » pour l'étape choisie, « Renommer cette tâche » en bas. Puis « Nouveau nom de l'étape » ou « Nouveau nom de la tâche » au-dessus du champ, « J'enregistre le nouveau nom », « Je garde ce nom » (question 41) ;
+- pour changer un nom : « Renommer » pour l'étape choisie, « Renommer cette tâche » en bas. Puis « Nouveau nom de l'étape » ou « Nouveau nom de la tâche » au-dessus du champ, « J'enregistre le nouveau nom », « Je garde ce nom » (question 41). Lus à voix haute : « J'enregistre le nouveau nom de l'étape » ou « de la tâche », « Je garde ce nom pour l'étape » ou « pour la tâche » ;
 - le nom de la tâche n'est pas enregistré : « Le nom n'a pas pu s'enregistrer. Ton texte est encore dans le champ. » Celui d'une étape : « « Trier les papiers » : le nouveau nom n'a pas pu s'enregistrer. Ton texte est gardé. » Son champ peut être fermé à ce moment : il revient avec ton texte quand tu rechoisis l'étape ;
 - le chrono : « Le chrono est arrêté. », « Le chrono tourne : 12 min. », « Temps passé : 22 min. » (« Temps passé avant : 22 min. » quand il tourne). S'il tourne ailleurs : « Le chrono tourne sur « Ranger ». Lancé ici, il s'arrête là-bas. » Au démarrage, lu à voix haute seulement : « Le chrono tourne. » ;
 - le chrono vient de s'arrêter ailleurs : « Le chrono de « Ranger » est arrêté. Temps gardé : 22 min. » Relancé sur la même tâche : « Arrêt précédent. Temps gardé : 22 min. » Après « Ne pas le compter » : « Le temps de cet arrêt ne compte plus. » ;
 - l'heure du téléphone a reculé : « Le chrono tourne. L'heure du téléphone a reculé. », puis à l'arrêt « L'heure du téléphone a reculé. Ce temps n'est pas compté. » ;
-- le chrono n'est pas enregistré : « Le chrono n'a pas pu démarrer sur cette tâche. », « Le chrono n'a pas pu s'arrêter. Il tourne toujours. », « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. »
+- le chrono n'est pas enregistré : « Le chrono n'a pas pu démarrer sur cette tâche. », « Le chrono n'a pas pu s'arrêter. Il tourne toujours. », « Le temps de cet arrêt n'a pas pu s'enlever. Il compte toujours. » ;
+- la durée prévue : « Durée prévue, en minutes » au-dessus du champ, « De 1 à 1440 minutes, avec des chiffres seulement. » dessous, puis « J'enregistre cette durée », « Je ne change rien » et, s'il y en a une, « J'efface la durée prévue ». Un champ vide n'efface rien : effacer a son bouton. Lus à voix haute seulement : « Je ne change rien à la durée prévue » pour ce bouton, et « Durée prévue effacée. » une fois effacée ;
+- la durée n'est pas enregistrée, ou pas effacée : « Ce changement de durée n'a pas pu s'enregistrer. » Ton texte est encore dans le champ.
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
 
@@ -596,11 +599,11 @@ Quelle est la plus longue durée prévue pour une tâche ?
 
 Cas concret : tu veux prévoir 20 minutes pour « Appeler le dentiste », et tu tapes « 2000 ».
 
-- Un jour (1 440 minutes) : « 2000 » est refusé, rien n'est enregistré. Une tâche de plusieurs jours n'a pas de durée prévue, ou se découpe.
+- Un jour (1 440 minutes) : « 2000 » reste dans le champ, rien n'est enregistré : le bouton est inactif, et un texte dit « De 1 à 1440 minutes, avec des chiffres seulement. » Une tâche de plusieurs jours n'a pas de durée prévue, ou se découpe.
 - Une limite plus basse, par exemple 8 heures : plus de fautes de frappe sont arrêtées, mais une longue journée de déménagement ne rentre plus.
 - Aucune limite : tout passe, et la faute de frappe fausserait plus tard la comparaison entre durée prévue et durée réelle.
 
-À savoir : la durée se compte en minutes entières. Zéro est refusé : ne rien prévoir, c'est effacer la durée.
+À savoir : la durée se compte en minutes entières. Zéro est refusé : ne rien prévoir, c'est effacer la durée, avec « J'efface la durée prévue ».
 
 Défaut : un jour.
 
@@ -629,3 +632,14 @@ Cas concret : « Ranger le bureau » a douze étapes. Tu lances le chrono, puis 
 - En haut, sous « Je la laisse de côté » : il se voit tout de suite. Quand il démarre, s'arrête ou tarde, les cases peuvent bouger et ne répondent pas pendant une demi-seconde.
 
 Défaut : sous les étapes.
+
+## 46
+
+Peut-on changer la durée prévue d'une tâche faite ou laissée de côté ?
+
+Cas concret : tu avais prévu 20 minutes pour « Ranger le bureau », tu en as passé 45, et tu touches « C'est fait ». Tant que tu restes sur son écran, « Durée prévue : 20 min. » y est toujours, et le bouton pour la changer aussi. Fait du code : rien en base ne l'empêche, et le nom se change déjà dans cet état.
+
+- Oui, comme le nom : une faute de frappe se corrige à tout moment. Mais tu peux écrire 45 après coup, et l'app, qui apprendra plus tard tes durées habituelles, apprendrait alors d'une prévision refaite.
+- Non, tant que la tâche n'est pas reprise : la prévision reste celle d'avant. Corriger une faute demande de toucher « Je la reprends », puis « C'est fait », et la date où tu l'as faite change.
+
+Défaut : oui, comme le nom.
