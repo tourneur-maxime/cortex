@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 41, 48, 49, 32, 37, 42, 43, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 51, 53, 6, 34, 35, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54, quand tu veux.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -47,11 +47,11 @@ Cas concret : une mise à jour ajoute une table à ta base, puis tu réinstalles
 - Aller simple : l'ancienne app refuse d'ouvrir une base plus récente, sans rien y écrire. Tes données t'attendent jusqu'à la remise à jour.
 - Aller-retour : chaque migration a son inverse. L'ancienne app pourrait rouvrir la base, mais l'inverse efface ce que la nouvelle version avait enregistré en plus.
 
-Défaut : aller simple. Les tests couvrent la montée v0 → v1, la relance sans effet et le refus d'une base plus récente.
+Défaut : aller simple. Les tests couvrent les montées v0 → v2 et v1 → v2 (base déjà remplie), la relance sans effet et le refus d'une base plus récente.
 
 ## 6
 
-Supprimer une tâche doit-il supprimer ses étapes ? À trancher avant B3, ne bloque pas A2.
+Supprimer une tâche doit-il supprimer ses étapes ? B3 est écrit sur le défaut ; ta réponse peut encore le changer.
 
 Cas concret : « Ranger le bureau » a trois étapes, dont une faite. Tu supprimes la tâche. Le critère de B3 dit « supprimer ne casse pas les steps », le document (section 4.2) prévoit `ON DELETE CASCADE`.
 
@@ -211,7 +211,7 @@ Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bout
 
 Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
 
-Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Depuis B5, l'accueil lui montre des cases. Il ne voit pas de pilule : Aujourd'hui (B1) en affiche, mais seulement quand il y a des tâches, donc à partir de B2b ou de B3. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Depuis B5, l'accueil lui montre des cases. Depuis B3, une tâche montre ses étapes en cases. Il voit une pilule quand il touche « Changer les étapes », et sur Aujourd'hui quand la première tâche a une durée prévue. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
 
 - Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
 - Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : la personne qui a le téléphone les juge dès maintenant. Il faut un travail de plus sur la construction de l'APK.
@@ -366,11 +366,11 @@ Fait du code : `app/src/ai/` n'existe pas.
 
 - (a) Créer dès maintenant `AiEngine` et `heuristic.ts`, pour le tri seulement : tes captures deviennent des tâches en Phase 1, et arrivent dans Aujourd'hui. L'IA se branchera en Phase 3 sans que l'écran change. Limites : une seule des deux implémentations que 4.2 exige, et une partie de C1 avancée hors phase.
 - (b) Écrire le tri comme une simple fonction dans `app/src/lib/`, que C1 enveloppera : même résultat pour toi. Les lignes 70 du planning et 7 de l'architecture l'appuient ; elle ne suit pas encore la forme de 4.2.
-- (c) Ne pas trier avant la Phase 3 : respecte aussi 4.2. Ce que tu captures n'arrive jamais dans Aujourd'hui avant la Phase 3 ; tes tâches, tu les crées à la main (B3).
+- (c) Ne pas trier avant la Phase 3 : respecte aussi 4.2. Avant la Phase 3, ce que tu captures n'arrive dans Aujourd'hui que par ton geste « À faire maintenant » (question 35).
 
 La session préfère (a), pour que l'écran ne change pas quand l'IA arrivera. C'est une préférence, pas la seule voie défendable.
 
-Défaut : le tri (B2b) est garé jusqu'à ta réponse. D'ici là, ce que tu captures reste dans l'Inbox, et Aujourd'hui reste vide.
+Défaut : le tri (B2b) est garé jusqu'à ta réponse. D'ici là, ce que tu captures reste dans l'Inbox et rien ne le trie : Aujourd'hui ne se remplit que par ton geste « À faire maintenant » (question 35).
 
 ## 28
 
@@ -395,7 +395,7 @@ Cas concret : tu écris « du pain », « rappeler maman » et « trier le garag
 - Tout le texte = une seule capture : rien n'est découpé, mais trois idées restent collées dans la même carte.
 - En plus, pouvoir retirer une carte dès maintenant : l'erreur s'efface, et il faut décider si elle peut se rattraper.
 
-Défaut : une ligne = une capture, sans retrait. Veux-tu pouvoir en retirer une tout de suite, ou avec B2b et B3 ?
+Défaut : une ligne = une capture, sans retrait. B3 est terminé sans ce retrait. Veux-tu pouvoir en retirer une tout de suite, ou avec B2b ?
 
 ## 30
 
@@ -411,6 +411,8 @@ Défaut : la première. Elle n'est pas mesurée, faute d'appareil (question 20).
 ## 31
 
 Ces textes de l'Inbox te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
+
+Cas concret : tu touches l'onglet Inbox, tu écris « du pain », puis tu touches « Je pose ça ici ». Selon le moment :
 
 - En haut : « Tout ce qui te passe par la tête peut se poser ici. » Au-dessus du champ : « Ce que tu as en tête ». Dans le champ vide : « Une idée par ligne ».
 - Le bouton : « Je pose ça ici ». L'esquisse disait « C'est capturé ✓ » : sur un bouton, ce serait dire que c'est fait avant l'appui. Ce texte sert donc de confirmation, sous le bouton, une fois l'écriture finie. Si tu as tapé autre chose entre-temps, elle ajoute : « La suite est encore dans le champ. »
@@ -451,7 +453,7 @@ Défaut : laissé tel quel, à juger sur un appareil (question 20).
 
 Où arrive une tâche que tu crées toi-même ?
 
-Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 39), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
+Cas concret : tu crées « Appeler le dentiste ». Fait du code : sans indication, elle est rangée dans « inbox » (`app/src/db/queries/tasks.ts`, ligne 40), et aucun écran ne montre ce rangement. Aujourd'hui ne lit que « maintenant » (`app/src/lib/today.ts`, ligne 30), l'onglet Inbox ne montre que tes captures. Ta tâche existerait sans apparaître nulle part.
 
 - Dans « maintenant » : elle entre dans Aujourd'hui, après les autres. Si trois tâches y sont déjà, elle est derrière « + N choses cachées ».
 - Tu choisis à chaque création (maintenant, cette semaine, un jour, idée) : tu ranges toi-même, mais c'est une question de plus à chaque fois. Seul « maintenant » a un écran aujourd'hui.
@@ -469,7 +471,7 @@ Cas concret : tu as noté « appeler le dentiste » dans l'Inbox et tu veux le f
 - Un champ sur Aujourd'hui : tu crées sans passer par l'Inbox, mais il y a deux endroits où écrire, et aucune esquisse ne le montre.
 - Nulle part pour l'instant : Aujourd'hui reste vide, et le détail, les étapes et le chrono ne s'ouvrent pas.
 
-À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut nuance celui de la question 27 (« Aujourd'hui reste vide ») : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique. Après ton appui, la carte reste à sa place, sans bouton, et s'en va quand tu quittes l'écran : un appui par erreur ne se reprend pas dans l'Inbox, seulement depuis la tâche.
+À savoir : si tu supprimes ensuite la tâche, ton texte reste enregistré mais ne revient pas dans l'Inbox. Ce défaut complète celui de la question 27 : avec ce bouton, Aujourd'hui se remplit par ton geste, sans tri automatique. Après ton appui, la carte reste à sa place, sans bouton, et s'en va quand tu quittes l'écran : un appui par erreur ne se reprend pas dans l'Inbox, seulement depuis la tâche.
 
 Défaut : le bouton sur chaque carte (choix de la session pendant ton absence, réversible : retirer le bouton).
 
@@ -479,7 +481,7 @@ Les textes de l'écran d'une tâche (B3) te conviennent-ils ? Ils suivent `docs/
 
 Cas concret : tu notes « appeler le dentiste », tu touches « À faire maintenant », puis tu ouvres la tâche. Selon le moment :
 
-- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ce n'est pas enregistré. Ton texte est toujours ici. » ;
+- en créant la tâche : « À faire maintenant », puis « C'est prévu pour maintenant. » Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ce n'est pas enregistré. Ton texte est toujours ici. » Le bouton est lu à voix haute « À faire maintenant : `<texte>` », par exemple « À faire maintenant : appeler le dentiste » ;
 - à l'ouverture : « Ta tâche arrive. », ou « Cette tâche n'est plus ici. » ;
 - sur la tâche : « Tu peux t'arrêter quand tu veux. », « C'est fait », « Je la laisse de côté », « Je la reprends » ;
 - à la suppression, pour une tâche à trois étapes : « Supprimer cette tâche et ses 3 étapes ? Ce sera définitif. », « Je la garde », « Je la supprime » ;
@@ -488,7 +490,7 @@ Cas concret : tu notes « appeler le dentiste », tu touches « À faire mainten
 - la durée prévue : « Durée prévue : 25 min. », « Ajouter une durée prévue » ou « Changer la durée prévue » (le champ et ses boutons : question 38) ;
 - sur Aujourd'hui, après une coche : « Tu as coché : », « Je la remets ». Si l'écriture dure : « L'enregistrement prend son temps. » Si elle est refusée : « Ta tâche n'a pas pu revenir. Elle est toujours cochée. »
 
-Les options : les garder, ou en changer un. Ils s'écrivent au fil des PR B3b à B3e et peuvent encore bouger.
+Les options : les garder, ou en changer un. Ils sont écrits, B3 est terminé côté code : un changement fait une PR de plus.
 
 Défaut : ces textes.
 
@@ -537,6 +539,8 @@ Cas concret : tu ouvres « Ranger le bureau », tu la termines, tu la reprends, 
 - la durée n'est pas enregistrée, ou pas effacée : « Ce changement de durée n'a pas pu s'enregistrer. » Ton texte est encore dans le champ.
 
 Les options : les garder, ou en changer un. Ils sont dans `app/src/screens/TaskDetail.tsx` : les phrases en tête, les boutons et « Une tâche » plus bas.
+
+À regarder à part : « Touche une étape pour la changer. » est à l'impératif, que `docs/copy-tone.md` (règle 2) écarte (question 52).
 
 Défaut : ces textes.
 
@@ -702,3 +706,57 @@ Cas concret : tu as essayé Cortex avant l'accueil, tu as des notes dans l'Inbox
 À savoir : il revient au lancement suivant si tu fermes l'app avant de toucher un bouton, cases vides, ou si le téléphone n'a pas pu enregistrer que tu l'as quitté. Si l'app met plus d'une seconde à lire ses réglages, elle s'ouvre sans lui, et il vient la fois d'après.
 
 Défaut : tous ceux qui ne l'ont pas encore quitté.
+
+## 51
+
+Le contrôle lancé sur l'ordinateur avant un commit tombe parfois rouge sans qu'un test soit faux. Que fait-on ?
+
+Cas concret : avant d'enregistrer un changement, l'agent lance tous les tests sur le Mac. Sur cinq lancements du même code, trois ont été rouges et deux verts. Le contrôle de GitHub, sur le même code, est vert.
+
+Faits mesurés le 2027-01-02 sur `1da701c`, machine à 10 cœurs : deux rouges viennent de tests qui ont dépassé 5 secondes (2 puis 3 tests), un rouge d'un processus de test mort en SIGSEGV, cause non établie. Les fichiers relancés seuls sont verts. La charge de la machine allait de 11 à 25 au départ des lancements. Le détail est dans `PLAN.md`, « Contrôle local instable ».
+
+- Laisser tel quel et se fier au contrôle de GitHub : rien à faire, l'app est la même ; un vrai défaut peut passer un moment pour un caprice de la machine.
+- Allonger le délai des tests d'écran : moins de faux rouges par lenteur ; un test vraiment bloqué met plus longtemps à le dire. Le SIGSEGV n'est pas concerné.
+- Réduire le nombre de tests lancés en même temps : machine moins chargée, contrôle plus long ; effet sur les rouges à mesurer.
+- Chercher la cause du SIGSEGV : peut supprimer ce rouge-là, pour un temps de recherche inconnu, pendant lequel les écrans n'avancent pas.
+
+Pour toi, dans l'app, aucune de ces options ne change ce que tu vois.
+
+Défaut : rien ne change dans les réglages, le contrôle de GitHub fait foi, un test rouge en local se relance seul.
+
+## 52
+
+La phrase d'aide pour changer les étapes doit-elle proposer plutôt qu'ordonner ?
+
+Cas concret : tu ouvres « Ranger le bureau » et tu touches « Changer les étapes ». L'app affiche « Touche une étape pour la changer. » Fait du code : la phrase est à l'impératif (`app/src/screens/TaskDetail.tsx`, ligne 38). `docs/copy-tone.md` (règle 2) dit « Jamais d'injonction » : on propose, on ne donne pas d'ordre.
+
+- La garder : elle est courte et dit quoi faire ; elle peut se lire comme un ordre.
+- « Tu peux toucher une étape pour la changer. » : elle propose, elle est un peu plus longue, le reste ne change pas.
+
+Défaut : la phrase actuelle reste jusqu'à ta réponse.
+
+## 53
+
+Que fait-on après B5 ?
+
+Cas concret : tu peux noter une tâche, la découper en étapes, la chronométrer (B3), et répondre à la question d'accueil (B5). Ces écrans sont dans l'app, personne ne les a encore essayés sur un téléphone. La borne que la session s'était donnée, « B3 puis B5 », est atteinte. B4, l'anneau de temps, peut se faire sans nouvelle permission s'il est limité à l'anneau, à la teinte et à Pause/Fini. Sa notification reste garée : nouvelle permission système et nouveau paquet.
+
+- B4 limité maintenant : tu auras un anneau de temps, sa teinte et Pause/Fini. Aucune notification ne te préviendra à la fin.
+- Attendre d'abord un essai sur téléphone (question 20) : rien de nouveau dans l'app entre-temps ; les défauts des écrans déjà là se trouvent avant d'en ajouter.
+- Un autre ordre, par exemple B6 (réglages et export de tes données) avant B4 : tu pourrais sortir tes données plus tôt, l'anneau attend. Avant B6, une question sur le chiffrement de l'export te sera posée, avec un défaut.
+
+Défaut : la prochaine séance commence par B4 limité.
+
+## 54
+
+Que fait-on des restes laissés par le travail, sur le Mac et sur GitHub ?
+
+Cas concret : la place prise sur ton Mac et la liste des branches du dépôt grossissent à chaque ticket. Relevé le 2027-01-02 : des dossiers de vérification sous `/tmp` (15 Go pour `verif26` à `verif36` et leurs voisins, d'autres plus anciens), 36 branches distantes hors `main` avec celle de la PR de clôture (35 fusionnées, une jamais fusionnée : `feat/A5-apk-signe`, la PR 14 remplacée par la 15), et 18 caches Actions, environ 5,0 Go. Le détail est dans `PLAN.md`, « Résidus hors dépôt ».
+
+- Tout garder : rien à faire, la place reste prise ; tout reste consultable.
+- Supprimer les dossiers `/tmp` : le Mac récupère la place ; les journaux et essais des vérifications sont perdus.
+- Supprimer aussi les branches fusionnées : la liste du dépôt redevient courte ; leur contenu reste dans `main`. La branche jamais fusionnée est gardée.
+
+L'app ne change dans aucun cas.
+
+Défaut : rien n'est supprimé.
