@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 51, 53, 6, 34, 35, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54, quand tu veux.
+Ordre conseillé : 27, 20, 51, 53, 6, 34, 35, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54 et la 55, quand tu veux.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -743,7 +743,7 @@ Cas concret : tu peux noter une tâche, la découper en étapes, la chronométre
 
 - B4 limité maintenant : tu auras un anneau de temps, sa teinte et Pause/Fini. Aucune notification ne te préviendra à la fin.
 - Attendre d'abord un essai sur téléphone (question 20) : rien de nouveau dans l'app entre-temps ; les défauts des écrans déjà là se trouvent avant d'en ajouter.
-- Un autre ordre, par exemple B6 (réglages et export de tes données) avant B4 : tu pourrais sortir tes données plus tôt, l'anneau attend. Avant B6, une question sur le chiffrement de l'export te sera posée, avec un défaut.
+- Un autre ordre, proposé par la session : par exemple B6 (réglages et export de tes données) avant B4 : tu pourrais sortir tes données plus tôt, l'anneau attend. Avant B6, une question sur le chiffrement de l'export te sera posée, avec un défaut.
 
 Défaut : la prochaine séance commence par B4 limité.
 
@@ -751,7 +751,7 @@ Défaut : la prochaine séance commence par B4 limité.
 
 Que fait-on des restes laissés par le travail, sur le Mac et sur GitHub ?
 
-Cas concret : la place prise sur ton Mac et la liste des branches du dépôt grossissent à chaque ticket. Relevé le 2027-01-02 : des dossiers de vérification sous `/tmp` (15 Go pour `verif26` à `verif36` et leurs voisins, d'autres plus anciens), 36 branches distantes hors `main` avec celle de la PR de clôture (35 fusionnées, une jamais fusionnée : `feat/A5-apk-signe`, la PR 14 remplacée par la 15), et 18 caches Actions, environ 5,0 Go. Le détail est dans `PLAN.md`, « Résidus hors dépôt ».
+Cas concret : la place prise sur ton Mac et la liste des branches du dépôt grossissent à chaque ticket. Relevé le 2027-01-02 : des dossiers de vérification sous `/tmp` (15 Go pour `verif26` à `verif36` et leurs voisins, d'autres plus anciens), 37 branches distantes hors `main` avec celles des PR 37 et 38 (36 fusionnées, une jamais fusionnée : `feat/A5-apk-signe`, la PR 14 remplacée par la 15), et 18 caches Actions, environ 5,0 Go. Le détail est dans `PLAN.md`, « Résidus hors dépôt ».
 
 - Tout garder : rien à faire, la place reste prise ; tout reste consultable.
 - Supprimer les dossiers `/tmp` : le Mac récupère la place ; les journaux et essais des vérifications sont perdus.
@@ -760,3 +760,19 @@ Cas concret : la place prise sur ton Mac et la liste des branches du dépôt gro
 L'app ne change dans aucun cas.
 
 Défaut : rien n'est supprimé.
+
+## 55
+
+Les descriptions de PR doivent-elles porter la ligne « Generated with Claude Code » ?
+
+Cas concret : un visiteur du dépôt public ouvre une PR et lit cette ligne au bas de sa description. Relevé le 2027-01-02 : les PR 1 à 21 et 23 à 36 la portent, pas les PR 22, 37 et 38. Les commits, eux, ne portent aucune attribution.
+
+- La garder : le visiteur voit qu'un outil d'IA a servi à préparer la PR.
+- La retirer des prochaines : les nouvelles descriptions ne la portent plus, les anciennes la gardent.
+- La retirer aussi des PR déjà fusionnées : le visiteur ne la lit plus au bas des descriptions, au prix de 35 descriptions publiées à modifier. GitHub peut garder l'historique des modifications.
+
+L'app ne change dans aucun cas.
+
+À connaître : sur un autre de tes projets, professionnel, tu as répondu « Oui » le 2026-11-12 quand une session a proposé de retirer cette ligne. La session n'applique pas cette réponse à Cortex.
+
+Défaut : rien ne change et aucune description déjà publiée n'est modifiée. Une prochaine PR peut donc encore porter la ligne.
