@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { useStore } from 'zustand';
 
+import { Anneau } from '../components/Anneau';
 import { BoutonDoux } from '../components/BoutonDoux';
 import { Carte } from '../components/Carte';
 import { Case } from '../components/Case';
@@ -13,6 +14,7 @@ import { hasMore } from '../lib/draft';
 import { isBlank } from '../lib/lines';
 import { MAX_ESTIMATE_MIN, toEstimate } from '../lib/timer';
 import { type stepsDraft, useNames, useTaskDetail } from '../lib/useTaskDetail';
+import { type Ring, useRing } from '../lib/useTimer';
 import { detailClosed } from '../lib/useToday';
 import type { Mark } from '../lib/writes';
 import type { StackProps } from '../navigation/routes';
@@ -53,6 +55,10 @@ const RUNS_BACK = `${RUNS} L’heure du téléphone a reculé.`;
 const IDLE = 'Le chrono est arrêté.';
 const runsOn = (title: string) =>
   `Le chrono tourne sur « ${title} ». Lancé ici, il s’arrête là-bas.`;
+const REACHED = 'La durée prévue est atteinte.';
+const reachedAt = (minutes: number) => `${minutes} min passée${plural(minutes)}. ${REACHED}`;
+/** À voix haute, à 80 % puis à 100 % du temps prévu. */
+const CROSSED = ['', 'Tu approches de la durée prévue.', REACHED];
 const COUNTED_BACK = 'L’heure du téléphone a reculé. Ce temps n’est pas compté.';
 const DISCARDED = 'Le temps de cet arrêt ne compte plus.';
 const UNSAVED = {
@@ -71,6 +77,8 @@ const ADDED = {
   slow: 'L’enregistrement prend son temps. Voici ton texte en attendant.',
   refused: 'Tes étapes n’ont pas pu s’enregistrer. Le texte est revenu dans le champ.',
 };
+
+const plural = (count: number) => (count > 1 ? 's' : '');
 
 const notDone = ({ what, title }: { what: string | undefined; title: string }) =>
   what === 'order' ? NOT_MOVED : what === 'taking' ? NOT_TAKEN : stepNotNamed(title);
@@ -286,9 +294,13 @@ function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
             disabled={busy}
             onPress={() => void time(running ? 'stop' : 'start')}
           />
-          <Text style={styles.avis}>
-            {running ? now : other === undefined ? IDLE : runsOn(other)}
-          </Text>
+          {timer.ring ? (
+            <Minuteur key={timer.ring.startedAt} ring={timer.ring} />
+          ) : (
+            <Text style={styles.avis}>
+              {running ? now : other === undefined ? IDLE : runsOn(other)}
+            </Text>
+          )}
         </>
       )}
       {spent !== undefined && (
@@ -310,9 +322,43 @@ function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
   );
 }
 
+/** La dernière étape franchie de la séance. Hors de React : un écran rouvert ne la redit pas. */
+let crossed = { session: '', stage: 0 };
+
+/** L'anneau et sa phrase. À part : il se redessine seul. Il garde sa hauteur, rien ne bouge dessous. */
+function Minuteur({ ring }: { ring: Ring }) {
+  const { left, stage, minutes } = useRing(ring);
+  const here = useRef(false);
+  const session = ring.startedAt;
+  useEffect(() => {
+    const last = crossed.session === session ? crossed.stage : 0;
+    crossed = { session, stage: Math.max(last, stage) };
+    // Ce qui était franchi à l'arrivée ne se dit pas, ce qui l'est de nouveau non plus.
+    if (here.current && stage > last) AccessibilityInfo.announceForAccessibility(CROSSED[stage]!);
+    here.current = true;
+  }, [session, stage]);
+  const reached = stage === 2;
+  const text = reached ? reachedAt(minutes) : `Il reste ${minutes} min sur ${ring.planned}.`;
+  return (
+    <>
+      <Anneau
+        progress={left}
+        ending={stage > 0}
+        label={text}
+        title={minutes < 1000 ? `${minutes} min` : `${minutes}`}
+        caption={(reached ? 'passée' : 'restante') + plural(minutes)}
+      />
+      {/* L'anneau la dit déjà. */}
+      <View aria-hidden>
+        <Pile text={text} instead={reachedAt(ring.planned)} />
+      </View>
+    </>
+  );
+}
+
 /**
- * À côté du temps passé, jamais comparée à lui : choix de la session (PLAN.md, « Chrono »), adossé à AGENTS.md,
- * 5. À part : taper ne redessine pas la tâche.
+ * À côté du temps passé. Seul l'anneau les compare, pendant que le chrono tourne ; au repos, jamais : choix de
+ * la session (PLAN.md, « Conception de B4 »), adossé à AGENTS.md, 5. À part : taper ne redessine pas la tâche.
  */
 function Duree({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
   const { task, busy, estimateField: field } = detail;
@@ -466,6 +512,11 @@ function useSaid(text: string, gone = '') {
 function Avis({ text, instead }: { text: string; instead?: string }) {
   useEffect(() => AccessibilityInfo.announceForAccessibility(text), [text]);
   if (instead === undefined) return <Text style={styles.avis}>{text}</Text>;
+  return <Pile text={text} instead={instead} />;
+}
+
+/** `text`, à la hauteur du plus haut des deux. */
+function Pile({ text, instead }: { text: string; instead: string }) {
   return (
     <View style={styles.pile}>
       <Text style={[styles.avis, styles.layer]}>{text}</Text>

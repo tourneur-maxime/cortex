@@ -1,4 +1,13 @@
-import { elapsed, isEstimate, MAX_ESTIMATE_MIN, toEstimate, wholeMinutes } from './timer';
+import {
+  elapsed,
+  isEstimate,
+  MAX_ESTIMATE_MIN,
+  nextMinute,
+  ringOf,
+  ringWait,
+  toEstimate,
+  wholeMinutes,
+} from './timer';
 
 const START = '2027-01-04T08:00:00.000Z';
 
@@ -49,4 +58,62 @@ test('durée tapée : des chiffres de 0 à 9 et rien d’autre, dans les bornes'
     expect(toEstimate(text)).toBeUndefined();
   for (const text of [' 25', '25 ', '25\n', '1 440', '1e2', '0x10', '25 min', 'dix', '٢٥', '２５'])
     expect(toEstimate(text)).toBeUndefined();
+});
+
+test.each([
+  // passé, part restante, étape, nombre
+  [0, 1, 0, 25],
+  [0.49, 0.9804, 0, 25],
+  [0.5, 0.98, 0, 24],
+  [12.5, 0.5, 0, 12],
+  [19.975, 0.201, 0, 5],
+  [20, 0.2, 1, 5],
+  [24.6, 0.016, 1, 1],
+  [24.9999, 0.000004, 1, 1],
+  [25, 0, 2, 25],
+  [25.5, -0.02, 2, 26],
+  [40, -0.6, 2, 40],
+])('anneau de 25 min, %d passées', (spent, left, stage, minutes) => {
+  expect(ringOf(spent, 25)).toEqual({ left: expect.closeTo(left, 10), stage, minutes });
+});
+
+test('80 % tombe juste pour chaque durée prévue permise', () => {
+  for (let planned = 1; planned <= MAX_ESTIMATE_MIN; planned++) {
+    const mark = (planned * 4) / 5;
+    expect([planned, ringOf(mark, planned).stage]).toEqual([planned, 1]);
+    expect([planned, ringOf(mark - 1 / 60_000, planned).stage]).toEqual([planned, 0]);
+  }
+});
+
+test.each([
+  ['au départ, la demi-minute', 0, 30_000],
+  ['juste avant', 0.4999, 6],
+  ['à la demie, une minute entière', 0.5, 60_000],
+  ['une minute ronde', 7, 30_000],
+])('prochain changement du nombre : %s', (_name, minutes, ms) => {
+  expect(nextMinute(minutes)).toBe(ms);
+});
+
+test.each([
+  ['un demi-point d’arc', 0, 25, 1 / 779, 1926],
+  ['jamais sous une seconde', 0, 1, 1 / 779, 1000],
+  ['jamais plus de dix', 0, 1440, 1 / 779, 10_000],
+  ['le nombre change avant', 0.484375, 25, 1 / 779, 938],
+  ['la teinte change avant', 19.984375, 25, 1 / 779, 938],
+  ['la durée est atteinte avant', 24.984375, 25, 1 / 779, 938],
+  ['durée atteinte : au nombre', 25, 25, 1 / 779, 30_000],
+  ['sans pas : au nombre', 0, 25, undefined, 30_000],
+  ['sans pas : à la teinte', 19.75, 25, undefined, 15_000],
+  ['sans pas : à la fin', 24.75, 25, undefined, 15_000],
+])('prochain dessin de l’anneau : %s', (_name, spent, planned, step, ms) => {
+  expect(ringWait(spent, planned, step)).toBe(ms);
+});
+
+test('le délai n’est jamais nul, ni de plus d’une minute : aucune minuterie ne s’emballe ni ne dort', () => {
+  for (const planned of [1, 3, 7, 25, 1440])
+    for (let i = 0; i < 3000; i++)
+      for (const step of [1 / 779, undefined]) {
+        const wait = ringWait((i * planned) / 1000, planned, step);
+        expect(Number.isInteger(wait) && wait >= 1 && wait <= 60_000).toBe(true);
+      }
 });

@@ -27,13 +27,26 @@
  * - Horloge reculée sous le départ : dit, sans nombre. Avancée, ou reculée sans passer dessous : le nombre suit
  *   au réveil d'après, au plus une minute plus tard.
  * - Départ illisible (base abîmée) : 0 min, comme ce que l'arrêt comptera.
+ *
+ * L'anneau (PLAN.md, « Conception de B4 ») est une vue de ce chrono : il n'écrit rien. Ses réveils suivent les
+ * mêmes règles, à son pas (`ringWait`), dans un composant à part (`useRing`). Propres à lui :
+ * - Durée prévue absente ou hors bornes, départ illisible, horloge reculée : pas d'anneau, le texte du chrono.
+ *   Fixée, changée ou effacée pendant qu'il tourne : l'anneau arrive, se recalcule ou part.
+ * - Il arrive ou part : ce qui est dessous bouge et attend 500 ms (`places`). Il ne part donc jamais de
+ *   lui-même. Horloge reculée : il garde sa dernière valeur juste jusqu'au réveil du chrono, une minute au plus,
+ *   qui l'ôte. Sa phrase garde la hauteur de la plus longue.
+ * - Arrêt ou statut en cours d'écriture, lent ou muet : figé à l'appui, sans réveil ni annonce. Refusé : le
+ *   refus se dit, puis le temps repart, à jour, et avec lui ce qu'il a franchi.
+ * - Réglage « réduire les animations » pas encore lu, refusé ou muet : un pas par minute. Changé en cours :
+ *   suivi, et une première réponse plus tardive ne l'écrase pas. Écran démonté : plus d'écouteur, et React ignore la réponse.
  */
+import { ring } from '@cortex/design-tokens';
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, AppState } from 'react-native';
 
 import { type TimerStop, useTasks } from '../stores/useTasks';
-import { elapsed, MINUTE_MS, wholeMinutes } from './timer';
+import { elapsed, isEstimate, nextMinute, ringOf, ringWait, wholeMinutes } from './timer';
 import { isWriting, useWrites, write } from './writes';
 
 const look = (startedAt = '', at = Date.now()) => ({
@@ -41,22 +54,22 @@ const look = (startedAt = '', at = Date.now()) => ({
   ...elapsed(startedAt, new Date(at).toISOString()),
 });
 
-/** Le temps depuis `startedAt`, tenu à jour à la minute. `end` : il s'arrête là, le temps d'une écriture. */
-function useElapsed(startedAt: string | undefined, end: number | undefined) {
+/** Le temps depuis `startedAt`, relu après `wait`. `end` : il s'arrête là, le temps d'une écriture. */
+function useElapsed(startedAt?: string, end?: number, wait = nextMinute) {
+  const frozen = end !== undefined;
   const [seen, setSeen] = useState(() => look(startedAt));
   // Dès le premier rendu : sinon, l'ancien temps s'afficherait un instant.
   if (seen.startedAt !== (startedAt ?? '')) setSeen(look(startedAt));
   useFocusEffect(
     useCallback(() => {
-      if (startedAt === undefined) return;
+      if (startedAt === undefined || frozen) return;
       let next: ReturnType<typeof setTimeout>;
       const tick = () => {
         clearTimeout(next);
         const now = look(startedAt);
-        setSeen(now);
+        setSeen((was) => (now.clockBack && wait !== nextMinute ? was : now));
         if (AppState.currentState === 'background') return;
-        // `wholeMinutes` change à chaque demi-minute passée.
-        next = setTimeout(tick, Math.ceil((1 - ((now.minutes + 0.5) % 1)) * MINUTE_MS));
+        next = setTimeout(tick, wait(now.minutes));
       };
       tick();
       const watch = AppState.addEventListener('change', (state) =>
@@ -66,9 +79,42 @@ function useElapsed(startedAt: string | undefined, end: number | undefined) {
         clearTimeout(next);
         watch.remove();
       };
-    }, [startedAt]),
+    }, [startedAt, frozen, wait]),
   );
-  return end === undefined ? seen : look(startedAt, end);
+  return frozen ? look(startedAt, end) : seen;
+}
+
+/** Vrai si le téléphone demande moins d'animations, et tant qu'il n'a pas répondu. */
+function useCalm() {
+  const [calm, setCalm] = useState(true);
+  useEffect(() => {
+    let settled = false;
+    const settle = (on: boolean) => {
+      settled = true;
+      setCalm(on);
+    };
+    const watch = AccessibilityInfo.addEventListener('reduceMotionChanged', settle);
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (on) => settled || settle(on),
+      () => {},
+    );
+    return () => watch.remove();
+  }, []);
+  return calm;
+}
+
+/** Ce que l'anneau montre : `before`, les minutes d'avant cette séance, et `planned`, celles prévues. */
+export type Ring = { startedAt: string; end?: number; before: number; planned: number };
+/** Avancer l'arc d'un demi-point se voit à peine : plus souvent ne servirait à rien. */
+const STEP = 0.5 / (2 * Math.PI * ring.radius);
+
+export function useRing({ startedAt, end, before, planned }: Ring) {
+  const step = useCalm() ? undefined : STEP;
+  const wait = useCallback(
+    (minutes: number) => ringWait(before + minutes, planned, step),
+    [before, planned, step],
+  );
+  return ringOf(before + useElapsed(startedAt, end, wait).minutes, planned);
 }
 
 export type TimerAction = 'start' | 'stop' | 'discard';
@@ -92,6 +138,8 @@ export function useTimer(id: string, settledAt?: number) {
   const running = startedAt !== undefined;
   const stoppedAt = isWriting(mark) && aim === stopAim ? pressedAt : settledAt;
   const { minutes, clockBack } = useElapsed(startedAt, stoppedAt);
+  const planned = task?.estimated_min ?? 0;
+  const ringed = running && !clockBack && isEstimate(planned) && !isNaN(Date.parse(startedAt));
 
   const owner = find(lastStop?.taskId);
   const mine = owner?.id === id;
@@ -120,6 +168,10 @@ export function useTimer(id: string, settledAt?: number) {
     running,
     minutes: wholeMinutes(minutes),
     clockBack,
+    /** Ce que montre l'anneau, s'il y en a un. */
+    ring: ringed
+      ? { startedAt, end: stoppedAt, before: task?.actual_min ?? 0, planned }
+      : undefined,
     /** Le titre de la tâche où le chrono tourne, si ce n'est pas celle-ci. */
     other: timer?.task_id === id ? undefined : find(timer?.task_id)?.title,
     /** Le temps déjà gardé, sans celui qui court. */
