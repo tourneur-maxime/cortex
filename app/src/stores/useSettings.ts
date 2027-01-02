@@ -13,21 +13,29 @@ export interface SettingsState {
   loaded: boolean;
   load(): Promise<void>;
   save(key: string, value: JsonValue): Promise<void>;
+  /** Toutes les clés données, ou aucune : une seule transaction. Les autres ne bougent pas. */
+  saveAll(changes: Settings): Promise<void>;
 }
 
 export function createSettingsStore(storage: AppStorage) {
-  return create<SettingsState>()((set) => ({
+  return create<SettingsState>()((set, get) => ({
     values: {},
     loaded: false,
     load: async () => {
       await storage.run(readSettings, (values) => set({ values, loaded: true }));
     },
-    save: async (key, value) => {
+    save: (key, value) => get().saveAll({ [key]: value }),
+    saveAll: async (changes) => {
       await storage.run(
-        (db) => writeSetting(db, key, value),
+        async (db) => {
+          const saved: Settings = {};
+          for (const [key, value] of Object.entries(changes))
+            saved[key] = await writeSetting(db, key, value);
+          return saved;
+        },
         // Avant `load`, l'état reste vide plutôt que partiel.
         (saved) =>
-          set((state) => (state.loaded ? { values: { ...state.values, [key]: saved } } : state)),
+          set((state) => (state.loaded ? { values: { ...state.values, ...saved } } : state)),
       );
     },
   }));
