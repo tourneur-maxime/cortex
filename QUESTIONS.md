@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 51, 53, 6, 34, 35, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54 et la 55, quand tu veux.
+Ordre conseillé : 27, 20, 51, 6, 34, 35, 56, 57, 59, 58, 60, puis 26, 31, 36, 38, 52, 41, 47, 48, 49, 50, 32, 37, 39, 40, 42, 43, 44, 45, 46, puis 4 et 7 avant le premier APK. La 54 et la 55, quand tu veux.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -103,6 +103,8 @@ Cas concret : tu vois mal de près et tu as réglé ton téléphone sur des cara
 
 - Arrêter ce texte à 125 % : l'anneau garde sa taille et reste net. Le temps restant est plus petit que le reste de tes textes.
 - Agrandir l'anneau avec le texte : le temps restant suit ton réglage. L'anneau prend plus de place et pousse le reste de l'écran vers le bas.
+
+Avec l'anneau de B4, la phrase sous l'anneau (« Il reste 13 min sur 25. ») suit la taille de texte de ton téléphone, sans limite à 125 % : le temps restant reste lisible en grand.
 
 Défaut : texte arrêté à 125 %. À regarder sur un téléphone (question 20), au plus tard avec le minuteur (B4).
 
@@ -635,6 +637,8 @@ Cas concret : « Ranger le bureau » a douze étapes. Tu lances le chrono, puis 
 - Sous les étapes : aucune case ne bouge sous ton doigt quand un texte du chrono arrive (question 39). Avec douze étapes, il faut descendre pour le lancer, l'arrêter ou lire les minutes.
 - En haut, sous « Je la laisse de côté » : il se voit tout de suite. Quand il démarre, s'arrête ou tarde, les cases peuvent bouger et ne répondent pas pendant une demi-seconde.
 
+L'anneau de B4 se place au même endroit, avec le chrono. Une autre option : un écran à part pour l'anneau, comme dans l'esquisse. Tu le verrais en entier, mais il faut un écran de plus, et l'app fermée puis rouverte reviendrait à la tâche, pas à lui.
+
 Défaut : sous les étapes.
 
 ## 46
@@ -735,18 +739,6 @@ Cas concret : tu ouvres « Ranger le bureau » et tu touches « Changer les éta
 
 Défaut : la phrase actuelle reste jusqu'à ta réponse.
 
-## 53
-
-Que fait-on après B5 ?
-
-Cas concret : tu peux noter une tâche, la découper en étapes, la chronométrer (B3), et répondre à la question d'accueil (B5). Ces écrans sont dans l'app, personne ne les a encore essayés sur un téléphone. La borne que la session s'était donnée, « B3 puis B5 », est atteinte. B4, l'anneau de temps, peut se faire sans nouvelle permission s'il est limité à l'anneau, à la teinte et à Pause/Fini. Sa notification reste garée : nouvelle permission système et nouveau paquet.
-
-- B4 limité maintenant : tu auras un anneau de temps, sa teinte et Pause/Fini. Aucune notification ne te préviendra à la fin.
-- Attendre d'abord un essai sur téléphone (question 20) : rien de nouveau dans l'app entre-temps ; les défauts des écrans déjà là se trouvent avant d'en ajouter.
-- Un autre ordre, proposé par la session : par exemple B6 (réglages et export de tes données) avant B4 : tu pourrais sortir tes données plus tôt, l'anneau attend. Avant B6, une question sur le chiffrement de l'export te sera posée, avec un défaut.
-
-Défaut : la prochaine séance commence par B4 limité.
-
 ## 54
 
 Que fait-on des restes laissés par le travail, sur le Mac et sur GitHub ?
@@ -776,3 +768,85 @@ L'app ne change dans aucun cas.
 À connaître : sur un autre de tes projets, professionnel, tu as répondu « Oui » le 2026-11-12 quand une session a proposé de retirer cette ligne. La session n'applique pas cette réponse à Cortex.
 
 Défaut : rien ne change et aucune description déjà publiée n'est modifiée. Une prochaine PR peut donc encore porter la ligne.
+
+## 56
+
+Que montre l'anneau sans durée prévue, et une fois la durée atteinte ?
+
+Cas concret : tu as prévu 25 minutes pour « Ranger le bureau », tu en es à 31. Ou tu lances le chrono sans avoir rien prévu.
+
+Sans durée prévue :
+
+- Pas d'anneau : le chrono reste celui d'aujourd'hui, et « Ajouter une durée prévue » est juste dessous.
+- Demander une durée avant de lancer : tu as toujours un anneau, au prix d'une question à chaque nouvelle tâche.
+- 25 minutes d'office : un anneau sans rien saisir, mais il compte une durée que tu n'as pas choisie. Aucun document ne prévoit de durée toute prête.
+
+Durée atteinte :
+
+- « 31 min passées. La durée prévue est atteinte. », anneau vide : tu vois le temps réel, sans compter le surplus.
+- « 0 min » figé : l'écran reste calme, tu ne sais plus depuis combien de temps tu y es.
+- « + 6 min » : le surplus est visible, et peut se lire comme un retard.
+
+Défaut : pas d'anneau sans durée ; une fois la durée atteinte, le temps passé, sans compter le surplus.
+
+## 57
+
+Que font « Je fais une pause » et le second « C'est fait » ?
+
+Cas concret : on sonne à la porte, tu en es à 12 minutes sur « Ranger le bureau ». Tu touches « Je fais une pause » (`stopTimer` : le temps est gardé dans la tâche).
+
+Pendant la pause :
+
+- L'anneau s'en va, « Temps passé : 12 min. » reste. Relancer le chrono le reprend à 12 minutes. Même chose si le téléphone a fermé l'app entre-temps.
+- L'anneau reste à l'écran, gelé : tu vois où tu en es, mais il disparaît si le téléphone ferme l'app.
+- Une vraie pause gardée en base : l'anneau gelé survit à la fermeture, avec un changement de base de plus.
+
+Pour finir :
+
+- Deux boutons « C'est fait », celui du haut et un sous l'anneau : celui du haut sort de l'écran dès quelques étapes.
+- Un seul, en haut : rien en double, mais il faut remonter.
+
+À noter : « Je fais une pause » remplace « J'arrête le chrono » sous l'anneau, et il est suivi de « Le chrono est arrêté. », juste mais qui peut se lire comme un arrêt.
+
+Défaut : l'anneau s'en va et reprend à 12 minutes ; deux boutons.
+
+## 58
+
+Quelle teinte près de la fin ?
+
+Cas concret : il reste 5 minutes sur 25, l'arc gris change de teinte.
+
+- Encre, presque noir : la différence se voit même sans percevoir les couleurs (3,04:1 contre le gris). Couleur déjà dans l'app.
+- Sarcelle : une vraie couleur, plus douce, mais peu distincte du gris (1,57:1).
+- Une autre couleur de ton choix : elle devra rester lisible, et sans rien qui tire vers le rouge.
+
+Dans tous les cas, la longueur de l'arc et le nombre disent la même chose.
+
+Défaut : encre (`#1f2937`).
+
+## 59
+
+Ces textes te conviennent-ils, et des minutes plutôt que « 14:12 » ?
+
+Cas concret : « Ranger le bureau », 25 minutes prévues, tu lances le chrono et tu le regardes de temps en temps.
+
+- au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » ; à partir de 1000, le nombre seul ;
+- sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » ;
+- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. » ;
+- les boutons : « Je fais une pause » et « C'est fait ».
+
+Les minutes changent rarement : rien ne défile, comme le chrono d'aujourd'hui. « 14:12 », comme dans l'esquisse, montre que le temps passe, mais chaque seconde défile sous tes yeux.
+
+Défaut : ces textes, en minutes.
+
+## 60
+
+Le téléphone fait-il quelque chose pendant que l'anneau tourne ?
+
+Cas concret : tu poses le téléphone à côté de toi, l'écran s'éteint.
+
+- Rien : l'écran s'éteint comme d'habitude. Quand tu le rallumes, l'anneau est juste. Rien ne te prévient à la fin.
+- Écran allumé tant que l'anneau tourne : tu le vois d'un coup d'œil, la batterie se vide plus vite. Un paquet de plus à déclarer (`expo-keep-awake`, MIT).
+- Vibration à la fin : tu es prévenu si l'app est encore à l'écran, au prix d'une permission sur Android, aujourd'hui bloquée.
+
+Défaut : rien.
