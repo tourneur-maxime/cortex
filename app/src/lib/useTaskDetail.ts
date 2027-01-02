@@ -71,7 +71,8 @@
  * - L'écran passe à une autre tâche sans se fermer : `TaskDetail` le remonte, la confirmation ne suit pas.
  * - Tâche disparue : écran neutre aussitôt, puis le store est relu pour les autres écrans. Relecture refusée
  *   ou muette : journalisée, l'écran reste neutre.
- * - Supprimer deux fois : la seconde est sans effet. Supprimer puis changer le statut : tâche disparue.
+ * - Supprimer deux fois : la seconde est sans effet. Supprimer et changer le statut, le nom, la durée ou le
+ *   chrono dans le même instant : le premier part, l'autre est ignoré (`taken`).
  * - Double appui : les boutons changent sous le doigt (« C'est fait » devient « Je la reprends »). Un contrôle
  *   arrivé, changé ou déplacé ignore les appuis `SAME_TAP_MS` ; les autres répondent (`places`). À la sortie,
  *   c'est Aujourd'hui qui les ignore (`useToday`). Cocher ne déplace aucune case, même si la base refuse ou
