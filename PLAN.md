@@ -4,13 +4,13 @@
 
 1. Débloquer le tri de l'Inbox (B2b), garé jusqu'à ta réponse (`QUESTIONS.md` 27), et répondre, si tu veux, sur l'anneau de B4 (`QUESTIONS.md` 56 à 60) : il est codé sur leurs défauts, Pause et Fini compris.
 2. Choisir comment essayer l'app sur un téléphone, personne ne l'a encore vue tourner (20), et que faire du contrôle local instable (51).
-3. Valider ce qui est construit sur des défauts : les textes (26, 31, 36, 38, 49, 52), puis les choix de B3 et B5 (6, 32, 34, 35, 37, 39 à 48, 50).
-4. Avant le premier APK distribué : entrées 4 et 7, puis ta clé de signature (`docs/release.md`).
-5. Les autres, sans urgence : les restes à supprimer ou non (54) et la ligne d'attribution des descriptions de PR (55), puis 1, 3, 5, 8 à 19, 22 à 25, 28 à 30, 33. Prochain numéro libre : 61.
+3. Valider ce qui est construit sur des défauts : les textes (26, 31, 36, 38, 49, 52), puis les choix de B3 et B5 (6, 32, 34, 35, 37, 39 à 48, 50) ; et, pour B6 à venir, où va ta copie, sa relecture et ses textes (62 à 64).
+4. Avant le premier APK distribué : entrées 4, 7 et 61 (ta copie de données aura-t-elle un mot de passe ?), puis ta clé de signature (`docs/release.md`).
+5. Les autres, sans urgence : les restes à supprimer ou non (54) et la ligne d'attribution des descriptions de PR (55), puis 1, 3, 5, 8 à 19, 22 à 25, 28 à 30, 33. Prochain numéro libre : 65.
 
-**À signaler** : `AGENTS.md` (4.3 et 7) suppose un test no-network en CI. Il n'existe pas encore (B6). Ce fichier t'appartient : détail sous « Ce qui reste, par ticket ».
+**À signaler** : `AGENTS.md` (4.3 et 7) suppose un test no-network en CI. Il n'existe pas encore : il arrive avec la première PR de code de B6 (« Conception de B6 »). Ce fichier t'appartient : détail sous « Ce qui reste, par ticket ».
 
-**État au 2027-01-02** : PR 1 à 40 fusionnées, sauf la 14, fermée ; `main` à `8a588ad`. Pause et Fini, dernière PR de code de B4, sont dans la PR 41. 1301 tests de l'app avec elle et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35) et B5 (PR 36) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). La borne de la séance, « B3 puis B5 » (interprétation de la session), est atteinte. B4, limité à l'anneau, à la teinte et à Pause/Fini, est terminé côté code avec la PR 41 : pas fait, pour la même raison (« Conception de B4 »).
+**État au 2027-01-02** : PR 1 à 41 fusionnées, sauf la 14, fermée. Le code est celui de `a210b07` (PR 41) ; la PR 42 ne change que des documents. 1301 tests de l'app et 24 des scripts (4 sautés sans JDK). B3 (PR 26 à 35), B5 (PR 36) et B4 limité à l'anneau, à la teinte et à Pause/Fini (PR 40 et 41) sont terminés côté code : fusionnés, pas faits, faute d'essai sur appareil (`AGENTS.md`, 7). B6 : conception écrite, code à venir en quatre PR (« Conception de B6 »).
 
 ## But
 
@@ -23,10 +23,12 @@ Phase 1 « MVP cœur sans IA » de `docs/planification.md`, tickets B1 à B6 de 
 - Borne de la séance : B3, découpé en PR de 400 lignes au plus, puis B5. B5 passe donc avant B4, contre l'ordre du backlog : choix de la session du 2027-01-01, pas une décision du propriétaire. Borne atteinte le 2027-01-02 (PR 36).
 - B4 : limité à l'anneau, à la teinte et à Pause/Fini. Sa notification reste garée : nouvelle permission système et nouveau paquet. C'est le défaut de l'ancienne entrée 53, que la session applique en lisant ainsi ton « Continue d'avancer » du 2027-01-02 (ci-dessous) ; tu ne l'as pas confirmé toi-même.
 - B2b reste garé : le défaut de l'entrée 27 est d'attendre sa réponse.
-- B6 : pas avant une entrée de `QUESTIONS.md`, avec un défaut, sur le chiffrement de l'export.
+- B6 : pas avant une entrée de `QUESTIONS.md`, avec un défaut, sur le chiffrement de l'export. L'entrée 61 remplit cette condition (2027-01-02).
 - Aucune persistance de brouillon (défaut de l'entrée 32).
 
 **2027-01-02, après B3 et B5.** Mots du propriétaire : « Continue d'avancer ». La suite est l'interprétation de la session (pas ses mots) : le défaut de l'entrée 53 s'applique, donc B4 limité à l'anneau, à la teinte et à Pause/Fini, et la notification de fin reste garée. Cela ferme l'entrée 53, et aucune autre : les autres restent ouvertes sur leur défaut.
+
+**2027-01-02, après B4.** La suite est B6, selon « Conception de B6 ». La session la lit sous la même phrase, « Continue d'avancer » : c'est son interprétation (pas les mots du propriétaire). B2b attend toujours la réponse à l'entrée 27.
 
 Dans l'ordre du backlog, sauf B5 avant B4. Avant chaque ticket, relire les entrées de `QUESTIONS.md` citées.
 
@@ -37,7 +39,7 @@ Dans l'ordre du backlog, sauf B5 avant B4. Avant chaque ticket, relire les entr�
 3. B3 : tâches, micro-étapes, chronométrage, en dix PR dans l'ordre B3a à B3e (« Conception de B3 » ; entrées à relire : 4, 6, 25, 32 et 34 à 46)
 4. B4 : anneau de temps limité, en deux PR de code, terminé côté code avec la PR 41, pas fait (« Conception de B4 » ; entrées à relire : 10, 11, 12, 20, 45 et 56 à 60). La notification persistante est garée.
 5. B5 : accueil du premier lancement, avant B4 (fusionné, pas fait ; entrées 32 et 47 à 50)
-6. B6 : réglages, export JSON, test no-network (entrées 7, 8 et 11)
+6. B6 : réglages, export JSON, test no-network : conception écrite, code à venir en quatre PR (« Conception de B6 » ; entrées à relire : 7, 8, 11, 20 et 61 à 64)
 
 Un ticket = une branche = une PR. L'agent peut fusionner sa propre PR quand la CI est verte et que la vérification indépendante ne laisse aucun défaut bloquant. Le mainteneur garde la main sur `LICENSE`, `CODE_OF_CONDUCT.md` et `AGENTS.md`.
 
@@ -100,7 +102,7 @@ Piège : la capture détachée garde `processed = 1` et ne revient pas dans l'In
 - Horloge du téléphone reculée : rien n'est compté, et le texte le dit. Horloge avancée : indétectable par l'app, d'où le bouton « Ne pas le compter » (`QUESTIONS.md` 37).
 - « Ne pas le compter » vient après l'arrêt (37) : le temps est déjà écrit, le bouton rend à la tâche sa durée d'avant. Plus possible si l'app s'est arrêtée entre-temps, si un autre arrêt a eu lieu ou si cette durée a changé : le temps reste compté. Une tâche faite ou laissée de côté arrête son chrono, et son temps compte (37). Une tâche qui n'est plus ouverte ne lance pas de chrono.
 - L'heure retenue est celle de l'appui, pas celle où la base répond. `actual_min` garde le temps exact, seul l'affichage arrondit (42). Durée prévue : de 1 minute à un jour (43).
-- La durée prévue s'affiche sous le temps passé, jamais comparée à lui : ni reste, ni pourcentage, ni couleur. C'est un choix de la session, adossé au ton d'`AGENTS.md` (5) : aucun document ne l'impose, et `docs/copy-tone.md` (règle 5) admet une comparaison qui décrit sans juger. Elle se fixe, se change et s'efface quel que soit le statut, comme le nom (46). Un champ vide n'efface rien : effacer a son bouton.
+- La durée prévue s'affiche sous le temps passé, jamais comparée à lui : ni reste, ni pourcentage, ni couleur. Levé par B4 pendant que l'anneau tourne (« Conception de B4 »). C'est un choix de la session, adossé au ton d'`AGENTS.md` (5) : aucun document ne l'impose, et `docs/copy-tone.md` (règle 5) admet une comparaison qui décrit sans juger. Elle se fixe, se change et s'efface quel que soit le statut, comme le nom (46). Un champ vide n'efface rien : effacer a son bouton.
 - À l'écran, des minutes, pas des secondes : rien ne défile (`docs/copy-tone.md`, règle 4). Ce nombre est celui que l'arrêt garderait. Aucune écriture tant que le chrono tourne.
 
 ### Retour arrière d'une coche (`QUESTIONS.md` 25)
@@ -139,10 +141,10 @@ En une phrase : l'anneau est une vue du chrono de B3. Il s'affiche quand le chro
 - Dans le bloc chrono du détail, sous les étapes (suit l'entrée 45). Aucune route nouvelle. Écarté : un écran à part comme l'esquisse, car `app/src/navigation/position.ts` ne restaure que `TaskDetail`. Prix : sur une longue liste, l'anneau est plus bas que l'écran.
 - Recalcul au minuteur dans un composant feuille (`Minuteur`, `app/src/screens/TaskDetail.tsx`) : ses pas ne redessinent ni le détail ni la liste. Le réveil de B3, un par minute, les redessine toujours. `Anneau` reste pur, ses tests ne changent pas, `progress` reçoit la part restante.
 - `Animated` écarté : son pilote natif n'accepte que `style`, et les tests d'`Anneau` interdisent transformation et opacité.
-- Pas = le temps pour avancer de 0,5 dp, borné entre 1 s et 10 s : 25 min prévues, un réveil toutes les 1,9 s environ ; 1 min, un par seconde. S'y ajoute un réveil à l'instant où le nombre, la teinte ou la phrase change : 800 en tout sur 25 min, compté par un test. Jamais deux réveils en moins d'une seconde, quoi que dise l'horloge : un de ces changements peut donc se voir jusqu'à une seconde après. Plus de pas rapide une fois la durée atteinte. Aucun réveil en arrière-plan, écran quitté, chrono arrêté ou arrêt en cours d'écriture.
+- Pas = le temps pour avancer de 0,5 dp, borné entre 1 s et 10 s : 25 min prévues, un réveil toutes les 1,9 s environ ; 1 min, un par seconde. S'y ajoute un réveil à l'instant où le nombre, la teinte ou la phrase change : 800 en tout sur 25 min, compté par un test. Jamais deux réveils en moins d'une seconde, quoi que dise l'horloge : un de ces changements peut donc se voir jusqu'à une seconde après (59). Plus de pas rapide une fois la durée atteinte. Aucun réveil en arrière-plan, écran quitté, chrono arrêté ou arrêt en cours d'écriture.
 - « Réduire les animations » du téléphone : un pas par minute, quand le nombre change, plus un à 80 % et un à 100 %. De même tant que le système n'a pas répondu, ou s'il refuse.
 - Lecteur d'écran : l'anneau se lit « Il reste 13 min sur 25. » quand on le parcourt. L'anneau fait deux annonces au plus par séance, à 80 % et à 100 % ; « Le chrono tourne. » de B3 reste au lancement, en plus. Ce qui était franchi à l'ouverture ne se dit pas, ni ce qui l'est une seconde fois (durée allongée) ; les deux franchis en arrière-plan : seule la fin se dit, au retour (59). Ce qui a été annoncé est gardé en mémoire : app arrêtée puis durée allongée, une annonce peut revenir dans la même séance (59).
-- Critère « 60 fps » du backlog : non prouvé, à mesurer sur téléphone (`QUESTIONS.md` 20).
+- Critère « 60 fps » du backlog : non prouvé, à mesurer sur téléphone (`QUESTIONS.md` 20). Le backlog demande aussi un anneau « animé » : l'anneau avance par petits pas (un toutes les 1,9 s pour 25 min), pas en continu (20).
 
 ### Teinte, temps et textes
 
@@ -150,7 +152,7 @@ En une phrase : l'anneau est une vue du chrono de B3. Il s'affiche quand le chro
 - Minutes restantes, pas mm:ss : cohérent avec B3 et avec « pas de compteur qui panique » (`docs/copy-tone.md`, règle 4) (59).
 - B4 lève le choix « jamais comparée » de B3 seulement pendant que l'anneau tourne ; au repos rien ne change. Avec l'anneau, sa phrase remplace « Le chrono tourne : N min. » ; « Temps passé avant » reste.
 - Nombre = prévu − passé, arrondi, au moins 1 tant que la durée n'est pas atteinte. Au centre : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 100, le nombre seul : « 100 min » dépasserait les 88 de large en gros caractères (`QUESTIONS.md` 10).
-- Sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » À voix haute seulement : « Tu approches de la durée prévue. » à 80 %, « La durée prévue est atteinte. » à 100 %. La phrase garde la place de la plus longue possible, jusqu'à 99 999 min passées (69 jours) : rien ne bouge dessous, au prix d'une ligne vide sur beaucoup d'écrans. Boutons : « Je fais une pause » et « C'est fait ».
+- Sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » À voix haute seulement : « Tu approches de la durée prévue. » à 80 %, « La durée prévue est atteinte. » à 100 %. La phrase garde la place de la plus longue possible, jusqu'à 99 999 min passées (69 jours) (59) : rien ne bouge dessous, au prix d'une ligne vide sur beaucoup d'écrans. Boutons : « Je fais une pause » et « C'est fait ».
 - Écran, son, vibration : rien (60). L'écran s'éteint selon le téléphone ; au retour l'anneau est juste. `VIBRATE` reste bloquée (`app/app.json`). Option notée : `expo-keep-awake` (MIT, déjà installé par `expo`, aucune permission dans son manifeste Android) deviendrait une dépendance directe.
 
 ### Points de défaillance attendus du code
@@ -180,7 +182,7 @@ La dernière PR permet de renoncer au second bouton sans toucher à l'anneau.
 
 ### Hors périmètre
 
-- Notification de fin : décision du 2027-01-02, défaut de l'ancienne entrée 53.
+- Notification de fin : garée par la session, qui applique le défaut de l'ancienne entrée 53 (interprétation du 2027-01-02). L'option est notée dans l'entrée 60.
 - Coefficient « 1,4× » de l'esquisse : estimations apprises, placées en V1.5 (`docs/planification.md`, ligne 102).
 - « étape 2/4 » de l'esquisse : le chrono mesure la tâche, pas l'étape (« Conception de B3 »).
 - Durées toutes prêtes : aucun document n'en prévoit (`QUESTIONS.md` 56).
@@ -193,9 +195,107 @@ Avec `QUESTIONS.md` 20 : la fluidité et les 60 fps, la batterie, les sauts visi
 
 L'anneau se vide, comme dans l'esquisse. Des minutes, et non « 14:12 » (59). L'arc `#6b7280` des tokens est gardé contre le `#9ca3af` de l'esquisse. La notification du backlog et du planning est garée.
 
+## Conception de B6
+
+Faite le 2027-01-02, avant tout code. Les choix sont ceux de la session, pas tes mots : ceux qui te reviennent ont une entrée (61 à 64) avec un défaut.
+
+Le ticket (`docs/backlog.md`, lignes 63 et 64) : Réglages, export JSON, section « tout est sur ce téléphone », test no-network en CI. Critères : l'export est réimportable ; la CI échoue si un octet réseau sort hors `ai/models.ts`.
+
+### Découpage
+
+La PR 42 (documents), puis quatre PR de code, notées B6a à B6d. Tailles estimées, hors tests.
+
+| PR | Contenu | Lignes |
+| --- | --- | --- |
+| B6a | Test no-network, quatre couches | ~230 |
+| B6b | Réglages : la carte « Données » | ~50 |
+| B6c | Lecture complète de la base et aller-retour | ~80 |
+| B6d | Le bouton d'export | ~230 |
+
+### B6a : test no-network
+
+1. **Lint.** `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `expo/fetch`, ainsi que `Linking`, `Share`, `Image` et `NativeModules` de React Native, interdits dans le code de l'app. Exception par chemin pour `app/src/ai/models.ts`, sans effet aujourd'hui : le fichier n'existe pas.
+2. **Jest.** Chaque tentative réseau est notée, et zéro est exigé après chaque test. Aujourd'hui `app/jest.setup.ts` lève une erreur qu'un `catch` peut avaler : le test reste alors vert.
+3. **Bundle.** Export Android et lecture du source map : aucun module réseau dans le code de l'app hors `models.ts`, et la liste des modules réseau des dépendances égale à un fichier attendu, comme `scripts/release/expected-permissions.txt`.
+4. **Configuration.** `INTERNET` reste bloquée dans `app/app.json` et absente des permissions attendues.
+
+Limites :
+
+- « Zéro API réseau dans le bundle » est impossible : React Native et Expo en embarquent, comme le `fetchText` de `react-native-svg` (`fetchData.ts`). La liste figée les couvre (`QUESTIONS.md` 11).
+- Non prouvé : le code natif, iOS, et un nom d'API calculé que nul test n'exécute (`QUESTIONS.md` 8 et 20).
+- Sur Android, la vraie preuve est l'absence d'`INTERNET`. Elle n'est contrôlée sur l'APK que sur tag (20). Le ticket C2 (téléchargement de modèles) rétablira cette permission.
+
+B6a rendrait vrais `AGENTS.md` (4.3 et 7) et les lignes de `CONTRIBUTING.md` sur le test no-network. `docs/architecture.md` (ligne 184, « tout octet sortant ») resterait plus fort que la preuve (11). Durée de CI ajoutée, estimée : 15 à 25 s, à mesurer.
+
+### B6b : Réglages
+
+- Une carte « Données » : « Tout est sur ce téléphone. Cortex n'envoie rien. » (64). Composants existants, démo gardée en développement.
+- Réserve : pas prouvé sur iPhone, la base y est probablement dans la sauvegarde iCloud (`QUESTIONS.md` 8).
+- Hors de B6b : IA (hors phase, `AGENTS.md` 6.5), réglages de confort et lien vers le code source (le ticket ne les demande pas, `docs/backlog.md`, ligne 63), revoir les réponses de l'accueil (`QUESTIONS.md` 48).
+
+### B6c : lecture complète et aller-retour
+
+- `app/src/db/dump.ts`. Format : `{ app: "cortex", format: 1, schema: <user_version>, exported_at, tables: { ... } }`.
+- Lecture dans une seule transaction, par la file unique ; conversion en JSON après.
+- Les tables sont lues dans `sqlite_schema` : celle d'une future migration serait exportée sans y penser. Un test compare aux huit tables connues.
+- `ORDER BY rowid` ; les BLOB passent par `hex()` et `unhex()`, en SQL.
+- `app/src/db/testing/restore.ts`, fonction de test, relit le JSON dans une base vide et migrée. « Réimportable » est ainsi prouvé par un aller-retour sous Jest (huit tables remplies, BLOB nul et vide, emoji, trou de `rowid`, chrono en marche), sans écran (63).
+
+### B6d : le bouton d'export
+
+- `app/src/lib/fichier.ts`, seul à importer `expo-file-system` (gardé par le lint), `app/src/lib/useExport.ts`, et le bouton dans Réglages.
+- Seule dépendance ajoutée : `expo-file-system` `~58.0.18` (MIT). `expo` en dépend déjà (`package-lock.json`) : il serait donc déjà compilé dans l'APK (APK non ouvert). À déclarer et à noter dans `docs/licences-dependances.md`.
+- Le paquet contient du téléchargement : ce que l'export Android en reprend, la liste figée de B6a le montrera (11). Son manifeste Android déclare `INTERNET` et les deux permissions de stockage, toutes trois bloquées dans `app/app.json`.
+- Destination : un dossier choisi par toi (62). Nom : `cortex-2027-01-02-143005.json`.
+- Ordre : sélecteur (hors de la file d'écriture), lecture de la base, création, écriture, relecture, puis annonce.
+
+Points de défaillance que le code devra traiter :
+
+| Point de défaillance | Ce qui se passe |
+| --- | --- |
+| Double appui | Verrou posé avant le sélecteur |
+| Sélecteur annulé | Retour au repos, sans texte |
+| App arrêtée derrière le sélecteur | Rien n'est écrit |
+| La base refuse | Le refus s'affiche, aucun fichier n'est créé |
+| Base ou écriture muette | « La copie prend son temps. » après 1 s, pas de second essai |
+| Disque plein ou dossier retiré | Le fichier partiel est supprimé ; si c'est impossible, le texte le dit |
+| App arrêtée pendant l'écriture | Fichier tronqué, donc illisible ; rien n'avait été annoncé |
+| Relecture différente | Traitée comme une écriture ratée |
+| Écran quitté | La copie va au bout, son message attend |
+
+### Import
+
+Pas d'écran dans B6 (`QUESTIONS.md` 63) : `docs/planification.md` (ligne 118) place « export/import complet » en Phase 6. Pour le futur ticket :
+
+- remplacement plutôt que fusion, en une seule transaction ;
+- refus si le JSON est tronqué, le fichier trop gros, le `format` inconnu, le `schema` plus récent, une table ou une colonne inconnue, ou un `id` absent (7) ;
+- un `schema` plus ancien est accepté ; les clés étrangères sont contrôlées au COMMIT ; le chrono n'est pas repris ;
+- confirmation calme : « Cette copie prendra la place de ce qui est ici. », « Je garde ce qui est ici ».
+
+### Contradictions des documents
+
+- `docs/architecture.md` (ligne 196) demande le « chiffrement du fichier d'export » avant la V1.5. Ailleurs : « l'utilisateur possède tout » (ligne 152), « Export en un tap » (`docs/esquisses.html`, ligne 611) et, pour l'index de la mémoire, « exportable en clair si l'utilisateur le veut » (ligne 560). Voir 61.
+- `AGENTS.md` (1) dit qu'aucune donnée ne quitte le téléphone. Ici Cortex n'envoie rien : tu choisis toi-même un dossier. Si une autre app synchronise ce dossier, c'est elle qui envoie (62).
+- `docs/backlog.md` range le test no-network dans B6 (semaine 6 du planning) ; `docs/planification.md` (ligne 74) le place en semaine 7. La session le fait avec B6, comme le backlog (11).
+
+### Hors périmètre et preuves
+
+- Écran d'import : `QUESTIONS.md` 63. Base chiffrée : V1.5 (`docs/architecture.md`). Réponses de l'accueil : 48.
+- À prouver sur un téléphone (`QUESTIONS.md` 20) : le sélecteur réel, les dossiers qu'Android refuse, l'écriture sans permission de stockage, le nom final du fichier, la durée sur une grosse base.
+
+### Après B6
+
+Ce que la Phase 1 laisse, faisable sans décision de ta part :
+
+- trous de test de l'Inbox et coût de `lines.ts` (« Ce qui reste, par ticket » ; prévus jusqu'ici avec B2b) ;
+- accessibilité de base : état `disabled` de `Case`, annonces manquantes ;
+- revue de ton (`docs/planification.md`, ligne 75).
+
+Restent en attente : B2b (27), la notification de B4 (60), les essais sur appareil (20).
+
 ## État
 
-**Où on en est, le 2027-01-02** : les PR 1 à 40 sont fusionnées, sauf la 14 (fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Les PR 37 à 39 ne changent que des documents. B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance est atteinte ; la suite est B4 limité (ancienne entrée 53, fermée le 2027-01-02). B4 : conception (PR 39), l'anneau et sa teinte (PR 40, `main` à `8a588ad`), Pause et Fini en PR 41 : terminé côté code avec elle, pas fait. Prochain numéro libre de `QUESTIONS.md` : 61. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
+**Où on en est, le 2027-01-02** : les PR 1 à 41 sont fusionnées, sauf la 14 (fermée sans fusion, remplacée par la 15 après un faux positif de détection de secrets sur une valeur de test). Les PR 37 à 39 ne changent que des documents. B1 (PR 19) est fusionné, pas fait. B2a (PR 21 et 22) aussi : aucun essai sur appareil ; le clavier, les lecteurs d'écran et « moins de 3 s » ne sont pas prouvés (`QUESTIONS.md` 20 et 30). B2b est garé (27). La borne de la nuit a été atteinte avec B2a ; ta réponse du 2027-01-01 relance la suite, dans la borne écrite sous « Ordre de travail ». Les PR 25 (conception de B3), 26 (B3a, étapes : requêtes et état), 27 (B3b, détail, statuts, suppression, patron d'écriture), 28 (B3c, création depuis l'Inbox, retour arrière d'une coche), 29 (B3d, première PR : afficher, ajouter et cocher les étapes), 30 (B3d, deuxième PR : les restes de la vérification de la 29), 31 (B3d, troisième PR : déplacer et retirer une étape) et 32 (B3d, quatrième PR : renommer une étape et la tâche, nettoyer les titres) sont fusionnées, `main` à `3e3e8c5` : B3d est terminé côté code, fusionné, pas fait. La PR 33 (B3e : chrono et durée prévue, données et état) est fusionnée, `main` à `255d611`. La PR 34 (B3e : écran du chrono) est fusionnée, `main` à `fb80d16`. La PR 35 (B3e : écran de la durée prévue) est fusionnée, `main` à `677b12b` : B3 est terminé côté code en dix PR, de la 26 à la 35, sans compter la conception (PR 25). Il est fusionné, pas fait : il lui manque l'essai sur appareil (20). La PR 36 (B5, l'accueil) est fusionnée le 2027-01-02, `main` à `1da701c`, 1153 tests : B5 est terminé côté code, fusionné, pas fait. La borne de la séance a été atteinte avec B5, puis B4 limité a suivi (ancienne entrée 53, fermée le 2027-01-02) : conception (PR 39), l'anneau et sa teinte (PR 40), Pause et Fini (PR 41). Il est terminé côté code : fusionné, pas fait. Le code est celui de `a210b07` (PR 41), 1301 tests ; la PR 42 ne change que des documents. La suite est B6, selon « Conception de B6 » : l'entrée 61 remplit la condition posée sur le chiffrement de l'export. B2b attend toujours la réponse à l'entrée 27. Prochain numéro libre de `QUESTIONS.md` : 65. Les tags `v0.0.0-test.N` donnent un APK signé avec la clé de debug. Personne ne l'a installé.
 
 Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « Je l'ai classée » (faux positif classé par lui). Le contrôle est alors passé à l'état « ignoré », pas « vert », et la PR a été fusionnée dans cet état.
 
@@ -214,7 +314,7 @@ Sur l'alerte GitGuardian de la PR 15, mots du propriétaire le 2026-12-31 : « J
 À toi, avant le premier APK distribué (le reste de ce qui t'attend est en tête du fichier ; mode d'emploi : `docs/release.md`) :
 
 - Créer la clé de signature, la sauvegarder hors du dépôt, déposer les quatre secrets, puis pousser un tag d'essai neuf. Le chemin « vraie clé » n'a jamais tourné.
-- Trancher `QUESTIONS.md` 4 et 7 (règle de la migration 001 : « Schéma », plus bas).
+- Trancher `QUESTIONS.md` 4 et 7 (règle de la migration 001 : « Schéma », plus bas), et 61 (mot de passe de la copie).
 
 Sans porteur, tant que `QUESTIONS.md` 20 est ouverte : installer l'APK d'un tag d'essai sur un téléphone Android. C'est le critère « installable » d'A5. L'essai dira aussi si l'app démarre sans la permission `INTERNET`, retirée.
 
@@ -287,10 +387,10 @@ Les deux résidus rattachés à A4 sont soldés par la PR 12 : les écrans et la
   - à juger sur un appareil : les deux boutons sur un petit écran ou en gros caractères (il faut peut-être défiler), la place du lecteur d'écran quand l'accueil laisse l'app, et « moins de 60 s » ;
   - prouvé par le réglage seulement (20) : l'app qui ignore les appuis 500 ms après l'accueil. Déduit, non essayé : le retour d'Android quitte l'app depuis l'accueil, qui revient au lancement suivant ;
   - à mesurer avec `LOAD_LIMIT_MS` : si créer la base au premier lancement prend plus d'une seconde, l'accueil n'arrive qu'au deuxième (50).
-- B6 : remplacer le contenu provisoire de Réglages.
+- B6 : conception écrite, code à venir en quatre PR (« Conception de B6 ») ; le contenu provisoire de Réglages part avec elles.
 - B4, aucun essai sur appareil (`QUESTIONS.md` 20). Hors du code : la notification de fin (garée, « Ordre de travail »). À écouter sur un appareil : les deux « C'est fait ». Ce qui s'y juge aussi, dont les 60 fps non prouvés, les bouts ronds et la largeur du texte central, est sous « Conception de B4 ».
-- B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est dans l'export Android de production depuis l'anneau de B4 (`fetchText` et `SvgUri` retrouvés le 2027-01-02). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network devra en tenir compte.
-- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 184). Laissés tels quels : ils deviendront exacts avec B6.
+- B6 : contrôle réseau complet. `react-native-svg` sait aller chercher une image (`fetchText`, `SvgUri`, `SvgFromUri`, `Image`, et un SVG fourni en texte, `SvgXml`). Son JavaScript est dans l'export Android de production depuis l'anneau de B4 (`fetchText` et `SvgUri` retrouvés le 2027-01-02). Sa partie native est compilée dans l'APK. Cortex n'appelle rien de cela et le lint en interdit l'import (`QUESTIONS.md` 11) : le test no-network en tient compte dans sa liste figée (« Conception de B6 »).
+- B6 : le test no-network n'existe pas encore. `AGENTS.md` (ligne 32) et `CONTRIBUTING.md` (ligne 27) en parlent au présent, comme leurs listes de « fait » et `docs/architecture.md` (ligne 184). Laissés tels quels : la première PR de code de B6 les rend exacts, sauf la ligne de l'architecture, plus forte que la preuve (« Conception de B6 »).
 - D1 (README) : le `README.md` décrit au présent des choses pas encore livrées, l'IA sur l'appareil (C3, C4) et l'installation par APK signé (A5) ou F-Droid (D3). Phrases antérieures à la PR 11, non modifiées.
 
 ### Limites de la garde de style du lint
@@ -323,10 +423,10 @@ Critère « aucun style ad hoc » d'A3. Mesuré le 2027-01-02, ESLint sur un ext
 Inventaire du 2027-01-02, relevé avant la PR 37. Rien n'a été supprimé : la suppression, sur le Mac comme sur GitHub, attend ton accord (`QUESTIONS.md` 54).
 
 - Sur le Mac, sous `/tmp` : les dossiers `verif26` à `verif36` (724 à 726 Mo chacun, environ 8 Go), leurs dossiers voisins (`verif26b`, `verif31-mut` et autres), des journaux et scripts `verif3*` et `v35-*`. Avec ces voisins, `du` compte 15 Go pour `verif26` à `verif36` et `v35-*`. Restent aussi des dossiers plus anciens : `cx`, `verif17`, `verif19*`, `verif22*` et `revue-nuit*`.
-- Sur GitHub : 35 branches distantes hors `main` avant la PR 37 (36 avec elle, 37 avec la PR 38), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
+- Sur GitHub : 40 branches distantes hors `main` le 2027-01-02 avant la PR 42, 41 avec elle (35 avant la PR 37), et les tags d'essai `v0.0.0-test.1` à `.4` (le prochain : `.5`).
 - 18 caches Actions, environ 5,0 Go, dont 2 caches Gradle (`setup-java-Linux-x64-gradle`) d'environ 1,2 Go chacun. Chaque PR peut en ajouter.
 - Un APK de debug en artefact par tag d'essai, gardé 90 jours.
-- Descriptions de PR : les PR 1 à 21 et 23 à 36 finissent par « Generated with Claude Code ». Ne l'ont pas : la 22 (ligne retirée par un agent, sans demande), la 37 et la 38. Aucun commit n'a d'attribution (`QUESTIONS.md` 55).
+- Descriptions de PR : les PR 1 à 21 et 23 à 36 finissent par « Generated with Claude Code ». Ne l'ont pas : la 22 (ligne retirée par un agent, sans demande) et les 37 à 42. Aucun commit n'a d'attribution (`QUESTIONS.md` 55).
 
 ### Journal
 
@@ -381,6 +481,8 @@ Inventaire du 2027-01-02, relevé avant la PR 37. Rien n'a été supprimé : la 
 - 2027-01-02 : conception de B4 écrite (« Conception de B4 », PR 39) ; entrées 56 à 60 ouvertes.
 - 2027-01-02 : PR 39 fusionnée, `main` à `d3440fa`. L'anneau et sa teinte en PR 40, sur les défauts des entrées 56 à 60.
 - 2027-01-02 : PR 40 fusionnée, `main` à `8a588ad`, 1262 tests. Pause et Fini en PR 41, sur les défauts des entrées 57 et 59 : B4 limité est terminé côté code avec elle.
+- 2027-01-02 : PR 41 fusionnée, `main` à `a210b07`, 1301 tests. B4 limité terminé côté code, fusionné, pas fait.
+- 2027-01-02 : revue de complétion de B4 MINEUR, écarts de documents corrigés par la PR 42, qui écrit aussi la conception de B6. Entrées 61 à 64 ouvertes.
 
 ## Rétrospective de la Phase 0
 
