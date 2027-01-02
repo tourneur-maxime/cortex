@@ -40,6 +40,8 @@ const runs = (minutes: number) => `Le chrono tourne : ${minutes} min.`;
 const left = (minutes: number, planned = 25) => `Il reste ${minutes} min sur ${planned}.`;
 const REACHED = 'La durée prévue est atteinte.';
 const reached = (minutes: number) => `${minutes} min passées. ${REACHED}`;
+/** Ce qui garde la hauteur de la phrase, invisible. */
+const LONGEST = reached(888888);
 const NEARLY = 'Tu approches de la durée prévue.';
 const NOT_STOPPED = 'Le chrono n’a pas pu s’arrêter. Il tourne toujours.';
 const SLOW = 'L’enregistrement prend son temps.';
@@ -214,7 +216,9 @@ async function wakes(run: () => Promise<unknown>) {
 /** L'anneau seul, sans écran ni minuterie du chrono. */
 async function hook(ring: Partial<Ring> = {}) {
   const navigation = { isFocused: () => true, addListener: () => () => {} };
-  const props = { startedAt: new Date().toISOString(), before: 0, planned: 25, ...ring };
+  const onClockBack = jest.fn();
+  const start = { startedAt: new Date().toISOString(), before: 0, planned: 25, onClockBack };
+  const props: Ring = { ...start, ...ring };
   const view = await renderHook((one: Ring) => useRing(one), {
     initialProps: props,
     wrapper: ({ children }: { children: ReactNode }) => (
@@ -236,7 +240,7 @@ test('lancé avec une durée prévue : l’anneau et sa phrase à la place du te
   await show();
   await tap(START);
   expect(block()).toEqual([
-    ...[STOP, '13 min', 'restantes', left(13), reached(25)],
+    ...[STOP, '13 min', 'restantes', left(13), LONGEST],
     'Temps passé avant : 12 min.',
   ]);
   expect(screen.getByText(`Durée prévue : 25 min.`)).toBeOnTheScreen();
@@ -244,12 +248,12 @@ test('lancé avec une durée prévue : l’anneau et sa phrase à la place du te
   expect(bar()).toHaveProp('accessibilityLabel', left(13));
   expect(bar()).toHaveAccessibilityValue({ min: 0, max: 100, now: 52 });
   const hidden = { includeHiddenElements: true };
-  for (const text of [left(13), reached(25)]) {
+  for (const text of [left(13), LONGEST]) {
     expect(screen.queryByText(text)).toBeNull();
     expect(screen.getByText(text, hidden)).toBeOnTheScreen();
   }
   // La plus longue des deux phrases, invisible, garde la hauteur : à la fin, rien ne bouge dessous.
-  expect(screen.getByText(reached(25), hidden).parent).toHaveStyle({ opacity: 0 });
+  expect(screen.getByText(LONGEST, hidden).parent).toHaveStyle({ opacity: 0 });
   expect(screen.getByText(left(13), hidden)).toHaveStyle({ width: '100%' });
   expect(screen.getByText(left(13), hidden).parent).toHaveStyle({ flexDirection: 'row' });
 });
@@ -266,8 +270,11 @@ test.each([
   [25, 40, -0.6, true, '40 min', 'passées', reached(40)],
   [1, 0, 1, false, '1 min', 'restante', left(1, 1)],
   [1, 1, 0, true, '1 min', 'passée', `1 min passée. ${REACHED}`],
-  [1440, 441, 0.69375, false, '999 min', 'restantes', left(999, 1440)],
+  [1440, 1341, 0.06875, true, '99 min', 'restantes', left(99, 1440)],
+  [1440, 1340, 0.06944, true, '100', 'restantes', left(100, 1440)],
   [1440, 440, 0.69444, false, '1000', 'restantes', left(1000, 1440)],
+  [25, 99, -2.96, true, '99 min', 'passées', reached(99)],
+  [25, 100, -3, true, '100', 'passées', reached(100)],
   [25, 1000, -39, true, '1000', 'passées', reached(1000)],
 ])(
   'sur %d min, %d passées : reste %d du tour, teinte de fin %s, « %s » « %s »',
@@ -312,25 +319,53 @@ test('chrono sur une autre tâche : pas d’anneau ici', async () => {
   expect(bar()).toBeNull();
 });
 
-test('horloge reculée : l’anneau garde sa dernière valeur juste, puis s’en va au réveil du chrono', async () => {
+test('horloge reculée : l’anneau part à son réveil suivant, sans jamais montrer une valeur fausse', async () => {
   await seed(25);
   await show();
   await tap(START);
   await pass(10 * MINUTE);
-  expect(shown().label).toBe(left(15));
   const before = shown().progress;
+  drawn.mockClear();
   jest.setSystemTime(Date.now() - HOUR);
-  await pass(29_999);
-  expect(bar()).toBeOnTheScreen();
-  expect(shown().progress).toBeGreaterThan(before - 0.01);
-  expect(shown().progress).toBeLessThanOrEqual(before);
-  await pass(1);
+  await pass(2000);
   expect(bar()).toBeNull();
   expect(block()).toEqual([STOP, RUNS_BACK]);
+  for (const [{ progress }] of drawn.mock.calls) expect(progress).toBe(before);
   // Parti tout seul : ce qui était dessous est remonté.
   await pass(SAME_TAP - 1);
   await tapNow(REMOVE);
   expect(button(REMOVE)).toBeOnTheScreen();
+  // L'heure revient : l'anneau aussi, juste, au réveil du chrono.
+  jest.setSystemTime(Date.now() + HOUR);
+  await pass(MINUTE);
+  expect(shown().label).toBe(left(14));
+});
+
+test('horloge reculée avant que le chrono l’ait vu, puis durée fixée : jamais d’anneau', async () => {
+  await seed(null);
+  await show();
+  // La démo, sous le détail, a le sien.
+  drawn.mockClear();
+  await tap(START);
+  await pass(10 * MINUTE + 31_000);
+  jest.setSystemTime(Date.now() - HOUR);
+  await plan(25);
+  expect(block()).toEqual([STOP, RUNS_BACK]);
+  await pass(2 * MINUTE);
+  expect(drawn).not.toHaveBeenCalled();
+});
+
+test('horloge reculée, le réglage du téléphone change avant le réveil : pas d’anneau plein', async () => {
+  await seed(25);
+  await show();
+  await tap(START);
+  await pass(10 * MINUTE);
+  const before = shown().progress;
+  drawn.mockClear();
+  jest.setSystemTime(Date.now() - HOUR);
+  await act(async () => calmChanges.forEach((tell) => tell(true)));
+  expect(bar()).toBeNull();
+  for (const [{ progress }] of drawn.mock.calls) expect(progress).toBe(before);
 });
 
 test('durée fixée, changée puis effacée pendant que le chrono tourne', async () => {
@@ -433,6 +468,21 @@ test.each([
   await hook({ planned });
   expect(await wakes(() => pass(minutes * MINUTE))).toBe(expected);
 });
+
+// Juste sous une demi-minute, 80 % ou 100 % : le délai jusque-là est minuscule.
+test.each([12.49999, 19.99999, 24.99999, 12.3])(
+  '%d min déjà passées : jamais deux réveils en moins d’une seconde, horloge reculée comprise',
+  async (before) => {
+    const { props } = await hook({ before });
+    expect(await wakes(() => pass(999))).toBe(0);
+    expect(await wakes(() => pass(29_001))).toBeLessThanOrEqual(30);
+    jest.setSystemTime(Date.now() - HOUR);
+    await pass(10_000);
+    expect(props.onClockBack).toHaveBeenCalled();
+    // Plus qu'un délai fixe, même si rien n'ôtait l'anneau.
+    expect(await wakes(() => pass(5 * MINUTE))).toBe(10);
+  },
+);
 
 test('durée atteinte : un réveil par minute, plus de pas rapide', async () => {
   const { result } = await hook({ planned: 1 });
@@ -560,6 +610,50 @@ test.each([
   await tap(START);
   await passBy(10);
   expect(announce.mock.calls.flat()).toEqual([RUNS, ...then]);
+});
+
+test('arrêt refusé en arrière-plan : ce qui est franchi se dit au retour, pas avant', async () => {
+  await seed(25);
+  await show();
+  await tap(START);
+  await pass(19 * MINUTE - SAME_TAP);
+  await refuse();
+  const answer = silence('BEGIN');
+  await tap(STOP);
+  await pass(2000);
+  await act(async () => appState('background'));
+  await pass(3 * MINUTE);
+  await answer();
+  const nearly = () => announce.mock.calls.filter(([text]) => text === NEARLY);
+  expect(nearly()).toEqual([]);
+  await act(async () => appState('active'));
+  expect(nearly()).toHaveLength(1);
+  expect(shown()).toMatchObject({ title: '3 min', ending: true });
+  await passBy(1);
+  expect(nearly()).toHaveLength(1);
+});
+
+// Jest ne met rien en page : la place est gardée par les mêmes mots, avec un nombre plus long.
+test.each([
+  [5, 9, 10],
+  [1, 1, 2],
+  [25, 99, 100],
+  [25, 9998, 9999],
+])('sur %i min, de %i à %i passées : la phrase garde sa place', async (planned, from, to) => {
+  await seed(planned, from);
+  await show();
+  await tap(START);
+  const hidden = { includeHiddenElements: true };
+  const words = (text: string) => text.split(' ').map((word) => word.length);
+  for (const minutes of [from, to]) {
+    const text = minutes === 1 ? `1 min passée. ${REACHED}` : reached(minutes);
+    expect(shown().label).toBe(text);
+    const [seen, kept] = [text, LONGEST].map((one) => screen.getByText(one, hidden));
+    expect(seen!.parent).toBe(kept!.parent!.parent);
+    expect(words(text)).toHaveLength(words(LONGEST).length);
+    words(text).forEach((length, i) => expect(length).toBeLessThanOrEqual(words(LONGEST)[i]!));
+    await pass(MINUTE);
+  }
 });
 
 test('100 % passé en arrière-plan : au retour, seule la fin se dit', async () => {

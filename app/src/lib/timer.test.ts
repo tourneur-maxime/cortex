@@ -102,6 +102,8 @@ test.each([
   ['la teinte change avant', 19.984375, 25, 1 / 779, 938],
   ['la durée est atteinte avant', 24.984375, 25, 1 / 779, 938],
   ['durée atteinte : au nombre', 25, 25, 1 / 779, 30_000],
+  ['raccourci : il resterait moins d’une seconde', 0.455, 25, 1 / 779, 1700],
+  ['à moins de deux secondes : d’un trait', 0.47, 1, 1 / 779, 1800],
   ['sans pas : au nombre', 0, 25, undefined, 30_000],
   ['sans pas : à la teinte', 19.75, 25, undefined, 15_000],
   ['sans pas : à la fin', 24.75, 25, undefined, 15_000],
@@ -109,7 +111,17 @@ test.each([
   expect(ringWait(spent, planned, step)).toBe(ms);
 });
 
-test('le délai n’est jamais nul, ni de plus d’une minute : aucune minuterie ne s’emballe ni ne dort', () => {
+test('un pas n’en laisse jamais un de moins d’une seconde, ni ne dépasse dix secondes', () => {
+  for (const planned of [1, 5, 25, 300, 1440])
+    for (let ms = 0; ms < Math.min(planned, 30) * 60_000;) {
+      const wait = ringWait(ms / 60_000, planned, 1 / 779);
+      expect(wait).toBeGreaterThanOrEqual(1000);
+      expect(wait).toBeLessThanOrEqual(10_000);
+      ms += wait;
+    }
+});
+
+test('le délai n’est jamais nul, ni de plus d’une minute', () => {
   for (const planned of [1, 3, 7, 25, 1440])
     for (let i = 0; i < 3000; i++)
       for (const step of [1 / 779, undefined]) {

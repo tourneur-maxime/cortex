@@ -55,8 +55,11 @@ const RUNS_BACK = `${RUNS} L’heure du téléphone a reculé.`;
 const IDLE = 'Le chrono est arrêté.';
 const runsOn = (title: string) =>
   `Le chrono tourne sur « ${title} ». Lancé ici, il s’arrête là-bas.`;
+const plural = (count: number) => (count > 1 ? 's' : '');
 const REACHED = 'La durée prévue est atteinte.';
 const reachedAt = (minutes: number) => `${minutes} min passée${plural(minutes)}. ${REACHED}`;
+/** Plus longue que tout ce que l'anneau dira jusqu'à 99 999 min passées, mot pour mot. */
+const LONGEST = reachedAt(888_888);
 /** À voix haute, à 80 % puis à 100 % du temps prévu. */
 const CROSSED = ['', 'Tu approches de la durée prévue.', REACHED];
 const COUNTED_BACK = 'L’heure du téléphone a reculé. Ce temps n’est pas compté.';
@@ -77,8 +80,6 @@ const ADDED = {
   slow: 'L’enregistrement prend son temps. Voici ton texte en attendant.',
   refused: 'Tes étapes n’ont pas pu s’enregistrer. Le texte est revenu dans le champ.',
 };
-
-const plural = (count: number) => (count > 1 ? 's' : '');
 
 const notDone = ({ what, title }: { what: string | undefined; title: string }) =>
   what === 'order' ? NOT_MOVED : what === 'taking' ? NOT_TAKEN : stepNotNamed(title);
@@ -325,7 +326,7 @@ function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
 /** La dernière étape franchie de la séance. Hors de React : un écran rouvert ne la redit pas. */
 let crossed = { session: '', stage: 0 };
 
-/** L'anneau et sa phrase. À part : il se redessine seul. Il garde sa hauteur, rien ne bouge dessous. */
+/** L'anneau et sa phrase. À part : il se redessine seul. Il garde sa hauteur (`LONGEST`), rien ne bouge dessous. */
 function Minuteur({ ring }: { ring: Ring }) {
   const { left, stage, minutes } = useRing(ring);
   const here = useRef(false);
@@ -345,12 +346,13 @@ function Minuteur({ ring }: { ring: Ring }) {
         progress={left}
         ending={stage > 0}
         label={text}
-        title={minutes < 1000 ? `${minutes} min` : `${minutes}`}
+        // Trois chiffres et « min » dépasseraient `ring.centerWidth` en gros caractères (QUESTIONS.md 10).
+        title={minutes < 100 ? `${minutes} min` : `${minutes}`}
         caption={(reached ? 'passée' : 'restante') + plural(minutes)}
       />
       {/* L'anneau la dit déjà. */}
       <View aria-hidden>
-        <Pile text={text} instead={reachedAt(ring.planned)} />
+        <Pile text={text} instead={LONGEST} />
       </View>
     </>
   );
