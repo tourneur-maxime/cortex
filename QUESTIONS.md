@@ -93,7 +93,7 @@ Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, 
 - Garder ces valeurs : A3b et les écrans suivants partent dessus.
 - Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
 
-Défaut : les valeurs livrées. Un APK construit après B2a montre les couleurs, les textes, les boutons, le champ de texte et les cartes ; ceux d'essai existants (`v0.0.0-test.1` à `.4`) n'ont que les écrans provisoires. Un APK construit après B5 montre aussi les cases, à l'accueil ; sinon, les pilules et les cases attendent des tâches, la jauge et l'anneau n'y sont pas (question 16).
+Défaut : les valeurs livrées. Un APK construit après B2a montre les couleurs, les textes, les boutons, le champ de texte et les cartes ; ceux d'essai existants (`v0.0.0-test.1` à `.4`) n'ont que les écrans provisoires. Un APK construit après B5 montre aussi les cases, à l'accueil ; sinon, les pilules et les cases attendent des tâches. L'anneau se voit sur un APK construit après B4 ; la jauge n'y est pas (question 16).
 
 ## 10
 
@@ -117,20 +117,20 @@ Cas concret : quelqu'un inspecte l'app pour vérifier la promesse « aucune donn
 Faits établis le 2026-12-31 sur `react-native-svg` 15.16.0, la bibliothèque qui dessine l'anneau :
 
 - `src/utils/fetchData.ts` contient le téléchargement (`fetchText`). `src/xml.tsx` s'en sert (`SvgUri`, `SvgFromUri`). `src/elements/Image.tsx` peut aussi charger une adresse, par la partie Android ou iOS.
-- Ce code était dans l'export Android de l'app, retrouvé par son nom. Depuis A4 il n'y est plus : seule la démo dessine l'anneau, et elle est sortie du bundle de production. Il y reviendra avec le minuteur (B4).
+- Ce code était dans l'export Android de l'app, retrouvé par son nom. Sorti avec la démo (A4), il y est de nouveau depuis l'anneau de B4, dans le détail d'une tâche (retrouvé par son nom le 2027-01-02).
 - Cortex ne l'appelle pas. Le lint refuse de l'importer dans tout `app/`.
 - Un dessin SVG fourni en texte peut citer une image distante, que la bibliothèque irait chercher. Le lint refuse maintenant aussi ce qui affiche un tel texte (`SvgXml`, `SvgFromXml`, `SvgAst`, `parse`).
 - React Native contient déjà de quoi faire un appel réseau (`XMLHttpRequest`, retrouvé dans le même export). Retirer celui de la bibliothèque ne rend donc pas l'app incapable d'en faire.
 
 Réserve : la garde du lint ne prouve pas que rien ne sort. Elle surveille cette bibliothèque, pas le code réseau de React Native (`fetch`, `XMLHttpRequest`, son propre `Image`). La preuve complète est le test no-network, prévu dans B6 et pas encore écrit.
 
-Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement de `react-native-svg` (sa partie native, et son JavaScript quand il reviendra) ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
+Depuis A5, `app/app.json` retire la permission `INTERNET` de l'APK, et le build échoue si elle réapparaît. Sur Android, le code de téléchargement de `react-native-svg` (sa partie native et son JavaScript) ne peut donc pas joindre le réseau. Rien de tel n'existe pour iOS.
 
 Les options :
 
-- L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. La partie native inutilisée reste visible pour qui inspecte l'app, et le JavaScript y reviendra avec B4.
+- L'accepter, avec la garde du lint : rien ne change pour toi, l'app n'envoie rien. La partie native inutilisée et le JavaScript restent visibles pour qui inspecte l'app.
 - L'exclure de l'app par la configuration de Metro, l'outil qui assemble l'app : rien ne change à l'écran, et l'inspection ne trouve plus ce JavaScript (la partie native, elle, reste). Le travail est à chiffrer et à revoir à chaque montée de version. Il se ferait avec le test no-network (B6).
-- Dessiner l'anneau sans cette bibliothèque : plus de code de ce genre venant d'elle. L'anneau est à refaire autrement, et son animation (B4) aussi.
+- Dessiner l'anneau sans cette bibliothèque : plus de code de ce genre venant d'elle. L'anneau et son animation (B4) sont à refaire autrement.
 
 Défaut : l'accepter, avec la garde du lint.
 
@@ -160,7 +160,7 @@ Les failles elles-mêmes sont dans cinq paquets. Les autres sont signalés parce
 
 Ce qui a été vérifié :
 
-- Dans le code JavaScript de l'export Android, un seul paquet signalé est présent : `expo`. Il l'est à cause de `@expo/fingerprint`, qui n'y est pas. `react-native-svg` y reviendra avec le minuteur (B4), sans `domutils` ni `css-what` : ils ne servent qu'à `react-native-svg/css`, dont le lint interdit l'import.
+- Dans le code JavaScript de l'export Android, deux paquets signalés sont présents. `expo` l'est à cause de `@expo/fingerprint`, qui n'y est pas. `react-native-svg` y est depuis l'anneau de B4, sans `domutils` ni `css-what` (absents de la liste des fichiers de l'export, relevée le 2027-01-02) : ils ne servent qu'à `react-native-svg/css`, dont le lint interdit l'import.
 - Côté natif, `expo` et `react-native-svg` sont compilés dans l'APK. Aucun des paquets en faute n'a de code natif.
 - `npm audit fix`, sans forcer, ne change que `babel-plugin-istanbul` (8.0.0 vers 8.0.2), toujours signalé. Ce changement n'a pas été gardé : il ne retire aucun paquet de la liste.
 - Forcer les versions saines (`overrides`) a été écarté. Ce sont des sauts de version majeure. De ces cinq paquets, dans leurs versions signalées, nos contrôles ne chargent que `glob` 13, pendant les tests (relevé sur le lint, le typage, les tests, le prebuild et l'export, pas sur l'étape Gradle). Ils resteraient donc verts même si le remplacement des autres cassait quelque chose.
@@ -213,7 +213,7 @@ Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bout
 
 Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
 
-Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Depuis B5, l'accueil lui montre des cases. Depuis B3, une tâche montre ses étapes en cases. Il voit une pilule quand il touche « Changer les étapes », et sur Aujourd'hui quand la première tâche a une durée prévue. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Depuis B5, l'accueil lui montre des cases. Depuis B3, une tâche montre ses étapes en cases. Il voit une pilule quand il touche « Changer les étapes », et sur Aujourd'hui quand la première tâche a une durée prévue. Depuis B4, il voit l'anneau quand il lance le chrono d'une tâche qui a une durée prévue. Il ne voit pas la jauge : elle n'est que sur l'écran de démonstration, exclu de l'APK de production.
 
 - Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
 - Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : la personne qui a le téléphone les juge dès maintenant. Il faut un travail de plus sur la construction de l'APK.
@@ -270,6 +270,8 @@ Défaut : textes laissés tels quels, écart consigné dans `PLAN.md`.
 Comment essayer Cortex sur un vrai téléphone, puisque tu n'as pas d'Android ?
 
 Cas concret : un tag d'essai produit un APK. Personne ne l'a jamais ouvert. On ne sait donc pas si l'app s'installe, si elle démarre, ni en combien de temps. `AGENTS.md` (7) demande un essai sur appareil réel pour dire qu'un ticket est « fait ». Ton Mac n'a ni JDK, ni SDK Android, ni Xcode, ni droits admin : il ne peut pas lancer l'APK non plus.
+
+À mesurer là aussi : le critère « 60 fps » de l'anneau (B4), non prouvé à ce jour.
 
 Les options, qui peuvent se cumuler :
 
@@ -830,10 +832,10 @@ Ces textes te conviennent-ils, et des minutes plutôt que « 14:12 » ?
 
 Cas concret : « Ranger le bureau », 25 minutes prévues, tu lances le chrono et tu le regardes de temps en temps.
 
-- au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » ; à partir de 1000, le nombre seul ;
+- au centre de l'anneau : « 13 min » et « restantes » (ou « restante »), puis « 31 min » et « passées » (ou « passée ») ; à partir de 1000, le nombre seul ;
 - sous l'anneau : « Il reste 13 min sur 25. », puis « 31 min passées. La durée prévue est atteinte. » ;
-- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. » ;
-- les boutons : « Je fais une pause » et « C'est fait ».
+- à voix haute seulement : « Tu approches de la durée prévue. » puis « La durée prévue est atteinte. », une fois chacune par séance, en plus de « Le chrono tourne. » au lancement. Ce qui était déjà passé quand tu ouvres la tâche ne se dit pas ; si tu allonges la durée après coup, rien ne se redit ;
+- les boutons, dans la PR suivante : « Je fais une pause » et « C'est fait ».
 
 Les minutes changent rarement : rien ne défile, comme le chrono d'aujourd'hui. « 14:12 », comme dans l'esquisse, montre que le temps passe, mais chaque seconde défile sous tes yeux.
 
