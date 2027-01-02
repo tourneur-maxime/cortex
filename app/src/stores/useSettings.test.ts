@@ -93,6 +93,25 @@ test('une écriture refusée laisse l’état inchangé et l’erreur remonte', 
   expect(await db.getAll('SELECT value FROM settings')).toEqual([{ value: '1' }]);
 });
 
+test('saveAll : toutes les clés en une transaction, ou aucune', async () => {
+  const { db: source, log } = slow(db);
+  const store = await loadedStore(source);
+  await store.getState().save('tone_level', 1);
+  log.length = 0;
+  await store.getState().saveAll({ a: [], b: true });
+  expect(log).toEqual(['BEGIN', 'INSERT', 'INSERT', 'COMMIT']);
+  expect(store.getState().values).toEqual({ tone_level: 1, a: [], b: true });
+
+  const before = store.getState();
+  await db.exec(`CREATE TRIGGER refus BEFORE INSERT ON settings WHEN NEW.key = 'd'
+    BEGIN SELECT RAISE(ABORT, 'refus'); END`);
+  await expect(before.saveAll({ c: 1, d: 2 })).rejects.toMatchObject({ reason: 'refused' });
+  expect(store.getState()).toBe(before);
+  expect(await db.getAll('SELECT key FROM settings ORDER BY key')).toEqual(
+    ['a', 'b', 'tone_level'].map((key) => ({ key })),
+  );
+});
+
 test('relire remplace tout l’état par la base ; une relecture refusée garde le précédent', async () => {
   let refuse = false;
   const store = await loadedStore({

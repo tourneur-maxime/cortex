@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from './App';
 import type { SqlValue } from './src/db/database';
@@ -22,7 +22,7 @@ afterEach(() => jest.useRealTimers());
 
 // L'app telle qu'elle est branchée : seul expo-sqlite est remplacé, par le moteur SQLite de Node.
 // NavigationRestauree.test.tsx rouvre en plus la base à chaque lancement.
-test('App ouvre et migre la base une fois, garde l’onglet et la capture, et les retrouve', async () => {
+test('premier lancement : accueil passé, puis App garde l’onglet et la capture, et les retrouve', async () => {
   const db = openNodeDatabase();
   mockOpenDatabaseAsync.mockResolvedValue({
     execAsync: (sql: string) => db.exec(sql),
@@ -31,12 +31,17 @@ test('App ouvre et migre la base une fois, garde l’onglet et la capture, et le
   });
 
   const first = await render(<App />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Je passe cette question' }));
+  // Un appui trop proche de la fin de l'accueil est ignoré.
+  await act(async () => jest.advanceTimersByTime(500));
   await fireEvent.press(await screen.findByRole('button', { name: 'Inbox' }));
   await fireEvent.changeText(screen.getByLabelText('Ce que tu as en tête'), 'du pain');
   await fireEvent.press(screen.getByRole('button', { name: 'Je pose ça ici' }));
   await screen.findByText('du pain');
   await first.unmount();
   expect(await db.getAll('SELECT * FROM settings')).toEqual([
+    { key: 'onboarding_answers', value: 'null' },
+    { key: 'onboarding_done', value: 'true' },
     { key: 'navigation', value: '{"version":1,"tab":"Inbox","taskId":null}' },
   ]);
 

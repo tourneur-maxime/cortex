@@ -26,6 +26,8 @@ beforeEach(async () => {
   // La limite de lecture de la position ne court pas : une machine lente ne change rien.
   jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
   mockDb = await openMigrated();
+  // L'accueil du premier lancement est déjà passé : ses tests sont dans Accueil.test.tsx.
+  await mockDb.exec("INSERT INTO settings VALUES ('onboarding_done', 'true')");
   useSettings.setState(useSettings.getInitialState(), true);
   useTasks.setState(useTasks.getInitialState(), true);
   useCaptures.setState(useCaptures.getInitialState(), true);

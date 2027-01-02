@@ -60,7 +60,7 @@ let log: jest.SpyInstance;
 const unhandled = jest.fn();
 const opened: NodeDatabase[] = [];
 
-beforeEach(() => {
+beforeEach(async () => {
   // La limite de lecture ne court que si un test l'avance : une machine lente ne change rien.
   jest.useFakeTimers({
     now: new Date(2027, 0, 5, 9),
@@ -71,6 +71,10 @@ beforeEach(() => {
   useCaptures.setState({ ...useCaptures.getInitialState(), loaded: true });
   folder = mkdtempSync(join(tmpdir(), 'cortex-'));
   path = join(folder, 'cortex.db');
+  // L'accueil du premier lancement est déjà passé : ses tests sont dans Accueil.test.tsx.
+  const db = await openMigrated(path);
+  await db.exec("INSERT INTO settings VALUES ('onboarding_done', 'true')");
+  db.close();
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
     pressBack = () => handler({} as never);
@@ -324,7 +328,10 @@ test('réponse tardive, sans que l’utilisateur ait bougé : rien ne bouge, sa 
   answer();
   await first.settled();
   // La réponse est bien arrivée, et l'écran n'a pas suivi.
-  expect(first.settings.getState().values).toEqual({ [POSITION_KEY]: at('Inbox', 'a') });
+  expect(first.settings.getState().values).toEqual({
+    onboarding_done: true,
+    [POSITION_KEY]: at('Inbox', 'a'),
+  });
   expectTab('Aujourd’hui');
   expect(await inBase(first.db)).toEqual([at('Inbox', 'a')]);
   await first.quit();
@@ -468,11 +475,14 @@ test('rafale de changements sur une base lente : le dernier gagne, en base et da
   await settled();
 
   expect(save).toHaveBeenCalledTimes(5);
-  expect(settings.getState().values).toEqual({ [POSITION_KEY]: at('Reglages') });
+  expect(settings.getState().values).toEqual({
+    onboarding_done: true,
+    [POSITION_KEY]: at('Reglages'),
+  });
   expect(await inBase(db)).toEqual([at('Reglages')]);
 });
 
-test('premier lancement sans rien toucher : aucune écriture', async () => {
+test('lancement sans rien toucher, accueil déjà passé : aucune écriture', async () => {
   const { save, db } = await launch();
   expect(save).not.toHaveBeenCalled();
   expect(await inBase(db)).toEqual([]);

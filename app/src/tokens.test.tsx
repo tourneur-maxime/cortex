@@ -1,9 +1,11 @@
 import { colors, pairs, ring, tabBar, touchTarget, typography } from '@cortex/design-tokens';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import App from '../App';
 import { taskRow } from './db/testing/tasks';
+import { Accueil } from './screens/Accueil';
 import { useCaptures } from './stores/useCaptures';
 import { useTasks } from './stores/useTasks';
 
@@ -266,6 +268,27 @@ test('détail d’une tâche : textes et fonds forment des paires permises, cibl
     expect(Object.values(pairs)).toContainEqual({ background: inner, text: style.color });
   const names = ['Revenir', 'C’est fait', 'Je la laisse de côté', 'Je la garde', 'Je la supprime'];
   for (const name of names) expect(screen.getByRole('button', { name })).toHaveStyle(touchTarget);
+});
+
+test('accueil : textes et fonds forment des paires permises, bords à 3:1, cibles à 48', async () => {
+  // Ici les réglages ne sont jamais lus : l'app ne montre pas l'accueil d'elle-même.
+  await render(
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <Accueil onLeave={() => {}} />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Commencer une tâche' }));
+  const seen = walk(screen.root!, 'aucun fond');
+
+  const texts = seen.filter(({ text }) => text);
+  expect(texts).toHaveLength(9);
+  for (const { style, inner } of texts)
+    expect(Object.values(pairs)).toContainEqual({ background: inner, text: style.color });
+  for (const { style, outer } of seen.filter((one) => one.style.borderWidth))
+    expect(contrast(style.borderColor, outer)).toBeGreaterThanOrEqual(3);
+  const controls = seen.filter(({ role }) => role === 'button' || role === 'checkbox');
+  expect(controls).toHaveLength(6);
+  for (const { style } of controls) expect(style).toMatchObject(touchTarget);
 });
 
 describe.each([false, true])('app affichée, pilule remplie et niveau choisi = %s', (filled) => {

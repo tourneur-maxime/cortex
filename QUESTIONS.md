@@ -1,6 +1,6 @@
 # Questions au propriétaire
 
-Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 41, 32, 37, 42, 43, puis 4 et 7 avant le premier APK.
+Ordre conseillé : 27, 20, 6, 34, 35, puis 26, 31, 36, 38, 41, 48, 49, 32, 37, 42, 43, puis 4 et 7 avant le premier APK.
 Chaque entrée a un défaut : rien ne presse.
 
 ## 1
@@ -93,7 +93,7 @@ Cas concret : tu lis « Je fais juste l'étape 2 » sur un bouton. Texte à 17, 
 - Garder ces valeurs : A3b et les écrans suivants partent dessus.
 - Les ajuster : tout est dans `packages/design-tokens/index.ts`, chaque écran suit. Un test refuse un texte trop pâle.
 
-Défaut : les valeurs livrées. Un APK construit après B2a montre les couleurs, les textes, les boutons, le champ de texte et les cartes ; ceux d'essai existants (`v0.0.0-test.1` à `.4`) n'ont que les écrans provisoires. Dans tous, les pilules et les cases attendent des tâches, la jauge et l'anneau n'y sont pas (question 16).
+Défaut : les valeurs livrées. Un APK construit après B2a montre les couleurs, les textes, les boutons, le champ de texte et les cartes ; ceux d'essai existants (`v0.0.0-test.1` à `.4`) n'ont que les écrans provisoires. Un APK construit après B5 montre aussi les cases, à l'accueil ; sinon, les pilules et les cases attendent des tâches, la jauge et l'anneau n'y sont pas (question 16).
 
 ## 10
 
@@ -211,7 +211,7 @@ Défaut : revenir à Aujourd'hui, puis quitter. Sur iPhone, il n'y a pas de bout
 
 Comment voir et juger les composants (couleurs, tailles, anneau) sur un vrai téléphone ?
 
-Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Il ne voit ni pilule ni case : Aujourd'hui (B1) les affiche, mais seulement quand il y a des tâches, donc à partir de B2b ou de B3. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
+Cas concret : quelqu'un installe l'APK d'essai sur un téléphone Android (tu n'en as pas, question 20). Il voit les trois onglets, des textes et des boutons. Sur un APK construit après B2a, il voit aussi le champ de l'Inbox et une carte par capture. Depuis B5, l'accueil lui montre des cases. Il ne voit pas de pilule : Aujourd'hui (B1) en affiche, mais seulement quand il y a des tâches, donc à partir de B2b ou de B3. Il ne voit ni jauge ni anneau : ils ne sont que sur l'écran de démonstration, exclu de l'APK de production.
 
 - Attendre les vrais écrans de la Phase 1 : rien à construire. Tu juges les composants à leur place, et une valeur à changer se découvre plus tard.
 - Un tag d'essai dont l'APK inclut l'écran de démonstration, jamais un tag de version : la personne qui a le téléphone les juge dès maintenant. Il faut un travail de plus sur la construction de l'APK.
@@ -643,3 +643,62 @@ Cas concret : tu avais prévu 20 minutes pour « Ranger le bureau », tu en as p
 - Non, tant que la tâche n'est pas reprise : la prévision reste celle d'avant. Corriger une faute demande de toucher « Je la reprends », puis « C'est fait », et la date où tu l'as faite change.
 
 Défaut : oui, comme le nom.
+
+## 47
+
+L'accueil du premier lancement pose-t-il une question ou trois ?
+
+Cas concret : tu ouvres Cortex pour la première fois. Le ticket et le planning disent « 3 questions », mais aucun document n'en écrit trois. L'esquisse 0 en montre une seule, « Qu'est-ce qui te coûte le plus ? », avec quatre cases, et dit « 3 questions max ».
+
+- Une question à quatre cases : un seul écran, deux boutons, « Continuer » et « Je passe cette question ».
+- Trois questions, une par écran : tu en dis plus avant d'entrer, chacune se passe. Il faut que tu donnes les deux autres.
+
+À savoir : passer n'enregistre pas les cases déjà cochées, et rien n'oblige à en cocher une.
+
+Défaut : une question à quatre cases.
+
+## 48
+
+Que doit changer chaque réponse de l'accueil ?
+
+Cas concret : tu coches « Sentir le temps passer », tu touches « Continuer », et Aujourd'hui s'ouvre, pareil que si tu avais passé. Le ticket veut que les réponses pré-règlent Aujourd'hui et les rappels. Fait du code : aucun écran ne se règle et aucun rappel n'existe. Ta réponse est gardée sur le téléphone, rien ne la lit, et l'accueil ne promet rien.
+
+- Dire ce que chaque case change. Par exemple, « Gérer trop de choses à la fois » : une seule tâche visible au lieu de trois. « Commencer une tâche » : la première étape affichée dès Aujourd'hui. « Sentir le temps passer » : le chrono proposé en premier. « Retrouver mes affaires » : rien avant la mémoire des objets, prévue plus tard.
+- Garder les réponses sans effet pour l'instant : elles serviront le jour où un réglage existera, mais on te pose une question qui ne change rien.
+- Ne montrer l'accueil que ce jour-là : l'app s'ouvre directement, et personne ne répond pour rien.
+
+À savoir : l'esquisse dit « Tout est modifiable plus tard ». Aucun écran ne permet de revoir ses réponses : ce texte n'est pas repris, et Réglages (B6) pourrait le permettre.
+
+Défaut : réponses gardées, sans effet, tant que tu n'as pas décidé.
+
+## 49
+
+Les textes de l'accueil te conviennent-ils ? Ils suivent `docs/copy-tone.md`, tu es seul à pouvoir valider le ton.
+
+Cas concret, de haut en bas, au premier lancement :
+
+- le titre : « Qu'est-ce qui te coûte le plus ? » (esquisse) ;
+- dessous : « Tu peux cocher ce qui te parle, ou passer. » ;
+- les cases : « Commencer une tâche », « Sentir le temps passer », « Retrouver mes affaires », « Gérer trop de choses à la fois » ;
+- les boutons : « Continuer », « Je passe cette question ».
+
+Lus à voix haute, ce sont les mêmes, sans texte de plus. L'esquisse disait « démarre mal », « perds le fil du temps », « oublie les objets », « tout déborde » : des défauts de la personne, dont un mot que le ton écarte. Les cases nomment des situations. « Retrouver mes affaires » ne couvre pas « partir sans ses clés ». « Skip, je découvre tout seul » devient « Je passe cette question ». Si l'enregistrement est refusé, aucun texte ne le dit : l'app s'ouvre, et la question revient une autre fois.
+
+À savoir : `AGENTS.md` (8) interdit de promettre un diagnostic ou un soin. Demander ce qui coûte s'en approche : aucun texte ne parle de santé, ni ne conclut quoi que ce soit de tes réponses.
+
+Les options : les garder, en changer un, ou retirer la question si elle te semble trop proche de cette limite. Ils sont dans `app/src/screens/Accueil.tsx`.
+
+Défaut : ces textes.
+
+## 50
+
+Qui voit l'accueil, et quand peut-il revenir ?
+
+Cas concret : tu as essayé Cortex avant l'accueil, tu as des notes dans l'Inbox, et tu installes la version suivante. Fait établi : aucun APK n'a été distribué (questions 4 et 7), donc seule une base de développement est dans ce cas aujourd'hui.
+
+- Tous ceux qui ne l'ont pas encore quitté, même avec des notes : la règle est simple, un appui suffit, et l'onglet où tu étais s'ouvre ensuite.
+- Seulement une app vide : tu n'es pas interrompu, mais tu ne vois jamais la question.
+
+À savoir : il revient au lancement suivant si tu fermes l'app avant de toucher un bouton, cases vides, ou si le téléphone n'a pas pu enregistrer que tu l'as quitté. Si l'app met plus d'une seconde à lire ses réglages, elle s'ouvre sans lui, et il vient la fois d'après.
+
+Défaut : tous ceux qui ne l'ont pas encore quitté.
