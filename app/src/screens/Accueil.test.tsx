@@ -1,8 +1,9 @@
+import { pairs } from '@cortex/design-tokens';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { Database } from '../db/database';
@@ -356,6 +357,21 @@ test('app quittée au milieu : l’accueil revient, cases vides', async () => {
   expect(await inBase(db)).toEqual({});
   await quit();
   await expectNext(true);
+});
+
+test('mise en page : hors de la barre système, « Continuer » mis en avant, puis l’app en entier', async () => {
+  await launch();
+  const safe = screen.root!.queryAll(
+    ({ props }) => StyleSheet.flatten(props.style)?.paddingBottom === 34,
+  );
+  expect(safe).toHaveLength(1);
+  const main = { backgroundColor: pairs.filled.background };
+  expect(screen.getByRole('button', { name: 'Continuer' })).toHaveStyle(main);
+  expect(screen.getByRole('button', { name: PASS })).not.toHaveStyle(main);
+
+  await tap(PASS);
+  const [app] = screen.root!.queryAll(({ props }) => props.pointerEvents === 'none');
+  expect(app).toHaveStyle({ flex: 1 });
 });
 
 test('accueil qui plante : l’app s’ouvre quand même', async () => {
