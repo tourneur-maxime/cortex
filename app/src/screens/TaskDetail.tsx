@@ -44,6 +44,21 @@ const stepNotNamed = (step: string) =>
   `« ${step} » : le nouveau nom n’a pas pu s’enregistrer. Ton texte est gardé.`;
 const SAVE_NAME = 'J’enregistre le nouveau nom';
 const KEEP_NAME = 'Je garde ce nom';
+const START = 'Je lance le chrono';
+const STOP = 'J’arrête le chrono';
+const DISCARD = 'Ne pas le compter';
+const RUNS = 'Le chrono tourne.';
+const RUNS_BACK = `${RUNS} L’heure du téléphone a reculé.`;
+const IDLE = 'Le chrono est arrêté.';
+const runsOn = (title: string) =>
+  `Le chrono tourne sur « ${title} ». Lancé ici, il s’arrête là-bas.`;
+const COUNTED_BACK = 'L’heure du téléphone a reculé. Ce temps n’est pas compté.';
+const DISCARDED = 'Le temps de cet arrêt ne compte plus.';
+const UNSAVED = {
+  start: 'Le chrono n’a pas pu démarrer sur cette tâche.',
+  stop: 'Le chrono n’a pas pu s’arrêter. Il tourne toujours.',
+  discard: 'Le temps de cet arrêt n’a pas pu s’enlever. Il compte toujours.',
+};
 const ADDED = {
   saved: 'C’est ajouté.',
   more: 'C’est ajouté. La suite est encore dans le champ.',
@@ -59,7 +74,7 @@ const question = (steps: number) => {
   return `Supprimer cette tâche${and} ? Ce sera définitif.`;
 };
 
-/** Une tâche, son statut, ses étapes, sa suppression. Les défaillances : `useTaskDetail`. */
+/** Une tâche, son statut, ses étapes, son chrono, sa suppression. Les défaillances : `useTaskDetail`. */
 export function TaskDetail(props: StackProps<'TaskDetail'>) {
   // Une autre tâche sur le même écran repart de zéro : une confirmation ouverte ne la viserait pas.
   return <Detail key={props.route.params.taskId} {...props} />;
@@ -70,12 +85,8 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
   const { state, task, steps, status, removal, busy, confirm, setStatus } = detail;
   const text = TEXT[state];
 
-  // Lu aussi à voix haute : le bouton touché a disparu, rien d'autre ne dit ce que la tâche est devenue.
-  const said = useRef(text);
-  useEffect(() => {
-    if (said.current !== text) AccessibilityInfo.announceForAccessibility(text);
-    said.current = text;
-  }, [text]);
+  // Le bouton touché a disparu : rien d'autre ne dit ce que la tâche est devenue.
+  useSaid(text);
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -165,6 +176,7 @@ function Detail({ navigation, route }: StackProps<'TaskDetail'>) {
           {detail.unticked.map(({ id, title }) => (
             <Avis key={id} text={notTicked(title)} />
           ))}
+          <Chrono detail={detail} />
           <Ajout draft={detail.draft} busy={busy} onAdd={() => void detail.addSteps()} />
           <Nom
             detail={detail}
@@ -238,6 +250,55 @@ function Outils({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
           onPress={() => ask(true)}
         />
       )}
+    </>
+  );
+}
+
+/** Sous la liste : il ne pousse aucune case (QUESTIONS.md 39 et 45). */
+function Chrono({ detail }: { detail: ReturnType<typeof useTaskDetail> }) {
+  const { timer, task, busy, time } = detail;
+  const { running, minutes, clockBack, other, spent, stop, discarded, unsaved } = timer;
+  const which =
+    stop?.of !== undefined
+      ? `Le chrono de « ${stop.of} » est arrêté. `
+      : running
+        ? 'Arrêt précédent. '
+        : '';
+  const kept = stop
+    ? which + (stop.clockBack ? COUNTED_BACK : `Temps gardé : ${stop.minutes} min.`)
+    : discarded && DISCARDED;
+  // Pas le temps qui court : il se lit quand on le parcourt, il ne s'annonce pas chaque minute.
+  useSaid([running && RUNS, kept].filter(Boolean).join(' '));
+  const now = clockBack ? RUNS_BACK : `Le chrono tourne : ${minutes} min.`;
+  return (
+    <>
+      {task?.status === 'open' && (
+        <>
+          <BoutonDoux
+            label={running ? STOP : START}
+            disabled={busy}
+            onPress={() => void time(running ? 'stop' : 'start')}
+          />
+          <Text style={styles.avis}>
+            {running ? now : other === undefined ? IDLE : runsOn(other)}
+          </Text>
+        </>
+      )}
+      {spent !== undefined && (
+        <Text style={styles.avis}>
+          {`${running ? 'Temps passé avant' : 'Temps passé'} : ${spent} min.`}
+        </Text>
+      )}
+      {kept && <Text style={styles.avis}>{kept}</Text>}
+      {stop?.removable && (
+        <BoutonDoux
+          variant="secondary"
+          label={DISCARD}
+          disabled={busy}
+          onPress={() => void time('discard')}
+        />
+      )}
+      <Suite mark={timer.mark} refused={unsaved ? UNSAVED[unsaved] : ''} />
     </>
   );
 }
@@ -325,6 +386,15 @@ type SuiteProps = { mark: Mark | undefined; refused: string; instead?: string };
 function Suite({ mark, refused, instead }: SuiteProps) {
   if (mark === 'slow') return <Avis key={mark} text={SLOW} />;
   return mark === 'refused' && <Avis key={mark} text={refused} instead={instead} />;
+}
+
+/** Lit à voix haute ce qui change, pas ce qui est là à l'arrivée. */
+function useSaid(text: string) {
+  const said = useRef(text);
+  useEffect(() => {
+    if (text && said.current !== text) AccessibilityInfo.announceForAccessibility(text);
+    said.current = text;
+  }, [text]);
 }
 
 /** Lu aussi à voix haute à son arrivée. `instead` peut le remplacer : la place est déjà celle du plus haut. */
